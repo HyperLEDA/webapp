@@ -491,6 +491,14 @@ function TableProgressSummaryCard({
   );
 }
 
+function nonZeroCatalogEntries(
+  catalogs: TableProgress["catalogs"],
+): [string, TableProgress["catalogs"][string]][] {
+  return Object.entries(catalogs).filter(
+    ([, catalogProgress]) => catalogProgress.structured > 0,
+  );
+}
+
 function CatalogProgressCard({
   catalogs,
   totalRecords,
@@ -500,7 +508,7 @@ function CatalogProgressCard({
   totalRecords: number;
   className?: string;
 }): ReactElement {
-  const catalogEntries = Object.entries(catalogs);
+  const catalogEntries = nonZeroCatalogEntries(catalogs);
   const [selectedCatalog, setSelectedCatalog] = useState(
     catalogEntries[0]?.[0] ?? "",
   );
@@ -817,6 +825,9 @@ export function TableDetailsPage(): ReactElement {
   if (error) return <ErrorPage message={error} />;
   if (!table) return <ErrorPage message="Unknown error" />;
 
+  const hasCatalogProgress =
+    nonZeroCatalogEntries(table.progress.catalogs).length > 0;
+
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 lg:grid-cols-6 gap-5">
@@ -833,13 +844,9 @@ export function TableDetailsPage(): ReactElement {
         <TableProgressSummaryCard
           progress={table.progress}
           tableName={tableName ?? ""}
-          className={
-            Object.keys(table.progress.catalogs).length > 0
-              ? "lg:col-span-3"
-              : "lg:col-span-6"
-          }
+          className={hasCatalogProgress ? "lg:col-span-3" : "lg:col-span-6"}
         />
-        {Object.keys(table.progress.catalogs).length > 0 ? (
+        {hasCatalogProgress ? (
           <CatalogProgressCard
             catalogs={table.progress.catalogs}
             totalRecords={table.progress.total_records}
