@@ -408,8 +408,12 @@ export function AdminMergePgcPage(): ReactElement {
       const response = await mergePgcs({
         client: adminClient,
         body: {
-          target_pgc: target.object.pgc,
-          source_pgcs: [source.object.pgc],
+          merges: [
+            {
+              target_pgc: target.object.pgc,
+              source_pgcs: [source.object.pgc],
+            },
+          ],
         },
       });
 
@@ -419,7 +423,7 @@ export function AdminMergePgcPage(): ReactElement {
 
       const result = response.data.data;
       setMergeSuccess(
-        `Merged PGC ${result.merged_pgcs.join(", ")} into PGC ${result.target_pgc}. Reassigned ${result.reassigned_records} record(s).`,
+        `Merged PGC ${source.object.pgc} into PGC ${target.object.pgc}. Reassigned ${result.reassigned_records} record(s).`,
       );
       setSource(null);
     } catch (err) {
