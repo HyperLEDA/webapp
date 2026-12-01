@@ -43,7 +43,6 @@ function formatPhotometryDetails(
     `Band: ${measurement.band}`,
     `λ: ${measurement.wavelength} Å`,
     `mag: ${measurement.mag}${error === null ? "" : ` ± ${error}`}`,
-    `Method: ${measurement.method}`,
   ];
 
   if (measurement.magsys) {
