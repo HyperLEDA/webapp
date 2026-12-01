@@ -109,7 +109,6 @@ export function SkyViewCard({
     >
       {hasCoordinates && ra !== undefined && dec !== undefined ? (
         <SkyViewer
-          backend="aladin"
           ra={ra}
           dec={dec}
           fov={fov}

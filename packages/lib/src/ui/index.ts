@@ -12,7 +12,6 @@ export {
   type SkyEllipse,
   type SkyLegendEntry,
   type SkySource,
-  type SkyViewerBackend,
   type SkyViewerHandle,
 } from "./SkyViewer";
 export {
