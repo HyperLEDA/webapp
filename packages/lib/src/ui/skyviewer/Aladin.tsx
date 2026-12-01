@@ -52,19 +52,20 @@ function loadAladinScript(): Promise<void> {
     return aladinScriptPromise;
   }
 
-  aladinScriptPromise = loadAladinScriptTag()
-    .then(async () => {
+  aladinScriptPromise = (async () => {
+    try {
+      await loadAladinScriptTag();
       if (!window.A) {
         throw new Error("Aladin failed to initialize");
       }
       if (window.A.init) {
         await window.A.init;
       }
-    })
-    .catch((error: unknown) => {
+    } catch (cause) {
       aladinScriptPromise = null;
-      throw error;
-    });
+      throw cause instanceof Error ? cause : new Error("Failed to load Aladin");
+    }
+  })();
 
   return aladinScriptPromise;
 }
