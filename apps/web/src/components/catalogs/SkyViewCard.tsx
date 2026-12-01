@@ -5,7 +5,6 @@ import { CatalogCard, CatalogNoData } from "./CatalogCard";
 
 const ARCSEC_PER_DEG = 3600;
 const DEFAULT_FOV_DEG = 0.02;
-const FOV_PADDING = 3;
 const D25_ELLIPSE_COLOR = "#38bdf8";
 const EFFECTIVE_ELLIPSE_COLOR = "#f59e0b";
 
@@ -78,7 +77,7 @@ function fovForGeometry(geometry: Geometry | null | undefined): number {
   }
 
   const aMaxDeg = arcsecToDeg(Math.max(...majors));
-  return Math.max(DEFAULT_FOV_DEG, 2 * aMaxDeg * FOV_PADDING);
+  return Math.max(DEFAULT_FOV_DEG, 2 * aMaxDeg);
 }
 
 export function SkyViewCard({

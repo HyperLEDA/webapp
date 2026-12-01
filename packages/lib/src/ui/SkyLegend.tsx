@@ -36,8 +36,12 @@ export function skyLegendEntries(
 
 export function SkyLegend({
   entries,
+  hiddenLabels,
+  onToggle,
 }: {
   entries: SkyLegendEntry[];
+  hiddenLabels?: ReadonlySet<string>;
+  onToggle?: (label: string) => void;
 }): ReactElement | null {
   if (entries.length === 0) {
     return null;
@@ -45,19 +49,42 @@ export function SkyLegend({
 
   return (
     <div className="flex flex-wrap items-center gap-4 text-sm text-muted">
-      {entries.map((entry) => (
-        <span
-          key={`${entry.label}-${entry.color}`}
-          className="inline-flex items-center gap-1.5"
-        >
+      {entries.map((entry) => {
+        const hidden = hiddenLabels?.has(entry.label) ?? false;
+        if (onToggle) {
+          return (
+            <button
+              key={`${entry.label}-${entry.color}`}
+              type="button"
+              onClick={() => onToggle(entry.label)}
+              className={`inline-flex items-center gap-1.5 transition-opacity hover:text-primary ${
+                hidden ? "opacity-50 line-through" : ""
+              }`}
+            >
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-full"
+                style={{ backgroundColor: entry.color }}
+                aria-hidden="true"
+              />
+              {entry.label}
+            </button>
+          );
+        }
+
+        return (
           <span
-            className="inline-block h-2.5 w-2.5 rounded-full"
-            style={{ backgroundColor: entry.color }}
-            aria-hidden="true"
-          />
-          {entry.label}
-        </span>
-      ))}
+            key={`${entry.label}-${entry.color}`}
+            className="inline-flex items-center gap-1.5"
+          >
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: entry.color }}
+              aria-hidden="true"
+            />
+            {entry.label}
+          </span>
+        );
+      })}
     </div>
   );
 }

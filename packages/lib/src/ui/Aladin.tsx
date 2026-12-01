@@ -223,6 +223,8 @@ type AladinInstance = {
 
 type AladinGraphicOverlay = {
   add: (ellipse: AladinEllipse | AladinEllipse[]) => void;
+  show: () => void;
+  hide: () => void;
 };
 
 type AladinEllipse = {
@@ -248,16 +250,39 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     const containerRef = useRef<HTMLDivElement>(null);
     const aladinDivRef = useRef<HTMLDivElement>(null);
     const aladinRef = useRef<AladinInstance | null>(null);
+    const overlaysByLabelRef = useRef<Map<string, AladinGraphicOverlay>>(
+      new Map(),
+    );
     const viewRef = useRef({ ra, dec, fov });
     const onSourceClickRef = useRef(onSourceClick);
     const [selectedSurvey, setSelectedSurvey] = useState(survey);
     const [scriptReady, setScriptReady] = useState(() => Boolean(window.A));
     const [scriptError, setScriptError] = useState(false);
+    const [hiddenLabels, setHiddenLabels] = useState<Set<string>>(
+      () => new Set(),
+    );
     const additionalSourcesKey = JSON.stringify(additionalSources ?? []);
     const ellipsesKey = JSON.stringify(ellipses ?? []);
     const legendEntries = legend ? skyLegendEntries(ellipses) : [];
+    const hiddenLabelsRef = useRef(hiddenLabels);
+    hiddenLabelsRef.current = hiddenLabels;
 
     viewRef.current = { ra, dec, fov };
+
+    function toggleLegendLabel(label: string): void {
+      setHiddenLabels((prev) => {
+        const next = new Set(prev);
+        const overlay = overlaysByLabelRef.current.get(label);
+        if (next.has(label)) {
+          next.delete(label);
+          overlay?.show();
+        } else {
+          next.add(label);
+          overlay?.hide();
+        }
+        return next;
+      });
+    }
 
     useImperativeHandle(ref, () => ({
       locate(targetRa: number, targetDec: number, targetFov = 0.5) {
@@ -376,10 +401,11 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
 
         // SAFETY: ellipsesKey is JSON.stringify of SkyEllipse[].
         const skyEllipses = JSON.parse(ellipsesKey) as SkyEllipse[];
+        overlaysByLabelRef.current = new Map();
         skyEllipses.forEach((ellipse) => {
           const overlay = aladinApi.graphicOverlay({
             color: ellipse.color ?? "#38bdf8",
-            lineWidth: 2,
+            lineWidth: 1,
           });
           aladin.addOverlay(overlay);
           overlay.add(
@@ -391,6 +417,12 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
               ellipse.paDeg ?? 0,
             ),
           );
+          if (ellipse.label) {
+            overlaysByLabelRef.current.set(ellipse.label, overlay);
+            if (hiddenLabelsRef.current.has(ellipse.label)) {
+              overlay.hide();
+            }
+          }
         });
       } catch (error) {
         console.error("Error initializing Aladin:", error);
@@ -398,6 +430,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       }
 
       return () => {
+        overlaysByLabelRef.current = new Map();
         aladinRef.current = null;
       };
     }, [scriptReady, selectedSurvey, additionalSourcesKey, ellipsesKey]);
@@ -472,7 +505,11 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
 
     return (
       <div ref={containerRef} className="space-y-2">
-        <SkyLegend entries={legendEntries} />
+        <SkyLegend
+          entries={legendEntries}
+          hiddenLabels={hiddenLabels}
+          onToggle={legend ? toggleLegendLabel : undefined}
+        />
         {!scriptReady && !scriptError ? (
           <div className={classNames("border", className)}>
             <Loading message="Loading sky viewer..." />

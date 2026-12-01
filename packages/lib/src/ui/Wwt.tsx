@@ -300,12 +300,31 @@ export const WwtViewer = forwardRef<SkyViewerHandle, WwtViewerProps>(
     const [selectedSurvey, setSelectedSurvey] =
       useState<string>(DEFAULT_WWT_SURVEY);
     const selectedSurveyRef = useRef(selectedSurvey);
+    const [hiddenLabels, setHiddenLabels] = useState<Set<string>>(
+      () => new Set(),
+    );
     const additionalSourcesKey = JSON.stringify(additionalSources ?? []);
     const ellipsesKey = JSON.stringify(ellipses ?? []);
     const legendEntries = legend ? skyLegendEntries(ellipses) : [];
+    const visibleEllipses = (ellipses ?? []).filter(
+      (ellipse) =>
+        ellipse.label === undefined || !hiddenLabels.has(ellipse.label),
+    );
 
     viewRef.current = { ra, dec, fov };
     selectedSurveyRef.current = selectedSurvey;
+
+    function toggleLegendLabel(label: string): void {
+      setHiddenLabels((prev) => {
+        const next = new Set(prev);
+        if (next.has(label)) {
+          next.delete(label);
+        } else {
+          next.add(label);
+        }
+        return next;
+      });
+    }
 
     useImperativeHandle(ref, () => ({
       locate(targetRa: number, targetDec: number, targetFov = 0.5) {
@@ -444,7 +463,11 @@ export const WwtViewer = forwardRef<SkyViewerHandle, WwtViewerProps>(
 
     return (
       <div ref={containerRef} className="space-y-2">
-        <SkyLegend entries={legendEntries} />
+        <SkyLegend
+          entries={legendEntries}
+          hiddenLabels={hiddenLabels}
+          onToggle={legend ? toggleLegendLabel : undefined}
+        />
         <div
           ref={hostRef}
           id={hostId}
@@ -467,7 +490,7 @@ export const WwtViewer = forwardRef<SkyViewerHandle, WwtViewerProps>(
             ref={overlayRef}
             className="pointer-events-none absolute inset-0 z-20"
           >
-            {(ellipses ?? []).map((ellipse, index) => (
+            {visibleEllipses.map((ellipse, index) => (
               <div
                 key={`ellipse-${index}-${ellipse.ra}-${ellipse.dec}`}
                 data-kind="ellipse"
@@ -490,7 +513,7 @@ export const WwtViewer = forwardRef<SkyViewerHandle, WwtViewerProps>(
                     ry={1}
                     fill="none"
                     stroke={ellipse.color ?? "#38bdf8"}
-                    strokeWidth={2}
+                    strokeWidth={1}
                   />
                 </svg>
               </div>
