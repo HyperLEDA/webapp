@@ -257,7 +257,6 @@ function SearchResults({
     <div className="space-y-6">
       {skyView ? (
         <SkyViewer
-          backend="aladin"
           ref={aladinRef}
           ra={skyView.ra}
           dec={skyView.dec}

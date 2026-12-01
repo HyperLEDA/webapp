@@ -7,22 +7,20 @@ import {
   useState,
 } from "react";
 
-import { Loading } from "./Loading";
+import { Loading } from "../Loading";
+import { SkyLegend, skyLegendEntries } from "./SkyLegend";
 
 const ALADIN_SCRIPT_URL =
   "https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js";
 
 let aladinScriptPromise: Promise<void> | null = null;
 
-function loadAladinScript(): Promise<void> {
+function loadAladinScriptTag(): Promise<void> {
   if (window.A) {
     return Promise.resolve();
   }
-  if (aladinScriptPromise) {
-    return aladinScriptPromise;
-  }
 
-  aladinScriptPromise = new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(
       `script[src="${ALADIN_SCRIPT_URL}"]`,
     );
@@ -43,32 +41,59 @@ function loadAladinScript(): Promise<void> {
     const script = document.createElement("script");
     script.src = ALADIN_SCRIPT_URL;
     script.async = true;
-    script.onload = () => {
-      if (window.A) {
-        resolve();
-        return;
-      }
-      aladinScriptPromise = null;
-      reject(new Error("Aladin failed to initialize"));
-    };
-    script.onerror = () => {
-      aladinScriptPromise = null;
-      reject(new Error("Failed to load Aladin"));
-    };
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Failed to load Aladin"));
     document.head.appendChild(script);
   });
+}
+
+function loadAladinScript(): Promise<void> {
+  if (aladinScriptPromise) {
+    return aladinScriptPromise;
+  }
+
+  aladinScriptPromise = (async () => {
+    try {
+      await loadAladinScriptTag();
+      if (!window.A) {
+        throw new Error("Aladin failed to initialize");
+      }
+      if (window.A.init) {
+        await window.A.init;
+      }
+    } catch (cause) {
+      aladinScriptPromise = null;
+      throw cause instanceof Error ? cause : new Error("Failed to load Aladin");
+    }
+  })();
 
   return aladinScriptPromise;
 }
 
 const ALADIN_SURVEYS = [
   {
+    label: "DESI Legacy",
+    survey: "CDS/P/DESI-Legacy-Surveys/DR10/color",
+  },
+  {
+    label: "SDSS",
+    survey: "CDS/P/SDSS9/color",
+  },
+  {
+    label: "Pan-STARRS1",
+    survey: "CDS/P/PanSTARRS/DR1/color-i-r-g",
+  },
+  {
     label: "DSS",
-    survey: "https://skies.esac.esa.int/DSSColor",
+    survey: "CDS/P/DSS2/color",
   },
   {
     label: "2MASS",
-    survey: "https://skies.esac.esa.int/2MASS/Color",
+    survey: "CDS/P/2MASS/color",
+  },
+  {
+    label: "unWISE",
+    survey: "CDS/P/unWISE/color-W2-W1W2-W1",
   },
 ] as const;
 
@@ -182,6 +207,7 @@ interface SkyEllipse {
   bDeg: number;
   paDeg?: number;
   color?: string;
+  label?: string;
 }
 
 interface AladinViewerProps {
@@ -192,6 +218,7 @@ interface AladinViewerProps {
   className?: string;
   additionalSources?: AdditionalSource[];
   ellipses?: SkyEllipse[];
+  legend?: boolean;
   onSourceClick?: (id: string | number) => void;
 }
 
@@ -213,6 +240,8 @@ type AladinInstance = {
 
 type AladinGraphicOverlay = {
   add: (ellipse: AladinEllipse | AladinEllipse[]) => void;
+  show: () => void;
+  hide: () => void;
 };
 
 type AladinEllipse = {
@@ -230,6 +259,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       className = "w-full h-96",
       additionalSources,
       ellipses,
+      legend = false,
       onSourceClick,
     },
     ref,
@@ -237,15 +267,39 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     const containerRef = useRef<HTMLDivElement>(null);
     const aladinDivRef = useRef<HTMLDivElement>(null);
     const aladinRef = useRef<AladinInstance | null>(null);
+    const overlaysByLabelRef = useRef<Map<string, AladinGraphicOverlay>>(
+      new Map(),
+    );
     const viewRef = useRef({ ra, dec, fov });
     const onSourceClickRef = useRef(onSourceClick);
     const [selectedSurvey, setSelectedSurvey] = useState(survey);
     const [scriptReady, setScriptReady] = useState(() => Boolean(window.A));
     const [scriptError, setScriptError] = useState(false);
+    const [hiddenLabels, setHiddenLabels] = useState<Set<string>>(
+      () => new Set(),
+    );
     const additionalSourcesKey = JSON.stringify(additionalSources ?? []);
     const ellipsesKey = JSON.stringify(ellipses ?? []);
+    const legendEntries = legend ? skyLegendEntries(ellipses) : [];
+    const hiddenLabelsRef = useRef(hiddenLabels);
+    hiddenLabelsRef.current = hiddenLabels;
 
     viewRef.current = { ra, dec, fov };
+
+    function toggleLegendLabel(label: string): void {
+      setHiddenLabels((prev) => {
+        const next = new Set(prev);
+        const overlay = overlaysByLabelRef.current.get(label);
+        if (next.has(label)) {
+          next.delete(label);
+          overlay?.show();
+        } else {
+          next.add(label);
+          overlay?.hide();
+        }
+        return next;
+      });
+    }
 
     useImperativeHandle(ref, () => ({
       locate(targetRa: number, targetDec: number, targetFov = 0.5) {
@@ -364,10 +418,11 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
 
         // SAFETY: ellipsesKey is JSON.stringify of SkyEllipse[].
         const skyEllipses = JSON.parse(ellipsesKey) as SkyEllipse[];
+        overlaysByLabelRef.current = new Map();
         skyEllipses.forEach((ellipse) => {
           const overlay = aladinApi.graphicOverlay({
             color: ellipse.color ?? "#38bdf8",
-            lineWidth: 2,
+            lineWidth: 1,
           });
           aladin.addOverlay(overlay);
           overlay.add(
@@ -379,6 +434,12 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
               ellipse.paDeg ?? 0,
             ),
           );
+          if (ellipse.label) {
+            overlaysByLabelRef.current.set(ellipse.label, overlay);
+            if (hiddenLabelsRef.current.has(ellipse.label)) {
+              overlay.hide();
+            }
+          }
         });
       } catch (error) {
         console.error("Error initializing Aladin:", error);
@@ -386,6 +447,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       }
 
       return () => {
+        overlaysByLabelRef.current = new Map();
         aladinRef.current = null;
       };
     }, [scriptReady, selectedSurvey, additionalSourcesKey, ellipsesKey]);
@@ -460,6 +522,11 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
 
     return (
       <div ref={containerRef} className="space-y-2">
+        <SkyLegend
+          entries={legendEntries}
+          hiddenLabels={hiddenLabels}
+          onToggle={legend ? toggleLegendLabel : undefined}
+        />
         {!scriptReady && !scriptError ? (
           <div className={classNames("border", className)}>
             <Loading message="Loading sky viewer..." />
@@ -519,6 +586,7 @@ interface AladinSource {
 declare global {
   interface Window {
     A?: {
+      init?: Promise<void>;
       aladin: (
         element: HTMLElement,
         options?: {

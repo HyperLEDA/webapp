@@ -123,7 +123,6 @@ export function CrossmatchSkyPanel({
     <aside className="w-full min-w-0 rounded border border-border bg-surface-2 p-4 flex flex-col gap-3 overflow-hidden">
       <SkyViewer
         key={selected.record_id}
-        backend="aladin"
         ra={selected.ra}
         dec={selected.dec}
         fov={fovForRadius(radiusArcsec)}

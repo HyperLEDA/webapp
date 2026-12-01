@@ -1,9 +1,6 @@
 import { forwardRef } from "react";
 
 import { AladinViewer, type AladinViewerHandle } from "./Aladin";
-import { WwtViewer } from "./Wwt";
-
-export type SkyViewerBackend = "aladin" | "wwt";
 
 export type SkySource = {
   ra: number;
@@ -21,26 +18,24 @@ export type SkyEllipse = {
   bDeg: number;
   paDeg?: number;
   color?: string;
+  label?: string;
 };
 
 export type SkyViewerProps = {
-  backend: SkyViewerBackend;
   ra: number;
   dec: number;
   fov?: number;
   className?: string;
   additionalSources?: SkySource[];
   ellipses?: SkyEllipse[];
+  legend?: boolean;
   onSourceClick?: (id: string | number) => void;
 };
 
 export type SkyViewerHandle = AladinViewerHandle;
 
 export const SkyViewer = forwardRef<SkyViewerHandle, SkyViewerProps>(
-  function SkyViewer({ backend, ...props }, ref) {
-    if (backend === "wwt") {
-      return <WwtViewer ref={ref} {...props} />;
-    }
+  function SkyViewer(props, ref) {
     return <AladinViewer ref={ref} {...props} />;
   },
 );
