@@ -39,6 +39,7 @@ function geometryEllipses(
       bDeg: arcsecToDeg(geometry.b25),
       paDeg: geometry.pa25,
       color: D25_ELLIPSE_COLOR,
+      label: "25-mag isophote",
     });
   }
 
@@ -57,6 +58,7 @@ function geometryEllipses(
       bDeg: arcsecToDeg(geometry.b_re),
       paDeg: geometry.pa_re,
       color: EFFECTIVE_ELLIPSE_COLOR,
+      label: "Half-light",
     });
   }
 
@@ -112,6 +114,7 @@ export function SkyViewCard({
           dec={dec}
           fov={fov}
           ellipses={ellipses}
+          legend
           className="w-full aspect-square"
         />
       ) : (

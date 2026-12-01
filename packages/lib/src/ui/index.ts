@@ -7,7 +7,10 @@ export { SuggestibleInput } from "./SuggestibleInput";
 export { AladinViewer, type AladinViewerHandle } from "./Aladin";
 export {
   SkyViewer,
+  SkyLegend,
+  skyLegendEntries,
   type SkyEllipse,
+  type SkyLegendEntry,
   type SkySource,
   type SkyViewerBackend,
   type SkyViewerHandle,

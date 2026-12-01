@@ -8,21 +8,19 @@ import {
 } from "react";
 
 import { Loading } from "./Loading";
+import { SkyLegend, skyLegendEntries } from "./SkyLegend";
 
 const ALADIN_SCRIPT_URL =
   "https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js";
 
 let aladinScriptPromise: Promise<void> | null = null;
 
-function loadAladinScript(): Promise<void> {
+function loadAladinScriptTag(): Promise<void> {
   if (window.A) {
     return Promise.resolve();
   }
-  if (aladinScriptPromise) {
-    return aladinScriptPromise;
-  }
 
-  aladinScriptPromise = new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(
       `script[src="${ALADIN_SCRIPT_URL}"]`,
     );
@@ -43,20 +41,30 @@ function loadAladinScript(): Promise<void> {
     const script = document.createElement("script");
     script.src = ALADIN_SCRIPT_URL;
     script.async = true;
-    script.onload = () => {
-      if (window.A) {
-        resolve();
-        return;
-      }
-      aladinScriptPromise = null;
-      reject(new Error("Aladin failed to initialize"));
-    };
-    script.onerror = () => {
-      aladinScriptPromise = null;
-      reject(new Error("Failed to load Aladin"));
-    };
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Failed to load Aladin"));
     document.head.appendChild(script);
   });
+}
+
+function loadAladinScript(): Promise<void> {
+  if (aladinScriptPromise) {
+    return aladinScriptPromise;
+  }
+
+  aladinScriptPromise = loadAladinScriptTag()
+    .then(async () => {
+      if (!window.A) {
+        throw new Error("Aladin failed to initialize");
+      }
+      if (window.A.init) {
+        await window.A.init;
+      }
+    })
+    .catch((error: unknown) => {
+      aladinScriptPromise = null;
+      throw error;
+    });
 
   return aladinScriptPromise;
 }
@@ -182,6 +190,7 @@ interface SkyEllipse {
   bDeg: number;
   paDeg?: number;
   color?: string;
+  label?: string;
 }
 
 interface AladinViewerProps {
@@ -192,6 +201,7 @@ interface AladinViewerProps {
   className?: string;
   additionalSources?: AdditionalSource[];
   ellipses?: SkyEllipse[];
+  legend?: boolean;
   onSourceClick?: (id: string | number) => void;
 }
 
@@ -230,6 +240,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       className = "w-full h-96",
       additionalSources,
       ellipses,
+      legend = false,
       onSourceClick,
     },
     ref,
@@ -244,6 +255,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     const [scriptError, setScriptError] = useState(false);
     const additionalSourcesKey = JSON.stringify(additionalSources ?? []);
     const ellipsesKey = JSON.stringify(ellipses ?? []);
+    const legendEntries = legend ? skyLegendEntries(ellipses) : [];
 
     viewRef.current = { ra, dec, fov };
 
@@ -460,6 +472,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
 
     return (
       <div ref={containerRef} className="space-y-2">
+        <SkyLegend entries={legendEntries} />
         {!scriptReady && !scriptError ? (
           <div className={classNames("border", className)}>
             <Loading message="Loading sky viewer..." />
@@ -519,6 +532,7 @@ interface AladinSource {
 declare global {
   interface Window {
     A?: {
+      init?: Promise<void>;
       aladin: (
         element: HTMLElement,
         options?: {

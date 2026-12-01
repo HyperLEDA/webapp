@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { Loading } from "./Loading";
+import { SkyLegend, skyLegendEntries } from "./SkyLegend";
 import type { SkyViewerHandle, SkyViewerProps } from "./SkyViewer";
 
 const WWT_SCRIPT_URL = "https://web.wwtassets.org/engine/7/wwtsdk.js";
@@ -281,6 +282,7 @@ export const WwtViewer = forwardRef<SkyViewerHandle, WwtViewerProps>(
       className = "w-full h-96",
       additionalSources,
       ellipses,
+      legend = false,
       onSourceClick,
     },
     ref,
@@ -300,6 +302,7 @@ export const WwtViewer = forwardRef<SkyViewerHandle, WwtViewerProps>(
     const selectedSurveyRef = useRef(selectedSurvey);
     const additionalSourcesKey = JSON.stringify(additionalSources ?? []);
     const ellipsesKey = JSON.stringify(ellipses ?? []);
+    const legendEntries = legend ? skyLegendEntries(ellipses) : [];
 
     viewRef.current = { ra, dec, fov };
     selectedSurveyRef.current = selectedSurvey;
@@ -441,6 +444,7 @@ export const WwtViewer = forwardRef<SkyViewerHandle, WwtViewerProps>(
 
     return (
       <div ref={containerRef} className="space-y-2">
+        <SkyLegend entries={legendEntries} />
         <div
           ref={hostRef}
           id={hostId}

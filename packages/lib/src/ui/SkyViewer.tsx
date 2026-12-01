@@ -21,6 +21,7 @@ export type SkyEllipse = {
   bDeg: number;
   paDeg?: number;
   color?: string;
+  label?: string;
 };
 
 export type SkyViewerProps = {
@@ -31,10 +32,17 @@ export type SkyViewerProps = {
   className?: string;
   additionalSources?: SkySource[];
   ellipses?: SkyEllipse[];
+  legend?: boolean;
   onSourceClick?: (id: string | number) => void;
 };
 
 export type SkyViewerHandle = AladinViewerHandle;
+
+export {
+  SkyLegend,
+  skyLegendEntries,
+  type SkyLegendEntry,
+} from "./SkyLegend";
 
 export const SkyViewer = forwardRef<SkyViewerHandle, SkyViewerProps>(
   function SkyViewer({ backend, ...props }, ref) {
