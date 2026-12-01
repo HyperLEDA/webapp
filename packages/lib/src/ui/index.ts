@@ -4,16 +4,12 @@ export { AppTooltip } from "./AppTooltip";
 export { Button } from "./Button";
 export { Link } from "./Link";
 export { SuggestibleInput } from "./SuggestibleInput";
-export { AladinViewer, type AladinViewerHandle } from "./Aladin";
 export {
   SkyViewer,
-  SkyLegend,
-  skyLegendEntries,
   type SkyEllipse,
-  type SkyLegendEntry,
   type SkySource,
   type SkyViewerHandle,
-} from "./SkyViewer";
+} from "./skyviewer";
 export {
   Quantity,
   QuantityWithError,

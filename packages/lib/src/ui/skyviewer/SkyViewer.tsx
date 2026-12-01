@@ -34,12 +34,6 @@ export type SkyViewerProps = {
 
 export type SkyViewerHandle = AladinViewerHandle;
 
-export {
-  SkyLegend,
-  skyLegendEntries,
-  type SkyLegendEntry,
-} from "./SkyLegend";
-
 export const SkyViewer = forwardRef<SkyViewerHandle, SkyViewerProps>(
   function SkyViewer(props, ref) {
     return <AladinViewer ref={ref} {...props} />;
