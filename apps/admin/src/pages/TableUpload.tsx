@@ -33,8 +33,7 @@ const controlClassName =
 const selectClassName =
   "bg-surface-2 border border-border rounded pl-2 pr-8 py-1 text-primary w-full min-w-0 text-sm appearance-none";
 
-const BIBCODE_PATTERN =
-  /^([0-9]{4}[A-Za-z.&]{5}[A-Za-z0-9.]{4}[AELPQ-Z0-9.][0-9.]{4}[A-Z])$/;
+const BIBCODE_PATTERN = /^([0-9]{4}[A-Za-z0-9&.]{5}[A-Za-z0-9.]{9}[A-Z.])$/;
 
 const TABLE_TYPES: { value: DataType; label: string }[] = [
   { value: "regular", label: "Regular" },
