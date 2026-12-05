@@ -83,8 +83,8 @@ export function PhotometryTotalCard({
   anchorId?: string;
   className?: string;
 }): ReactElement {
-  const observed = catalogs.photometry_total ?? [];
-  const corrected = catalogs.photometry_total_corrected ?? [];
+  const observed = catalogs.photometry ?? [];
+  const corrected = catalogs.corrected_photometry ?? [];
   const hasObserved = observed.length > 0;
   const hasCorrected = corrected.length > 0;
   const hasData = hasObserved || hasCorrected;

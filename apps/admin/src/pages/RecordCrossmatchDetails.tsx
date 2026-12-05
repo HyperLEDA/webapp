@@ -69,7 +69,7 @@ function convertCandidatesToAdditionalSources(
       dec: candidate.catalogs.coordinates!.equatorial.dec,
       label: getCandidateLabel(candidate),
       description: createDescription(
-        candidate.catalogs.velocity?.heliocentric,
+        candidate.catalogs.corrected_cz?.heliocentric,
         candidate.catalogs.redshift,
       ),
     }));
@@ -586,7 +586,7 @@ function schemaForRecord(recordSchema: RecordSchema): BackendSchema {
           e_lat: "arcsec",
         },
       },
-      velocity: {
+      corrected_cz: {
         heliocentric: { v: "km/s", e_v: "km/s" },
       },
     },
