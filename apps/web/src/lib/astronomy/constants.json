@@ -1,7 +1,7 @@
 {
   "photometricBands": {
     "vega": {
-      "description": "Johnson–Cousins UBVRI and near-IR JHK λ_eff (Å). UBVRI: Bessell (1990, PASP 102, 1181, Table 1). JHK: 2MASS-style effective wavelengths (e.g. Carpenter 2001). ADS: https://ui.adsabs.harvard.edu/abs/1990PASP..102.1181",
+      "description": "Johnson–Cousins UBVRI and near-IR JHK λ_eff (Å). UBVRI: Bessell (1990, PASP 102, 1181, Table 1). JHK: 2MASS-style effective wavelengths (e.g. Carpenter 2001). ADS: https://scixplorer.org/abs/1990PASP..102.1181/abstract",
       "bands": [
         {
           "name": "U",
@@ -38,7 +38,7 @@
       ]
     },
     "ab": {
-      "description": "SDSS ugriz and Pan-STARRS y λ_eff (Å), AB system. ugriz: Fukugita et al. (1996, AJ 111, 1748, Table 2). y: Tonry et al. (2012, ApJ 746, 128). ADS: https://ui.adsabs.harvard.edu/abs/1996AJ....111.1748",
+      "description": "SDSS ugriz and Pan-STARRS y λ_eff (Å), AB system. ugriz: Fukugita et al. (1996, AJ 111, 1748, Table 2). y: Tonry et al. (2012, ApJ 746, 128). ADS: https://scixplorer.org/abs/1996AJ....111.1748/abstract",
       "bands": [
         {
           "name": "u",

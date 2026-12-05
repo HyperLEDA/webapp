@@ -21,7 +21,7 @@
     "name": "code",
     "type": "text",
     "ucd": "meta.bib.bibcode",
-    "description": "Bibliographic reference code"
+    "description": "ADS bibcode of the bibliographic reference"
   },
   {
     "name": "bibyear",

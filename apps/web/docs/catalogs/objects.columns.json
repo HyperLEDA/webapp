@@ -36,7 +36,7 @@
     "type": "double precision",
     "unit": "deg",
     "ucd": "stat.error;pos.eq.ra",
-    "description": "One-sigma uncertainty in Right Ascension along RA axis (sigma_RA*cos(Dec))"
+    "description": "One-sigma uncertainty in Right Ascension along the RA axis ($\\sigma_\\mathrm{RA}\\cos(\\mathrm{Dec})$)"
   },
   {
     "name": "e_dec",
@@ -64,20 +64,20 @@
     "type": "double precision",
     "unit": "deg",
     "ucd": "pos.supergalactic.lon",
-    "description": "Supergalactic longitude in the de Vaucouleurs supergalactic coordinate system improved by Lahav et al. (2000MNRAS.312..166L)"
+    "description": "Supergalactic longitude in the de Vaucouleurs supergalactic coordinate system improved by Lahav et al. ([2000MNRAS.312..166L](https://scixplorer.org/abs/2000MNRAS.312..166L/abstract))"
   },
   {
     "name": "sgb",
     "type": "double precision",
     "unit": "deg",
     "ucd": "pos.supergalactic.lat",
-    "description": "Supergalactic latitude in the de Vaucouleurs supergalactic coordinate system improved by Lahav et al. (2000MNRAS.312..166L)"
+    "description": "Supergalactic latitude in the de Vaucouleurs supergalactic coordinate system improved by Lahav et al. ([2000MNRAS.312..166L](https://scixplorer.org/abs/2000MNRAS.312..166L/abstract))"
   },
   {
     "name": "ebv",
     "type": "real",
     "unit": "mag",
     "ucd": "phot.color.excess",
-    "description": "Galactic foreground color excess E(B-V) from the Schlegel, Finkbeiner & Davis (1998ApJ...500..525S) map"
+    "description": "Galactic foreground color excess $E(B-V)$ from the Schlegel, Finkbeiner & Davis ([1998ApJ...500..525S](https://scixplorer.org/abs/1998ApJ...500..525S/abstract)) map"
   }
 ]

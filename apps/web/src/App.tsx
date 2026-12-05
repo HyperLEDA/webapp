@@ -28,9 +28,9 @@ const ReddeningCalculatorPage = lazy(() =>
     default: m.ReddeningCalculatorPage,
   })),
 );
-const DescriptionPage = lazy(() =>
-  import("./pages/Description").then((m) => ({
-    default: m.DescriptionPage,
+const OverviewPage = lazy(() =>
+  import("./pages/Overview").then((m) => ({
+    default: m.OverviewPage,
   })),
 );
 const CatalogDescriptionPage = lazy(() =>
@@ -91,9 +91,9 @@ function App() {
             path="/calculators/reddening"
             element={<ReddeningCalculatorPage />}
           />
-          <Route path="/description" element={<DescriptionPage />} />
+          <Route path="/overview" element={<OverviewPage />} />
           <Route
-            path="/description/:catalogId"
+            path="/overview/:catalogId"
             element={<CatalogDescriptionPage />}
           />
           <Route

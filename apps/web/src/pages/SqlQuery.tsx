@@ -46,9 +46,9 @@ export function SqlQueryPage(): ReactElement {
         executeQuery={executeTapQuery}
         idleNotices={
           <div className="flex flex-col gap-4">
-            <Link href="/description" className={noticeClassName}>
+            <Link href="/overview" className={noticeClassName}>
               <span className="text-sm text-primary">
-                For table and column descriptions, go to Description & Catalogs.
+                For table and column descriptions, go to Overview.
               </span>
             </Link>
             <Link

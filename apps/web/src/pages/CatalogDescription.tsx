@@ -1,8 +1,7 @@
-import { ReactElement, ReactNode, useEffect, useState } from "react";
-import { MdCheck, MdContentCopy, MdNorthEast } from "react-icons/md";
+import React, { ReactElement, ReactNode, useEffect } from "react";
+import { MdNorthEast } from "react-icons/md";
 import { Link as RouterLink, useParams } from "react-router-dom";
 import {
-  Button,
   Card,
   CellPrimitive,
   CommonTable,
@@ -18,79 +17,20 @@ function exampleRowsQuery(table: string): string {
   return `SELECT TOP 25 * FROM ${table}`;
 }
 
-function CopyableCell({
-  text,
-  children,
-}: {
-  text: string;
-  children: ReactNode;
-}): ReactElement {
-  const [copied, setCopied] = useState(false);
-
-  async function handleCopy(): Promise<void> {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1000);
+function renderMarkdownCell(value: CellPrimitive): ReactNode {
+  if (React.isValidElement(value)) {
+    return value;
   }
-
-  return (
-    <div className="group relative flex items-center justify-between gap-2">
-      <div>{children}</div>
-      <Button
-        type="button"
-        onClick={() => {
-          void handleCopy();
-        }}
-        className="opacity-0 transition-opacity group-hover:opacity-100"
-      >
-        {copied ? (
-          <MdCheck className="text-muted" />
-        ) : (
-          <MdContentCopy className="text-muted" />
-        )}
-      </Button>
-    </div>
-  );
-}
-
-function renderName(name: CellPrimitive): ReactElement {
-  const value = String(name);
-  return (
-    <CopyableCell text={value}>
-      <p className="font-mono tracking-tight">{value}</p>
-    </CopyableCell>
-  );
-}
-
-function renderUcd(ucd: CellPrimitive): ReactElement {
-  const value = String(ucd);
-  if (!value) {
-    return <div />;
-  }
-
-  return (
-    <CopyableCell text={value}>
-      <div>
-        {value.split(";").map((word, index) => (
-          <div
-            key={`${word}-${index}`}
-            className="inline-block bg-surface-2 border-2 border-border text-primary rounded px-1.5 py-0.5 text-sm mr-0.5 mb-0.5"
-          >
-            {word}
-          </div>
-        ))}
-      </div>
-    </CopyableCell>
-  );
+  return <Markdown>{String(value)}</Markdown>;
 }
 
 const columnTableColumns: Column[] = [
-  { slug: "Name", renderCell: renderName },
-  { slug: "Description" },
-  { slug: "Unit" },
+  { slug: "Name", renderCell: renderMarkdownCell },
+  { slug: "Description", renderCell: renderMarkdownCell },
+  { slug: "Unit", renderCell: renderMarkdownCell },
   {
     slug: "UCD",
-    renderCell: renderUcd,
+    renderCell: renderMarkdownCell,
     hint: (
       <p>
         Unified Content Descriptor. Describes astronomical quantities in a
@@ -120,7 +60,7 @@ export function CatalogDescriptionPage(): ReactElement {
         title="Catalog not found"
         message={`No description is available for catalog "${catalogId}".`}
       >
-        <Link href="/description">Back to Description & Catalogs</Link>
+        <Link href="/overview">Back to Overview</Link>
       </ErrorPage>
     );
   }
@@ -143,16 +83,15 @@ export function CatalogDescriptionPage(): ReactElement {
           </div>
         }
       >
-        <p className="text-muted mb-4">{catalog.description}</p>
         <Markdown blocks>{catalog.markdown}</Markdown>
       </Card>
       <CommonTable
         columns={columnTableColumns}
         data={catalog.columns.map((column) => ({
-          Name: column.name,
+          Name: `\`${column.name}\``,
           Description: column.description,
-          Unit: column.unit ?? "",
-          UCD: column.ucd,
+          Unit: column.unit ? `\`${column.unit}\`` : "",
+          UCD: column.ucd ? `\`${column.ucd}\`` : "",
         }))}
       />
     </div>

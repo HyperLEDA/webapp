@@ -1,5 +1,5 @@
 export function getSourceLink(bibcode: string): string {
-  return `https://ui.adsabs.harvard.edu/abs/${bibcode}/abstract`;
+  return `https://scixplorer.org/abs/${bibcode}/abstract`;
 }
 
 export function originalDataCatalogLink(sql: string): string {

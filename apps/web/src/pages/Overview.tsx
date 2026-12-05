@@ -3,9 +3,9 @@ import { Card, Link, Markdown } from "@leda/lib/ui";
 import { catalogs, descriptionDoc } from "./docs";
 import { TapTableName } from "./TapTableName";
 
-export function DescriptionPage(): ReactElement {
+export function OverviewPage(): ReactElement {
   useEffect(() => {
-    document.title = "Description & Catalogs | LEDA";
+    document.title = "Overview | LEDA";
   }, []);
 
   return (
@@ -18,7 +18,7 @@ export function DescriptionPage(): ReactElement {
           {catalogs.map((entry) => (
             <li key={entry.catalog}>
               <div className="flex items-start justify-between gap-3">
-                <Link href={`/description/${entry.catalog}`}>
+                <Link href={`/overview/${entry.catalog}`}>
                   {entry.title}
                 </Link>
                 <TapTableName table={entry.table} />

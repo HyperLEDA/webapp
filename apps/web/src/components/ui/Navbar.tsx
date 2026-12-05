@@ -18,9 +18,9 @@ import { Link } from "@leda/lib/ui";
 
 const navItems = [
   {
-    to: "/description",
+    to: "/overview",
     icon: <MdMenuBook size={20} />,
-    label: "Description & Catalogs",
+    label: "Overview",
     end: false,
   },
   { to: "/", icon: <MdSearch size={20} />, label: "Object search", end: true },
