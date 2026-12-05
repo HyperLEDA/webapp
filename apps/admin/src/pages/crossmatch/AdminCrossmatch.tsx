@@ -137,7 +137,10 @@ export function AdminCrossmatchPage(): ReactElement {
   const [includeNature, setIncludeNature] = useState(
     initialDraft?.includeNature ?? false,
   );
-  const [radius, setRadius] = useState(initialDraft?.radius ?? DEFAULT_RADIUS);
+  const [radiusInput, setRadiusInput] = useState(
+    String(initialDraft?.radius ?? DEFAULT_RADIUS),
+  );
+  const radius = Number(radiusInput) || 0;
   const [pgcColumn, setPgcColumn] = useState(initialDraft?.pgcColumn ?? "");
   const [redshiftToleranceInput, setRedshiftToleranceInput] = useState(
     String(initialDraft?.redshiftTolerance ?? 0),
@@ -332,12 +335,12 @@ export function AdminCrossmatchPage(): ReactElement {
       kind="number"
       id="radius"
       label="Search radius (arcsec)"
-      value={radius}
+      value={radiusInput}
       min={0.001}
       step="any"
       required
       onChange={(next) => {
-        setRadius(Number(next) || 0);
+        setRadiusInput(next);
         setError(null);
       }}
     />,
