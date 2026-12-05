@@ -1,4 +1,5 @@
 import { ReactElement, useEffect } from "react";
+import { config } from "@leda/lib/config";
 import { Card, Link, Markdown } from "@leda/lib/ui";
 import { catalogs, descriptionDoc } from "./docs";
 import { TapTableName } from "./TapTableName";
@@ -8,12 +9,15 @@ export function OverviewPage(): ReactElement {
     document.title = "Overview | LEDA";
   }, []);
 
+  const host = new URL(config.backendBaseUrl).hostname;
+  const description = descriptionDoc.replace(/\$\{HOST\}/g, host);
+
   return (
     <div className="flex flex-col gap-4">
-      <Card title="Description" variant="block">
-        <Markdown blocks>{descriptionDoc}</Markdown>
+      <Card variant="block">
+        <Markdown blocks>{description}</Markdown>
       </Card>
-      <Card title="Catalogs" variant="block">
+      <Card variant="block">
         <ul className="flex flex-col gap-4">
           {catalogs.map((entry) => (
             <li key={entry.catalog}>

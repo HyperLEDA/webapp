@@ -93,7 +93,7 @@ export function Card({
   className,
   variant = "fields",
 }: {
-  title: ReactNode;
+  title?: ReactNode;
   children: ReactNode;
   actions?: CardAction[];
   headerControls?: ReactNode;
@@ -107,6 +107,8 @@ export function Card({
   const hasActions = cardActions.length > 0;
   const hasHeaderControls =
     hasActions || Boolean(headerControls) || Boolean(anchorId);
+  const hasHeader =
+    (title != null && title !== "") || hasHeaderControls;
 
   return (
     <div
@@ -118,24 +120,26 @@ export function Card({
         className,
       )}
     >
-      <div
-        className={
-          hasHeaderControls
-            ? "group/card flex items-start justify-between gap-2 mb-2"
-            : "mb-2"
-        }
-      >
-        <h3 className="text-base font-semibold min-w-0 flex items-center gap-1.5">
-          {title}
-          {anchorId && <CardAnchorLink anchorId={anchorId} />}
-        </h3>
-        {hasHeaderControls ? (
-          <div className="flex shrink-0 items-center gap-0.5">
-            {headerControls}
-            {hasActions ? <CardActionsMenu actions={cardActions} /> : null}
-          </div>
-        ) : null}
-      </div>
+      {hasHeader ? (
+        <div
+          className={
+            hasHeaderControls
+              ? "group/card flex items-start justify-between gap-2 mb-2"
+              : "mb-2"
+          }
+        >
+          <h3 className="text-base font-semibold min-w-0 flex items-center gap-1.5">
+            {title}
+            {anchorId && <CardAnchorLink anchorId={anchorId} />}
+          </h3>
+          {hasHeaderControls ? (
+            <div className="flex shrink-0 items-center gap-0.5">
+              {headerControls}
+              {hasActions ? <CardActionsMenu actions={cardActions} /> : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       {variant === "fields" ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-base">
           {children}
