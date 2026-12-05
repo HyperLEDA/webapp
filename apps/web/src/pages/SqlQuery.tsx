@@ -2,7 +2,7 @@ import { ReactElement, useEffect, useLayoutEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { TapSyncResponse } from "@leda/lib/clients/backend";
 import { config } from "@leda/lib/config";
-import { CatalogSqlPanel } from "@leda/lib/ui";
+import { CatalogSqlPanel, Link } from "@leda/lib/ui";
 import { parseSqlPermalink } from "@leda/lib/tap";
 import { queryTap, tapBaseUrl } from "../lib/tapQuery";
 
@@ -34,7 +34,15 @@ export function SqlQueryPage(): ReactElement {
   }
 
   return (
-    <div>
+    <div className="flex flex-col gap-4">
+      <Link
+        href="/description"
+        className="w-full rounded-lg border border-dashed border-border bg-surface p-3 text-left transition-colors hover:border-accent"
+      >
+        <span className="text-sm text-primary">
+          For table and column descriptions, go to Description & Catalogs.
+        </span>
+      </Link>
       <CatalogSqlPanel
         sql={sqlDraft}
         onSqlChange={setSqlDraft}

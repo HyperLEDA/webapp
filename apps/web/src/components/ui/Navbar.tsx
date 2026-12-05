@@ -3,6 +3,7 @@ import {
   MdCalculate,
   MdCode,
   MdInfo,
+  MdMenuBook,
   MdOpenInNew,
   MdSearch,
 } from "react-icons/md";
@@ -16,6 +17,12 @@ import {
 import { Link } from "@leda/lib/ui";
 
 const navItems = [
+  {
+    to: "/description",
+    icon: <MdMenuBook size={20} />,
+    label: "Description & Catalogs",
+    end: false,
+  },
   { to: "/", icon: <MdSearch size={20} />, label: "Object search", end: true },
   { to: "/sql", icon: <MdCode size={20} />, label: "SQL", end: true },
   {

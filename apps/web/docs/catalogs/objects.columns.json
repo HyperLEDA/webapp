@@ -1,0 +1,83 @@
+[
+  {
+    "name": "pgc",
+    "type": "integer",
+    "ucd": "meta.id;meta.main",
+    "description": "Principal Galaxy Catalog identifier"
+  },
+  {
+    "name": "name",
+    "type": "text",
+    "ucd": "meta.id",
+    "description": "Principal designation of the object"
+  },
+  {
+    "name": "objtype",
+    "type": "text",
+    "ucd": "meta.code.class",
+    "description": "Object classification code"
+  },
+  {
+    "name": "ra",
+    "type": "double precision",
+    "unit": "deg",
+    "ucd": "pos.eq.ra;meta.main",
+    "description": "Right Ascension in the ICRS reference frame"
+  },
+  {
+    "name": "dec",
+    "type": "double precision",
+    "unit": "deg",
+    "ucd": "pos.eq.dec;meta.main",
+    "description": "Declination in the ICRS reference frame"
+  },
+  {
+    "name": "e_ra",
+    "type": "double precision",
+    "unit": "deg",
+    "ucd": "stat.error;pos.eq.ra",
+    "description": "One-sigma uncertainty in Right Ascension along RA axis (sigma_RA*cos(Dec))"
+  },
+  {
+    "name": "e_dec",
+    "type": "double precision",
+    "unit": "deg",
+    "ucd": "stat.error;pos.eq.dec",
+    "description": "One-sigma uncertainty in Declination"
+  },
+  {
+    "name": "l",
+    "type": "double precision",
+    "unit": "deg",
+    "ucd": "pos.galactic.lon",
+    "description": "Galactic longitude in the IAU Galactic coordinate system"
+  },
+  {
+    "name": "b",
+    "type": "double precision",
+    "unit": "deg",
+    "ucd": "pos.galactic.lat",
+    "description": "Galactic latitude in the IAU Galactic coordinate system"
+  },
+  {
+    "name": "sgl",
+    "type": "double precision",
+    "unit": "deg",
+    "ucd": "pos.supergalactic.lon",
+    "description": "Supergalactic longitude in the de Vaucouleurs supergalactic coordinate system improved by Lahav et al. (2000MNRAS.312..166L)"
+  },
+  {
+    "name": "sgb",
+    "type": "double precision",
+    "unit": "deg",
+    "ucd": "pos.supergalactic.lat",
+    "description": "Supergalactic latitude in the de Vaucouleurs supergalactic coordinate system improved by Lahav et al. (2000MNRAS.312..166L)"
+  },
+  {
+    "name": "ebv",
+    "type": "real",
+    "unit": "mag",
+    "ucd": "phot.color.excess",
+    "description": "Galactic foreground color excess E(B-V) from the Schlegel, Finkbeiner & Davis (1998ApJ...500..525S) map"
+  }
+]
