@@ -40,6 +40,12 @@ function coerceValue(
       return numeric;
     }
   }
+  if (dataType === "long") {
+    const numeric = Number(trimmed);
+    if (Number.isSafeInteger(numeric)) {
+      return numeric;
+    }
+  }
   return value;
 }
 

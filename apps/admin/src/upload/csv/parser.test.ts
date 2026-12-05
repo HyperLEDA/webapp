@@ -59,4 +59,25 @@ describe("inferColumns", () => {
       "string",
     ]);
   });
+
+  it("uses long for values outside int32 range", () => {
+    const columns = inferColumns(
+      ["id", "small"],
+      [
+        { id: "20230001821", small: "2147483647" },
+        { id: "20260000001", small: "-2147483647" },
+      ],
+    );
+
+    expect(columns.map((column) => column.data_type)).toEqual([
+      "long",
+      "integer",
+    ]);
+  });
+
+  it("uses string for values outside int64 range", () => {
+    const columns = inferColumns(["id"], [{ id: "9223372036854775808" }]);
+
+    expect(columns.map((column) => column.data_type)).toEqual(["string"]);
+  });
 });
