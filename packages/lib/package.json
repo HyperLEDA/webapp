@@ -23,8 +23,13 @@
   "dependencies": {
     "classnames": "^2.5.1",
     "flowbite-react": "^0.12.17",
+    "highlight.js": "^11.12.0",
+    "katex": "0.16.47",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "rehype-highlight": "^7.0.2",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
   },
   "peerDependencies": {
     "@monaco-editor/react": "^4.7.0",

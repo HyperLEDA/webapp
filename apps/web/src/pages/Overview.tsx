@@ -18,9 +18,7 @@ export function OverviewPage(): ReactElement {
           {catalogs.map((entry) => (
             <li key={entry.catalog}>
               <div className="flex items-start justify-between gap-3">
-                <Link href={`/overview/${entry.catalog}`}>
-                  {entry.title}
-                </Link>
+                <Link href={`/overview/${entry.catalog}`}>{entry.title}</Link>
                 <TapTableName table={entry.table} />
               </div>
               <p className="text-sm text-muted mt-1">{entry.description}</p>
