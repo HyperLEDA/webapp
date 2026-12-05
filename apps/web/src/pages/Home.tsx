@@ -53,7 +53,7 @@ export function HomePage(): ReactElement {
   return (
     <div className="mx-auto mt-8 max-w-4xl">
       <h2 className="mb-3 text-sm font-medium text-muted">Examples</h2>
-      <ul className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
+      <ul className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-3">
         {searchExamples.map((example) => {
           const card = <SearchExampleCard example={example} />;
           return (
@@ -68,7 +68,7 @@ export function HomePage(): ReactElement {
             </li>
           );
         })}
-        <li className="min-w-0 sm:col-span-2">
+        <li className="min-w-0 sm:col-span-3">
           <Link href="/sql" className={`${cardClassName} border-dashed`}>
             <span className="text-sm text-primary">
               Need a more complicated search? You can use SQL.

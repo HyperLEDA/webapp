@@ -1,0 +1,18 @@
+[
+  {
+    "catalog": "objects",
+    "table": "leda.objects",
+    "title": "General description of objects",
+    "description": "Main parameters of all objects in LEDA",
+    "docs": "catalogs/objects.md",
+    "columns": "catalogs/objects.columns.json"
+  },
+  {
+    "catalog": "designations",
+    "table": "leda.designations",
+    "title": "Designations",
+    "description": "Catalogue of object designations (names) in LEDA",
+    "docs": "catalogs/designations.md",
+    "columns": "catalogs/designations.columns.json"
+  }
+]

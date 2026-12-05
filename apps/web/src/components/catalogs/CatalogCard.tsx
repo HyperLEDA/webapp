@@ -16,7 +16,7 @@ export type { CardAction as CatalogCardAction };
 export { Field, getSourceLink };
 
 export function bibcodeMarkdownSelect(): string {
-  return `'[' || bib.code || '](https://ui.adsabs.harvard.edu/abs/' || bib.code || '/abstract)' AS bibcode`;
+  return `'[' || bib.code || '](https://scixplorer.org/abs/' || bib.code || '/abstract)' AS bibcode`;
 }
 
 export function CatalogCard({

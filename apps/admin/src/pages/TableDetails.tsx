@@ -87,7 +87,7 @@ function selectAllColumnsFromRawdataTable(
 }
 
 function renderBibliography(bib: Bibliography): ReactElement {
-  const targetLink = `https://ui.adsabs.harvard.edu/abs/${bib.bibcode}/abstract`;
+  const targetLink = `https://scixplorer.org/abs/${bib.bibcode}/abstract`;
 
   return (
     <div className="flex items-center gap-2">

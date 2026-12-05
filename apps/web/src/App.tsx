@@ -28,6 +28,16 @@ const ReddeningCalculatorPage = lazy(() =>
     default: m.ReddeningCalculatorPage,
   })),
 );
+const OverviewPage = lazy(() =>
+  import("./pages/Overview").then((m) => ({
+    default: m.OverviewPage,
+  })),
+);
+const CatalogDescriptionPage = lazy(() =>
+  import("./pages/CatalogDescription").then((m) => ({
+    default: m.CatalogDescriptionPage,
+  })),
+);
 
 function adminRedirectPath(pathname: string): string {
   if (pathname === "/admin" || pathname === "/admin/") {
@@ -80,6 +90,11 @@ function App() {
           <Route
             path="/calculators/reddening"
             element={<ReddeningCalculatorPage />}
+          />
+          <Route path="/overview" element={<OverviewPage />} />
+          <Route
+            path="/overview/:catalogId"
+            element={<CatalogDescriptionPage />}
           />
           <Route
             path="/object/:pgcId"
