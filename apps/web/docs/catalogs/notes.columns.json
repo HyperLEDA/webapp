@@ -1,0 +1,44 @@
+[
+  {
+    "name": "pgc",
+    "type": "integer",
+    "ucd": "meta.id;meta.main",
+    "description": "PGC identifier"
+  },
+  {
+    "name": "note",
+    "type": "text",
+    "ucd": "meta.note",
+    "description": "Note text"
+  },
+  {
+    "name": "bib",
+    "type": "integer",
+    "ucd": "meta.bib",
+    "description": "Internal bibliographic reference identifier"
+  },
+  {
+    "name": "code",
+    "type": "text",
+    "ucd": "meta.bib.bibcode",
+    "description": "Bibliographic reference code"
+  },
+  {
+    "name": "bibyear",
+    "type": "smallint",
+    "ucd": "time.epoch;meta.bib",
+    "description": "Publication year"
+  },
+  {
+    "name": "author",
+    "type": "text",
+    "ucd": "meta.bib.author",
+    "description": "Authors, comma-separated"
+  },
+  {
+    "name": "title",
+    "type": "text",
+    "ucd": "meta.title;meta.bib",
+    "description": "Title of the bibliographic reference"
+  }
+]

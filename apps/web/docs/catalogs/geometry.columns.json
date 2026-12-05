@@ -1,0 +1,50 @@
+[
+  {
+    "name": "pgc",
+    "type": "integer",
+    "ucd": "meta.id;meta.main",
+    "description": "PGC identifier"
+  },
+  {
+    "name": "a25",
+    "type": "real",
+    "unit": "arcsec",
+    "ucd": "phys.angSize.smajAxis",
+    "description": "Semi-major axis at the B-band 25 mag/arcmin2 isophote"
+  },
+  {
+    "name": "b25",
+    "type": "real",
+    "unit": "arcsec",
+    "ucd": "phys.angSize.sminAxis",
+    "description": "Semi-minor axis at the B-band 25 mag/arcmin2 isophote"
+  },
+  {
+    "name": "pa25",
+    "type": "real",
+    "unit": "deg",
+    "ucd": "pos.posAng",
+    "description": "Position angle at the B-band 25 mag/arcmin2 isophote"
+  },
+  {
+    "name": "a_re",
+    "type": "real",
+    "unit": "arcsec",
+    "ucd": "phys.angSize.smajAxis",
+    "description": "Mean optical semi-major axis at 50% enclosed flux"
+  },
+  {
+    "name": "b_re",
+    "type": "real",
+    "unit": "arcsec",
+    "ucd": "phys.angSize.sminAxis",
+    "description": "Mean optical semi-minor axis at 50% enclosed flux"
+  },
+  {
+    "name": "pa_re",
+    "type": "real",
+    "unit": "deg",
+    "ucd": "pos.posAng",
+    "description": "Mean optical position angle at 50% enclosed flux"
+  }
+]

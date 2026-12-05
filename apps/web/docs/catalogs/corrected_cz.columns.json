@@ -1,0 +1,28 @@
+[
+  {
+    "name": "pgc",
+    "type": "integer",
+    "ucd": "meta.id;meta.main",
+    "description": "PGC identifier"
+  },
+  {
+    "name": "apex",
+    "type": "text",
+    "ucd": "meta.code;pos.frame",
+    "description": "Apex reference frame"
+  },
+  {
+    "name": "v",
+    "type": "double precision",
+    "unit": "km/s",
+    "ucd": "phys.veloc;meta.main",
+    "description": "Velocity"
+  },
+  {
+    "name": "e_v",
+    "type": "real",
+    "unit": "km/s",
+    "ucd": "stat.error;phys.veloc",
+    "description": "Uncertainty"
+  }
+]

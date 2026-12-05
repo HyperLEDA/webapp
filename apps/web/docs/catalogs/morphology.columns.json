@@ -1,0 +1,26 @@
+[
+  {
+    "name": "pgc",
+    "type": "integer",
+    "ucd": "meta.id;meta.main",
+    "description": "PGC identifier"
+  },
+  {
+    "name": "t",
+    "type": "real",
+    "ucd": "src.morph.type;meta.main",
+    "description": "de Vaucouleurs numerical morphological type"
+  },
+  {
+    "name": "em",
+    "type": "real",
+    "ucd": "stat.error",
+    "description": "Lower uncertainty"
+  },
+  {
+    "name": "ep",
+    "type": "real",
+    "ucd": "stat.error",
+    "description": "Upper uncertainty"
+  }
+]

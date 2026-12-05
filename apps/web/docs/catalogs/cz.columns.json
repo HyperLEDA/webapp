@@ -1,0 +1,22 @@
+[
+  {
+    "name": "pgc",
+    "type": "integer",
+    "ucd": "meta.id;meta.main",
+    "description": "PGC identifier"
+  },
+  {
+    "name": "cz",
+    "type": "double precision",
+    "unit": "km/s",
+    "ucd": "src.redshift;spect.dopplerVeloc;meta.main",
+    "description": "Heliocentric redshift (cz)"
+  },
+  {
+    "name": "e_cz",
+    "type": "real",
+    "unit": "km/s",
+    "ucd": "stat.error;src.redshift",
+    "description": "Uncertainty"
+  }
+]
