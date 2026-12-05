@@ -1,0 +1,1 @@
+Corrected total magnitudes.

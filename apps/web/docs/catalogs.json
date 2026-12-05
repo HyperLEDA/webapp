@@ -14,5 +14,61 @@
     "description": "Catalogue of object designations (names) in LEDA",
     "docs": "catalogs/designations.md",
     "columns": "catalogs/designations.columns.json"
+  },
+  {
+    "catalog": "cz",
+    "table": "leda.cz",
+    "title": "Redshift",
+    "description": "Heliocentric redshift",
+    "docs": "catalogs/cz.md",
+    "columns": "catalogs/cz.columns.json"
+  },
+  {
+    "catalog": "corrected_cz",
+    "table": "leda.corrected_cz",
+    "title": "Corrected velocities",
+    "description": "Corrected velocities",
+    "docs": "catalogs/corrected_cz.md",
+    "columns": "catalogs/corrected_cz.columns.json"
+  },
+  {
+    "catalog": "morphology",
+    "table": "leda.morphology",
+    "title": "Morphology",
+    "description": "Morphological type",
+    "docs": "catalogs/morphology.md",
+    "columns": "catalogs/morphology.columns.json"
+  },
+  {
+    "catalog": "geometry",
+    "table": "leda.geometry",
+    "title": "Geometry",
+    "description": "Optical geometry",
+    "docs": "catalogs/geometry.md",
+    "columns": "catalogs/geometry.columns.json"
+  },
+  {
+    "catalog": "notes",
+    "table": "leda.notes",
+    "title": "Notes",
+    "description": "Object notes",
+    "docs": "catalogs/notes.md",
+    "columns": "catalogs/notes.columns.json"
+  },
+  {
+    "catalog": "photometry",
+    "table": "leda.photometry",
+    "title": "Photometry",
+    "description": "Total magnitudes",
+    "docs": "catalogs/photometry.md",
+    "columns": "catalogs/photometry.columns.json"
+  },
+  {
+    "catalog": "corrected_photometry",
+    "table": "leda.corrected_photometry",
+    "title": "Corrected photometry",
+    "description": "Corrected total magnitudes",
+    "docs": "catalogs/corrected_photometry.md",
+    "columns": "catalogs/corrected_photometry.columns.json"
   }
 ]

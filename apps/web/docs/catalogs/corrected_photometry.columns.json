@@ -1,0 +1,28 @@
+[
+  {
+    "name": "pgc",
+    "type": "integer",
+    "ucd": "meta.id;meta.main",
+    "description": "PGC identifier"
+  },
+  {
+    "name": "band",
+    "type": "text",
+    "ucd": "instr.filter",
+    "description": "Passband"
+  },
+  {
+    "name": "mag",
+    "type": "real",
+    "unit": "mag",
+    "ucd": "phot.mag.reddFree",
+    "description": "Corrected total magnitude"
+  },
+  {
+    "name": "e_mag",
+    "type": "real",
+    "unit": "mag",
+    "ucd": "stat.error;phot.mag",
+    "description": "Uncertainty"
+  }
+]
