@@ -72,11 +72,13 @@ export function Markdown({
   return (
     <div
       className={classNames(
-        "markdown-body prose prose-sm dark:prose-invert max-w-none",
+        "markdown-body prose prose-sm dark:prose-invert max-w-none leading-normal",
         "prose-a:no-underline prose-code:bg-transparent prose-code:font-normal",
         "prose-code:before:content-none prose-code:after:content-none",
         "[&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.9em]",
-        !blocks && "prose-p:my-0",
+        blocks
+          ? "prose-p:my-2 prose-headings:mt-4 prose-headings:mb-1.5 prose-pre:my-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0"
+          : "prose-p:my-0",
       )}
     >
       <ReactMarkdown

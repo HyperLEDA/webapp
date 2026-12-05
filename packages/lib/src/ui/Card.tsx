@@ -108,7 +108,8 @@ export function Card({
   const hasHeaderControls =
     hasActions || Boolean(headerControls) || Boolean(anchorId);
   const hasHeader =
-    (title != null && title !== "") || hasHeaderControls;
+    (title !== null && title !== undefined && title !== "") ||
+    hasHeaderControls;
 
   return (
     <div

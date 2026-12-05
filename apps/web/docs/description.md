@@ -12,3 +12,7 @@ tap = TAPService("https://tap.${HOST}/tap")
 result = tap.search("SELECT TOP 10 * FROM leda.objects")
 print(result.to_table())
 ```
+
+## Acknowledging
+
+If HyperLeda was helpful to your research, for example to prepare observations or astronomical papers, an acknowledgment would be appreciated: [Makarov et al. 2014, A&A, 570, A13](https://scixplorer.org/abs/2014A%26A...570A..13M/abstract).
