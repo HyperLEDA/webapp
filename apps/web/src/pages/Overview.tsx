@@ -18,14 +18,14 @@ export function OverviewPage(): ReactElement {
         <Markdown blocks>{description}</Markdown>
       </Card>
       <Card variant="block">
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-2">
           {catalogs.map((entry) => (
             <li key={entry.catalog}>
               <div className="flex items-start justify-between gap-3">
                 <Link href={`/overview/${entry.catalog}`}>{entry.title}</Link>
                 <TapTableName table={entry.table} />
               </div>
-              <p className="text-sm text-muted mt-1">{entry.description}</p>
+              <p className="text-sm text-muted mt-0.5">{entry.description}</p>
             </li>
           ))}
         </ul>

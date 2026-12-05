@@ -37,7 +37,7 @@ function MarkdownParagraph({
 
 function MarkdownPre({ children }: { children?: ReactNode }): ReactElement {
   return (
-    <pre className="overflow-x-auto rounded border border-border bg-surface-2 px-3 py-2 font-mono text-sm leading-relaxed text-primary">
+    <pre className="overflow-x-auto rounded border border-border bg-surface-2 px-3 py-1.5 font-mono text-sm leading-normal text-primary">
       {children}
     </pre>
   );
@@ -77,7 +77,12 @@ export function Markdown({
         "prose-code:before:content-none prose-code:after:content-none",
         "[&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.9em]",
         blocks
-          ? "prose-p:my-2 prose-headings:mt-4 prose-headings:mb-1.5 prose-pre:my-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-0"
+          ? [
+              "[&>*]:my-0",
+              "[&>p]:mb-2 [&>pre]:mb-2 [&>ul]:mb-2 [&>ol]:mb-2",
+              "[&>:is(h1,h2,h3,h4)]:mt-3 [&>:is(h1,h2,h3,h4)]:mb-1",
+              "[&>:first-child]:mt-0 [&>:last-child]:mb-0",
+            ]
           : "prose-p:my-0",
       )}
     >
