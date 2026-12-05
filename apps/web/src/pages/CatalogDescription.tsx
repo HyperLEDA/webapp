@@ -1,6 +1,6 @@
 import { ReactElement, ReactNode, useEffect, useState } from "react";
-import { MdCheck, MdContentCopy } from "react-icons/md";
-import { useParams } from "react-router-dom";
+import { MdCheck, MdContentCopy, MdNorthEast } from "react-icons/md";
+import { Link as RouterLink, useParams } from "react-router-dom";
 import {
   Button,
   Card,
@@ -13,6 +13,10 @@ import {
 } from "@leda/lib/ui";
 import { getCatalog } from "./docs";
 import { TapTableName } from "./TapTableName";
+
+function exampleRowsQuery(table: string): string {
+  return `SELECT TOP 25 * FROM ${table}`;
+}
 
 function CopyableCell({
   text,
@@ -126,7 +130,18 @@ export function CatalogDescriptionPage(): ReactElement {
       <Card
         title={catalog.title}
         variant="block"
-        headerControls={<TapTableName table={catalog.table} />}
+        headerControls={
+          <div className="flex items-center gap-2">
+            <TapTableName table={catalog.table} />
+            <RouterLink
+              to={`/sql?q=${encodeURIComponent(exampleRowsQuery(catalog.table))}`}
+              className="inline-flex items-center gap-1.5 bg-surface-2 border-2 border-border text-primary rounded px-1.5 py-0.5 text-sm hover:opacity-80 transition-opacity"
+            >
+              Example rows
+              <MdNorthEast size={14} />
+            </RouterLink>
+          </div>
+        }
       >
         <p className="text-muted mb-4">{catalog.description}</p>
         <Markdown blocks>{catalog.markdown}</Markdown>

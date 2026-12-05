@@ -1,6 +1,7 @@
 import {
   FormEvent,
   ReactElement,
+  ReactNode,
   useCallback,
   useEffect,
   useRef,
@@ -29,6 +30,7 @@ interface CatalogSqlPanelProps {
   permalinkRunKey?: string | null;
   onQueryRun?: (sql: string) => void;
   executeQuery?: (sql: string) => Promise<TapSyncResponse>;
+  idleNotices?: ReactNode;
 }
 
 export function CatalogSqlPanel({
@@ -38,6 +40,7 @@ export function CatalogSqlPanel({
   permalinkRunKey,
   onQueryRun,
   executeQuery,
+  idleNotices,
 }: CatalogSqlPanelProps): ReactElement {
   const [executedSql, setExecutedSql] = useState<string | null>(null);
   const [runId, setRunId] = useState(0);
@@ -122,6 +125,8 @@ export function CatalogSqlPanel({
           </div>
         ) : null}
       </form>
+
+      {!executedSql && idleNotices ? idleNotices : null}
 
       {executedSql ? (
         <SqlQueryEmbed
