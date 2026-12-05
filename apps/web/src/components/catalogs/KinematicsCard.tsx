@@ -32,16 +32,16 @@ const VELOCITY_FIELDS: { key: VelocityKey; label: string }[] = [
 function velocityField(
   key: VelocityKey,
   label: string,
-  velocity: NonNullable<Catalogs["velocity"]>,
+  correctedCz: NonNullable<Catalogs["corrected_cz"]>,
   schema: Schema,
 ): ReactElement | null {
-  if (!(key in velocity)) {
+  if (!(key in correctedCz)) {
     return null;
   }
 
-  const measurement = velocity[key];
+  const measurement = correctedCz[key];
 
-  const units = schema.units.velocity[key];
+  const units = schema.units.corrected_cz[key];
   return (
     <Field key={key} label={label}>
       <QuantityWithError error={measurement.e_v} unit={units.v}>
@@ -65,11 +65,11 @@ export function KinematicsCard({
   className?: string;
 }): ReactElement {
   const redshift = catalogs.redshift;
-  const velocity = catalogs.velocity;
+  const correctedCz = catalogs.corrected_cz;
 
-  const velocityFields = velocity
+  const velocityFields = correctedCz
     ? VELOCITY_FIELDS.map(({ key, label }) =>
-        velocityField(key, label, velocity, schema),
+        velocityField(key, label, correctedCz, schema),
       ).filter((field): field is ReactElement => field !== null)
     : [];
 

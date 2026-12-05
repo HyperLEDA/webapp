@@ -166,8 +166,8 @@ function objectsToTableData(
       Name: object.catalogs.designation?.name || "N/A",
       Type: object.catalogs.nature?.type_name || "N/A",
       Velocity:
-        object.catalogs.velocity?.heliocentric !== undefined
-          ? `${object.catalogs.velocity.heliocentric.v.toFixed(0)} km/s`
+        object.catalogs.corrected_cz?.heliocentric !== undefined
+          ? `${object.catalogs.corrected_cz.heliocentric.v.toFixed(0)} km/s`
           : "N/A",
       RA: hasCoords ? coordinates.equatorial.ra : "N/A",
       Dec: hasCoords ? coordinates.equatorial.dec : "N/A",

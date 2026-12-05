@@ -33,8 +33,8 @@ export function IdentityCard({
   const name = catalogs.designation?.name || `PGC ${pgc}`;
   const redshift = catalogs.redshift;
   const morphology = catalogs.morphology;
-  const heliocentric = catalogs.velocity?.heliocentric;
-  const heliocentricUnits = schema.units.velocity.heliocentric;
+  const heliocentric = catalogs.corrected_cz?.heliocentric;
+  const heliocentricUnits = schema.units.corrected_cz.heliocentric;
   const ohpMirrorUrl = `http://atlas.obs-hp.fr/hyperleda/ledacat.cgi?o=%23${pgc}`;
   const identityActions: CatalogCardAction[] = [
     {
