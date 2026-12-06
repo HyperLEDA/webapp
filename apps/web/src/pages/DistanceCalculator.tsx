@@ -139,10 +139,9 @@ export function DistanceCalculatorPage(): ReactElement {
         <p className="text-sm text-muted">
           Redshift distance from the CF4++ peculiar-velocity reconstruction
           (Courtois et al. 2025). The model is trusted inside 160 Mpc/h with h =
-          0.75. The uncertainty combines the redshift error, the reconstruction
-          variance, and 190 km/s of unresolved velocity scatter. A line of sight
-          can have more than one distance when infall makes the velocity
-          multi-valued.
+          0.75. The uncertainty currently propagates only the redshift error. A
+          line of sight can have more than one distance when infall makes the
+          velocity multi-valued.
         </p>
       </div>
 
