@@ -28,6 +28,11 @@ const ReddeningCalculatorPage = lazy(() =>
     default: m.ReddeningCalculatorPage,
   })),
 );
+const DistanceCalculatorPage = lazy(() =>
+  import("./pages/DistanceCalculator").then((m) => ({
+    default: m.DistanceCalculatorPage,
+  })),
+);
 const OverviewPage = lazy(() =>
   import("./pages/Overview").then((m) => ({
     default: m.OverviewPage,
@@ -90,6 +95,10 @@ function App() {
           <Route
             path="/calculators/reddening"
             element={<ReddeningCalculatorPage />}
+          />
+          <Route
+            path="/calculators/distance"
+            element={<DistanceCalculatorPage />}
           />
           <Route path="/overview" element={<OverviewPage />} />
           <Route

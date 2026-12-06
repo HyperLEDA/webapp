@@ -8,6 +8,12 @@ const calculators = [
     description:
       "Compute SFD E(B-V) and Fitzpatrick (1999) extinction Aλ for a sky position in a chosen photometric system.",
   },
+  {
+    to: "/calculators/distance",
+    title: "Distance calculator",
+    description:
+      "Convert a sky position and heliocentric redshift to a CF4++ distance.",
+  },
 ];
 
 export function CalculatorsPage(): ReactElement {
