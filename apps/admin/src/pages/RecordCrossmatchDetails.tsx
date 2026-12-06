@@ -589,6 +589,10 @@ function schemaForRecord(recordSchema: RecordSchema): BackendSchema {
       corrected_cz: {
         heliocentric: { v: "km/s", e_v: "km/s" },
       },
+      distance: {
+        d: "Mpc",
+        e_d: "Mpc",
+      },
     },
   };
 }

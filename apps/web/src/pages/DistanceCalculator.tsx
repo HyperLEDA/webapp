@@ -2,7 +2,7 @@ import { FormEvent, ReactElement, useEffect, useState } from "react";
 import { calculateDistance } from "@leda/lib/clients/backend";
 import { backendClient } from "@leda/lib/clients";
 import { formatApiError, formatCaughtError } from "@leda/lib/tap";
-import { Button, CommonTable } from "@leda/lib/ui";
+import { Button, CommonTable, Quantity, QuantityWithError } from "@leda/lib/ui";
 import {
   formatCoordinateInspectSummary,
   inspectCoordinateQuery,
@@ -12,20 +12,26 @@ import {
 const inputClassName =
   "w-full bg-surface-2 border border-border rounded px-3 py-2 text-primary placeholder:text-muted";
 
-function formatNumber(value: number): string {
-  return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
-}
+type DistanceSolution = {
+  distance_mpc: number;
+  e_distance_mpc: number;
+};
 
 function distanceModulus(distanceMpc: number): number {
   return 5 * Math.log10(distanceMpc) + 25;
 }
 
+function modulusUncertainty(distanceMpc: number, eDistanceMpc: number): number {
+  return (5 / Math.LN10) * Math.asinh(eDistanceMpc / distanceMpc);
+}
+
 export function DistanceCalculatorPage(): ReactElement {
   const [coordinatesInput, setCoordinatesInput] = useState("");
   const [redshiftInput, setRedshiftInput] = useState("");
+  const [redshiftErrorInput, setRedshiftErrorInput] = useState("");
   const [calculating, setCalculating] = useState(false);
   const [calculateError, setCalculateError] = useState<string | null>(null);
-  const [distancesMpc, setDistancesMpc] = useState<number[] | null>(null);
+  const [solutions, setSolutions] = useState<DistanceSolution[] | null>(null);
 
   const coordinateHint = formatCoordinateInspectSummary(
     inspectCoordinateQuery(coordinatesInput),
@@ -40,7 +46,7 @@ export function DistanceCalculatorPage(): ReactElement {
   ): Promise<void> {
     event.preventDefault();
     setCalculateError(null);
-    setDistancesMpc(null);
+    setSolutions(null);
 
     const coordinateQuery = parseCoordinateQuery(coordinatesInput);
     if (!coordinateQuery) {
@@ -63,6 +69,13 @@ export function DistanceCalculatorPage(): ReactElement {
       return;
     }
 
+    const redshiftError =
+      redshiftErrorInput.trim() === "" ? 0 : Number(redshiftErrorInput);
+    if (!Number.isFinite(redshiftError) || redshiftError < 0) {
+      setCalculateError("Enter a non-negative redshift uncertainty e_z.");
+      return;
+    }
+
     setCalculating(true);
 
     try {
@@ -73,6 +86,7 @@ export function DistanceCalculatorPage(): ReactElement {
             {
               coordinate: { ra: coordinateQuery.lon, dec: coordinateQuery.lat },
               z: redshift,
+              e_z: redshiftError,
             },
           ],
         },
@@ -82,7 +96,7 @@ export function DistanceCalculatorPage(): ReactElement {
         throw new Error(formatApiError(response.error));
       }
 
-      setDistancesMpc(response.data.data.results[0].distances_mpc);
+      setSolutions(response.data.data.results[0].solutions);
     } catch (err) {
       setCalculateError(formatCaughtError(err));
     } finally {
@@ -90,10 +104,32 @@ export function DistanceCalculatorPage(): ReactElement {
     }
   }
 
-  const distanceRows = (distancesMpc ?? []).map((distance, index) => ({
+  const distanceRows = (solutions ?? []).map((solution, index) => ({
     solution: String(index + 1),
-    distance: formatNumber(distance),
-    modulus: formatNumber(distanceModulus(distance)),
+    distance: (
+      <QuantityWithError
+        error={solution.e_distance_mpc}
+        unit="Mpc"
+        decimalPlaces={2}
+      >
+        <Quantity value={solution.distance_mpc.toFixed(2)} unit="Mpc" />
+      </QuantityWithError>
+    ),
+    modulus: (
+      <QuantityWithError
+        error={modulusUncertainty(
+          solution.distance_mpc,
+          solution.e_distance_mpc,
+        )}
+        unit="mag"
+        decimalPlaces={2}
+      >
+        <Quantity
+          value={distanceModulus(solution.distance_mpc).toFixed(2)}
+          unit="mag"
+        />
+      </QuantityWithError>
+    ),
   }));
 
   return (
@@ -103,8 +139,10 @@ export function DistanceCalculatorPage(): ReactElement {
         <p className="text-sm text-muted">
           Redshift distance from the CF4++ peculiar-velocity reconstruction
           (Courtois et al. 2025). The model is trusted inside 160 Mpc/h with h =
-          0.75. A line of sight can have more than one distance when infall
-          makes the velocity multi-valued.
+          0.75. The uncertainty combines the redshift error, the reconstruction
+          variance, and 190 km/s of unresolved velocity scatter. A line of sight
+          can have more than one distance when infall makes the velocity
+          multi-valued.
         </p>
       </div>
 
@@ -145,6 +183,22 @@ export function DistanceCalculatorPage(): ReactElement {
           />
         </div>
 
+        <div>
+          <label htmlFor="redshift-error" className="block mb-1 text-subtle">
+            Redshift uncertainty e_z
+          </label>
+          <input
+            id="redshift-error"
+            type="text"
+            inputMode="decimal"
+            value={redshiftErrorInput}
+            onChange={(event) => setRedshiftErrorInput(event.target.value)}
+            placeholder="0"
+            className={inputClassName}
+            disabled={calculating}
+          />
+        </div>
+
         <Button type="submit" disabled={calculating}>
           {calculating ? "Calculating…" : "Calculate"}
         </Button>
@@ -156,16 +210,16 @@ export function DistanceCalculatorPage(): ReactElement {
         ) : null}
       </form>
 
-      {distancesMpc ? (
+      {solutions ? (
         <div className="flex flex-col gap-4">
           <h3 className="text-xl font-semibold">Results</h3>
-          {distancesMpc.length === 0 ? (
+          {solutions.length === 0 ? (
             <p className="text-muted text-sm" role="status">
               No distance inside the CF4++ model (160 Mpc/h).
             </p>
           ) : (
             <>
-              {distancesMpc.length > 1 ? (
+              {solutions.length > 1 ? (
                 <p className="text-sm text-muted">
                   This line of sight has more than one distance solution.
                 </p>
@@ -186,7 +240,12 @@ export function DistanceCalculatorPage(): ReactElement {
                     slug: "modulus",
                     label: "Distance modulus (mag)",
                     width: "fit",
-                    hint: <p>μ = 5 log10(d / Mpc) + 25.</p>,
+                    hint: (
+                      <p>
+                        μ = 5 log10(d / Mpc) + 25. The modulus uncertainty is
+                        propagated from the distance uncertainty.
+                      </p>
+                    ),
                   },
                 ]}
                 data={distanceRows}
