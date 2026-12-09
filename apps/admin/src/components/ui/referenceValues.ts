@@ -104,7 +104,7 @@ export function buildCreateRowPayload(
   const row: CreateReferenceRowRequest["row"] = {};
 
   for (const field of fields) {
-    const draft = drafts[field.name] ?? "";
+    const draft = field.name in drafts ? drafts[field.name] : "";
     const wasTouched = touched.has(field.name);
 
     if (!wasTouched && !field.required) {

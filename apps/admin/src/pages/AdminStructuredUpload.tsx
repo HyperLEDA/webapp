@@ -441,7 +441,7 @@ export function AdminStructuredUploadPage(): ReactElement {
       new Map(
         catalog.fields.map((field) => [
           field.name,
-          entry.expressions[field.name] ?? "",
+          field.name in entry.expressions ? entry.expressions[field.name] : "",
         ]),
       ),
     );
@@ -490,7 +490,9 @@ export function AdminStructuredUploadPage(): ReactElement {
               new Map(
                 catalog.fields.map((field) => [
                   field.name,
-                  draft.expressions[field.name] ?? "",
+                  field.name in draft.expressions
+                    ? draft.expressions[field.name]
+                    : "",
                 ]),
               ),
             );

@@ -35,7 +35,7 @@ import {
 import { Badge, CopyButton, EditableField } from "../components/ui";
 import { TextFilter } from "../components/ui/filters";
 import { useDataFetching } from "@leda/lib/hooks";
-import { originalDataCatalogLink } from "@leda/lib/astronomy";
+import { sqlQueryLink } from "@leda/lib/astronomy";
 import { formatCaughtError } from "@leda/lib/tap";
 
 const DATA_TYPES: DataType[] = [
@@ -707,7 +707,7 @@ function ColumnInfo(props: ColumnInfoProps): ReactElement {
           selectedNames.has(col.name),
         );
         void navigate(
-          originalDataCatalogLink(
+          sqlQueryLink(
             selectAllColumnsFromRawdataTable(
               props.tableName,
               selectedColumnInfo,

@@ -55,7 +55,10 @@ function coerceRow(
 ): AddDataRequest["data"][number] {
   const item: AddDataRequest["data"][number] = {};
   for (const column of columns) {
-    item[column.name] = coerceValue(row[column.name] ?? "", column.data_type);
+    item[column.name] = coerceValue(
+      column.name in row ? row[column.name] : "",
+      column.data_type,
+    );
   }
   return item;
 }

@@ -301,7 +301,7 @@ export function ReferenceDetailsPage(): ReactElement {
     return (
       <LabeledFieldInput
         input={fieldInputForReferenceField(field, loadOptions)}
-        value={createDrafts[field.name] ?? ""}
+        value={field.name in createDrafts ? createDrafts[field.name] : ""}
         label={fieldRequirementLabel(field)}
         required={field.required}
         onChange={(nextValue) => {
