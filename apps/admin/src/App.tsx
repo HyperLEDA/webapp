@@ -9,7 +9,6 @@ import {
 } from "react-router-dom";
 import {
   MdAdminPanelSettings,
-  MdAccountTree,
   MdCode,
   MdLibraryBooks,
   MdListAlt,
@@ -51,9 +50,6 @@ const AdminSubmitCrossmatchPage = lazy(() =>
 );
 const AdminPage = lazy(() =>
   import("./pages/Admin").then((m) => ({ default: m.AdminPage })),
-);
-const DataCatalogPage = lazy(() =>
-  import("./pages/DataCatalog").then((m) => ({ default: m.DataCatalogPage })),
 );
 const RecordsPage = lazy(() =>
   import("./pages/Records").then((m) => ({ default: m.RecordsPage })),
@@ -152,9 +148,6 @@ function Layout() {
           <NavItem to="/records" label="Records">
             <MdListAlt size={20} />
           </NavItem>
-          <NavItem to="/data-catalog" label="Data catalog">
-            <MdAccountTree size={20} />
-          </NavItem>
           <NavItem to="/references" label="References">
             <MdLibraryBooks size={20} />
           </NavItem>
@@ -205,12 +198,6 @@ function App() {
             element={<ReferenceDetailsPage />}
           />
           <Route path="/sql" element={<SqlQueryPage />} />
-          <Route path="/data-catalog" element={<DataCatalogPage />} />
-          <Route path="/data-catalog/query" element={<DataCatalogPage />} />
-          <Route
-            path="/data-catalog/:schemaName/:tableName"
-            element={<DataCatalogPage />}
-          />
           <Route path="/table/:tableName" element={<TableDetailsPage />} />
           <Route path="/crossmatch" element={<RedirectCrossmatchList />} />
           <Route
