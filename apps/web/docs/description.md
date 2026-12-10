@@ -1,6 +1,6 @@
 ## Overview
 
-LEDA is a database and a collection of tools to study the physics of galaxies and cosmology.
+**LEDA (Library of Extragalactic Data)** is a comprehensive scientific resource that collects, cross-identifies, homogenizes, and analyzes observational data on extragalactic objects. It provides access to curated measurements, derived physical parameters, and online computational services, including tools for estimating Galactic extinction and calculating distances based on models of the peculiar velocity field. Together, these data products and computational tools support research in galaxy physics and cosmology.
 
 ## Data access
 
