@@ -11,7 +11,6 @@ import type { TapSyncResponse } from "@leda/lib/clients/backend";
 import { Button } from "./Button";
 import { SqlEditor } from "./SqlEditor";
 import { SqlQueryEmbed } from "./SqlQueryEmbed";
-import type { SqlCatalogSchema } from "./sqlCatalog";
 import { Text } from "./Text";
 
 function runQueryShortcutLabel(): string {
@@ -24,7 +23,6 @@ function runQueryShortcutLabel(): string {
 interface CatalogSqlPanelProps {
   sql: string;
   onSqlChange: (sql: string) => void;
-  schemas?: SqlCatalogSchema[];
   permalinkRunKey?: string | null;
   onQueryRun?: (sql: string) => void;
   executeQuery?: (sql: string) => Promise<TapSyncResponse>;
@@ -34,7 +32,6 @@ interface CatalogSqlPanelProps {
 export function CatalogSqlPanel({
   sql,
   onSqlChange,
-  schemas,
   permalinkRunKey,
   onQueryRun,
   executeQuery,
@@ -100,7 +97,6 @@ export function CatalogSqlPanel({
         <SqlEditor
           value={sql}
           onChange={onSqlChange}
-          schemas={schemas}
           disabled={loading}
           onRunQuery={runQuery}
         />
