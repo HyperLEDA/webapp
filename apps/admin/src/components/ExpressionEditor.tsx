@@ -5,7 +5,7 @@ import { ReactElement } from "react";
 import { useTheme } from "@leda/lib/ui";
 import { EXPRESSION_TOKENS } from "./expressionTokens";
 
-const LANGUAGE_ID = "hyperleda-expression";
+const LANGUAGE_ID = "leda-expression";
 
 let languageRegistered = false;
 
