@@ -1,14 +1,14 @@
 import { ReactElement, useEffect, useMemo, useRef, useState } from "react";
 import Editor from "@monaco-editor/react";
 import type * as Monaco from "monaco-editor";
-import type { TapSchemaEntry } from "@leda/lib/clients/backend";
 import { useTheme } from "./useTheme";
+import type { SqlCatalogSchema } from "./sqlCatalog";
 
 type CatalogCompletionTemplate = Omit<Monaco.languages.CompletionItem, "range">;
 
 function buildCompletionItems(
   monaco: typeof Monaco,
-  schemas: TapSchemaEntry[] | undefined,
+  schemas: SqlCatalogSchema[] | undefined,
 ): CatalogCompletionTemplate[] {
   const items: CatalogCompletionTemplate[] = [];
   for (const schema of schemas ?? []) {
@@ -37,7 +37,7 @@ function buildCompletionItems(
 interface SqlEditorProps {
   value: string;
   onChange: (value: string) => void;
-  schemas?: TapSchemaEntry[];
+  schemas?: SqlCatalogSchema[];
   disabled?: boolean;
   height?: string;
   onRunQuery?: () => void;

@@ -7,13 +7,11 @@ import {
   useRef,
   useState,
 } from "react";
-import type {
-  TapSchemaEntry,
-  TapSyncResponse,
-} from "@leda/lib/clients/backend";
+import type { TapSyncResponse } from "@leda/lib/clients/backend";
 import { Button } from "./Button";
 import { SqlEditor } from "./SqlEditor";
 import { SqlQueryEmbed } from "./SqlQueryEmbed";
+import type { SqlCatalogSchema } from "./sqlCatalog";
 import { Text } from "./Text";
 
 function runQueryShortcutLabel(): string {
@@ -26,7 +24,7 @@ function runQueryShortcutLabel(): string {
 interface CatalogSqlPanelProps {
   sql: string;
   onSqlChange: (sql: string) => void;
-  schemas?: TapSchemaEntry[];
+  schemas?: SqlCatalogSchema[];
   permalinkRunKey?: string | null;
   onQueryRun?: (sql: string) => void;
   executeQuery?: (sql: string) => Promise<TapSyncResponse>;
