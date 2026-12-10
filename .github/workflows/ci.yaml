@@ -103,10 +103,10 @@ jobs:
       matrix:
         include:
           - app: web
-            image: ghcr.io/hyperleda/hyperleda-webapp
+            image: ghcr.io/hyperleda/leda-webapp
             event_type: webapp-release
           - app: admin
-            image: ghcr.io/hyperleda/hyperleda-admin
+            image: ghcr.io/hyperleda/leda-admin
             event_type: admin-webapp-release
     permissions:
       contents: read
