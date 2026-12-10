@@ -39,32 +39,31 @@ export function DistanceCard({
   anchorId?: string;
   className?: string;
 }): ReactElement {
-  const measurements = catalogs.distance ?? [];
+  const distance = catalogs.distance;
   const unit = schema.units.distance.d;
-  const hasData = measurements.length > 0;
 
   return (
     <CatalogCard
       title="Distance"
-      originalDataSql={hasData ? distanceSqlQuery(pgc) : undefined}
+      originalDataSql={distance ? distanceSqlQuery(pgc) : undefined}
       anchorId={anchorId}
       className={className}
     >
-      {!hasData && <CatalogNoData />}
-      {measurements.map((measurement) => (
-        <Field key={measurement.method} label={measurement.method}>
+      {!distance && <CatalogNoData />}
+      {distance && (
+        <Field label={distance.method}>
           <div className="flex flex-col">
             <QuantityWithError
-              error={measurement.e_d}
+              error={distance.e_d}
               unit={unit}
               decimalPlaces={2}
             >
-              <Quantity value={measurement.d.toFixed(2)} unit={unit} />
+              <Quantity value={distance.d.toFixed(2)} unit={unit} />
             </QuantityWithError>
-            <span className="text-xs text-muted">{measurement.indicator}</span>
+            <span className="text-xs text-muted">{distance.indicator}</span>
           </div>
         </Field>
-      ))}
+      )}
     </CatalogCard>
   );
 }
