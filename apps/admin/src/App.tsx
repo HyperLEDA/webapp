@@ -48,6 +48,16 @@ const AdminSubmitCrossmatchPage = lazy(() =>
     default: m.AdminSubmitCrossmatchPage,
   })),
 );
+const AdminCrossmatchV2Page = lazy(() =>
+  import("./pages/crossmatch-v2/AdminCrossmatchV2").then((m) => ({
+    default: m.AdminCrossmatchV2Page,
+  })),
+);
+const AdminSubmitCrossmatchV2Page = lazy(() =>
+  import("./pages/submit-crossmatch-v2/AdminSubmitCrossmatchV2").then((m) => ({
+    default: m.AdminSubmitCrossmatchV2Page,
+  })),
+);
 const AdminPage = lazy(() =>
   import("./pages/Admin").then((m) => ({ default: m.AdminPage })),
 );
@@ -188,6 +198,14 @@ function App() {
           <Route
             path="/tasks/submit-crossmatch"
             element={<AdminSubmitCrossmatchPage />}
+          />
+          <Route
+            path="/tasks/crossmatch-v2"
+            element={<AdminCrossmatchV2Page />}
+          />
+          <Route
+            path="/tasks/submit-crossmatch-v2"
+            element={<AdminSubmitCrossmatchV2Page />}
           />
           <Route path="/tables" element={<TablesPage />} />
           <Route path="/records" element={<RecordsPage />} />

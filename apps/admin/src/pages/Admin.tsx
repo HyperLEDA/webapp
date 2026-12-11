@@ -25,6 +25,17 @@ const tasks = [
     description:
       "Assign PGCs from resolved crossmatch results in a layer 0 table.",
   },
+  {
+    to: "/tasks/crossmatch-v2",
+    title: "Crossmatch (v2)",
+    description: "Select candidate PGCs only for records in a layer 0 table.",
+  },
+  {
+    to: "/tasks/submit-crossmatch-v2",
+    title: "Submit crossmatch results (v2)",
+    description:
+      "Assign PGCs using match rules over selection candidates in a layer 0 table.",
+  },
 ];
 
 export function AdminPage(): ReactElement {

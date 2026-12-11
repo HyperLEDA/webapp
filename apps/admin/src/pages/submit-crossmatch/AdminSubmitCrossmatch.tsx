@@ -14,7 +14,7 @@ import {
 } from "../../clients/admin";
 import { adminClient } from "../../clients";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
-import { Button, Loading, Text } from "@leda/lib/ui";
+import { Button, Hint, Loading, Text } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
 import {
   Form,
@@ -366,12 +366,19 @@ export function AdminSubmitCrossmatchPage(): ReactElement {
       key="batchSize"
       kind="number"
       id="batch_size"
-      label="Batch size"
+      label={
+        <>
+          Batch size
+          <Hint
+            hintContent="How many records are submitted at once"
+            placement="top"
+          />
+        </>
+      }
       value={batchSize}
       min={1}
       max={10_000}
       required
-      hint="How many records are submitted at once"
       onChange={(next) => {
         setBatchSize(Number(next) || DEFAULT_BATCH_SIZE);
         setError(null);
