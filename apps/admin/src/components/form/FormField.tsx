@@ -5,7 +5,7 @@ export const formControlClassName =
   "w-full bg-surface-2 border border-border rounded px-3 py-2 text-primary";
 
 interface FormFieldBase {
-  label: string;
+  label: ReactNode;
   id?: string;
   hint?: string;
   error?: string | null;
@@ -90,14 +90,19 @@ function FieldLabel({
   optional = false,
 }: {
   inputId?: string;
-  label: string;
+  label: ReactNode;
   optional?: boolean;
 }): ReactElement {
   return (
-    <label htmlFor={inputId} className="block mb-1 text-subtle">
-      {label}
-      {optional ? <span className="text-muted"> (optional)</span> : null}
-    </label>
+    <div className="mb-1">
+      <label
+        htmlFor={inputId}
+        className="inline-flex items-center gap-1 text-subtle"
+      >
+        {label}
+        {optional ? <span className="text-muted"> (optional)</span> : null}
+      </label>
+    </div>
   );
 }
 

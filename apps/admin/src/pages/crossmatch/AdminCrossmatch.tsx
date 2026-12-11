@@ -15,7 +15,7 @@ import {
 } from "../../clients/admin";
 import { adminClient } from "../../clients";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
-import { Button, Loading, Text } from "@leda/lib/ui";
+import { Button, Hint, Loading, Text } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
 import {
   Form,
@@ -386,12 +386,19 @@ export function AdminCrossmatchPage(): ReactElement {
         key="redshiftTolerance"
         kind="text"
         id="redshift_tolerance"
-        label="Redshift tolerance"
+        label={
+          <>
+            Redshift tolerance
+            <Hint
+              hintContent="Absolute Δz. How much a record's redshift can deviate from the PGC before it is not considered a match."
+              placement="top"
+            />
+          </>
+        }
         value={redshiftToleranceInput}
         required
         inputMode="decimal"
         lang="en"
-        hint="Absolute Δz. How much a record's redshift can deviate from the PGC before it is not considered a match."
         onChange={(next) => {
           const normalized = next.replace(",", ".");
           if (parseDecimalInput(normalized) === null) {
@@ -417,12 +424,19 @@ export function AdminCrossmatchPage(): ReactElement {
       key="batchSize"
       kind="number"
       id="batch_size"
-      label="Batch size"
+      label={
+        <>
+          Batch size
+          <Hint
+            hintContent="How many records are loaded in memory at once"
+            placement="top"
+          />
+        </>
+      }
       value={batchSize}
       min={1}
       max={500_000}
       required
-      hint="How many records are loaded in memory at once"
       onChange={(next) => {
         setBatchSize(Number(next) || DEFAULT_BATCH_SIZE);
         setError(null);
