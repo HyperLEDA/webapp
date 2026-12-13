@@ -1,1 +1,3 @@
-Main catalogue of astronomical objects in LEDA. One row per PGC.
+The main catalogue of astronomical objects in LEDA. It provides the primary source of object identification and positional information throughout the database. Each object is represented by a single record and identified by a unique PGC number.
+
+Each record associates an object with its principal designation and nature classification, together with its celestial coordinates expressed in several reference systems. These coordinates provide a common positional reference for cross-identification with external catalogues and surveys, as well as for spatial queries and studies of the large-scale distribution of galaxies.
