@@ -1,3 +1,4 @@
+import { Hint } from "@leda/lib/ui";
 import { ReactElement, ReactNode, useId } from "react";
 import { useFormBusy } from "./Form";
 
@@ -5,7 +6,7 @@ export const formControlClassName =
   "w-full bg-surface-2 border border-border rounded px-3 py-2 text-primary";
 
 interface FormFieldBase {
-  label: ReactNode;
+  label: string;
   id?: string;
   hint?: string;
   error?: string | null;
@@ -65,32 +66,29 @@ export type FormFieldProps =
   | CustomFormField;
 
 function FieldMessage({
-  hint,
   error,
 }: {
-  hint?: string;
   error?: string | null;
 }): ReactElement | null {
-  if (error) {
-    return (
-      <p className="text-xs text-danger mt-1" role="alert">
-        {error}
-      </p>
-    );
-  }
-  if (!hint) {
+  if (!error) {
     return null;
   }
-  return <p className="text-xs text-muted mt-1">{hint}</p>;
+  return (
+    <p className="text-xs text-danger mt-1" role="alert">
+      {error}
+    </p>
+  );
 }
 
 function FieldLabel({
   inputId,
   label,
+  hint,
   optional = false,
 }: {
   inputId?: string;
-  label: ReactNode;
+  label: string;
+  hint?: string;
   optional?: boolean;
 }): ReactElement {
   return (
@@ -100,6 +98,7 @@ function FieldLabel({
         className="inline-flex items-center gap-1 text-subtle"
       >
         {label}
+        {hint ? <Hint hintContent={hint} /> : null}
         {optional ? <span className="text-muted"> (optional)</span> : null}
       </label>
     </div>
@@ -126,11 +125,15 @@ export function FormField(props: FormFieldProps): ReactElement {
             }}
             className="rounded border-border"
           />
-          <label htmlFor={inputId} className="text-subtle">
+          <label
+            htmlFor={inputId}
+            className="inline-flex items-center gap-1 text-subtle"
+          >
             {props.label}
+            {props.hint ? <Hint hintContent={props.hint} /> : null}
           </label>
         </div>
-        <FieldMessage hint={props.hint} error={props.error} />
+        <FieldMessage error={props.error} />
       </div>
     );
   }
@@ -141,10 +144,11 @@ export function FormField(props: FormFieldProps): ReactElement {
         <FieldLabel
           inputId={props.id}
           label={props.label}
+          hint={props.hint}
           optional={props.optional}
         />
         {props.children}
-        <FieldMessage hint={props.hint} error={props.error} />
+        <FieldMessage error={props.error} />
       </div>
     );
   }
@@ -152,7 +156,7 @@ export function FormField(props: FormFieldProps): ReactElement {
   if (props.kind === "select") {
     return (
       <div>
-        <FieldLabel inputId={inputId} label={props.label} />
+        <FieldLabel inputId={inputId} label={props.label} hint={props.hint} />
         <select
           id={inputId}
           value={props.value}
@@ -169,7 +173,7 @@ export function FormField(props: FormFieldProps): ReactElement {
             </option>
           ))}
         </select>
-        <FieldMessage hint={props.hint} error={props.error} />
+        <FieldMessage error={props.error} />
       </div>
     );
   }
@@ -177,7 +181,7 @@ export function FormField(props: FormFieldProps): ReactElement {
   if (props.kind === "number") {
     return (
       <div>
-        <FieldLabel inputId={inputId} label={props.label} />
+        <FieldLabel inputId={inputId} label={props.label} hint={props.hint} />
         <input
           id={inputId}
           type="number"
@@ -192,14 +196,14 @@ export function FormField(props: FormFieldProps): ReactElement {
           }}
           className={formControlClassName}
         />
-        <FieldMessage hint={props.hint} error={props.error} />
+        <FieldMessage error={props.error} />
       </div>
     );
   }
 
   return (
     <div>
-      <FieldLabel inputId={inputId} label={props.label} />
+      <FieldLabel inputId={inputId} label={props.label} hint={props.hint} />
       <input
         id={inputId}
         type="text"
@@ -214,7 +218,7 @@ export function FormField(props: FormFieldProps): ReactElement {
         }}
         className={formControlClassName}
       />
-      <FieldMessage hint={props.hint} error={props.error} />
+      <FieldMessage error={props.error} />
     </div>
   );
 }

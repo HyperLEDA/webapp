@@ -15,7 +15,7 @@ import {
 } from "../../clients/admin";
 import { adminClient } from "../../clients";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
-import { Button, Hint, Loading, Text } from "@leda/lib/ui";
+import { Button, Loading, Text } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
 import {
   Form,
@@ -409,15 +409,8 @@ export function AdminSelectCrossmatchPage(): ReactElement {
       <FormField
         kind="number"
         id="batch_size"
-        label={
-          <>
-            Batch size
-            <Hint
-              hintContent="How many records are loaded in memory at once"
-              placement="right"
-            />
-          </>
-        }
+        label="Batch size"
+        hint="How many records are loaded in memory at once"
         value={batchSizeInput}
         min={1}
         max={500_000}

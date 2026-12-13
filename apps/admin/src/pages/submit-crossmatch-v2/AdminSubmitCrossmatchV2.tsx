@@ -704,15 +704,8 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
       <FormField
         kind="number"
         id="batch_size"
-        label={
-          <>
-            Batch size
-            <Hint
-              hintContent="How many records are loaded in memory at once"
-              placement="right"
-            />
-          </>
-        }
+        label="Batch size"
+        hint="How many records are loaded in memory at once"
         value={batchSizeInput}
         min={1}
         max={10_000}

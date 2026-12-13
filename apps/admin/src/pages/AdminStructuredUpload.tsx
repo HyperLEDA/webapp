@@ -22,7 +22,7 @@ import {
 import { adminClient } from "../clients";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
-import { Button, Hint, Loading, Text } from "@leda/lib/ui";
+import { Button, Loading, Text } from "@leda/lib/ui";
 import { ExpressionEditor } from "../components/ExpressionEditor";
 import {
   Form,
@@ -762,12 +762,8 @@ export function AdminStructuredUploadPage(): ReactElement {
         <FormField
           key={field.name}
           kind="custom"
-          label={
-            <>
-              {field.name}
-              <Hint hintContent={fieldHint(field)} placement="top" />
-            </>
-          }
+          label={field.name}
+          hint={fieldHint(field)}
           optional={!required}
           error={previewErrors.get(field.name) ?? null}
         >
