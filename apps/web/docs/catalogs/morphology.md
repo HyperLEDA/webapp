@@ -1,1 +1,9 @@
-Morphological type.
+This catalogue presents the compilation of the morphology of galaxies. It contains the morphological type encoded in the de Vaucouleurs scale as well as information on the presence of a bar or ring, the compacity and the multiplicity. Earlier versions of this catalogue also compiled the luminosity class (van den Bergh's definition). It was used to compute the luminosity ΛC, an old distance indicator, now deprecated.
+
+The morphological information derived from the combination of the various estimates for a given galaxy is presented in the homogenized catalogue (fields [`t`](http://atlas.obs-hp.fr/hyperleda/param/t.html) and [`type`](http://atlas.obs-hp.fr/hyperleda/param/type.html)). The morphological type is used for computing several other astrophysical parameters, in particular for estimating geometric and photometric corrections which depend on the SED and intrinsic shape.
+
+For more details about the classification of galaxies read the article [Qualitative classification of galaxies, alternate systems and modifications](http://nedwww.ipac.caltech.edu/level5/qcg.html) from the NED knowledge database (Level 5).
+
+Beside references providing a detailed classification, the compilation includes approximate descriptions (typically differentiating elliptical and spiral galaxies; E/S). These descriptions are given the 'quality' code 3. Indirect estimates of the type are also compiled, like those derived from the shape of the photometric profiles (quality = 2; for 2MASS, ref = 27129, the type was computed from the concentration index as `t = 10 - 2*concent`). To compute the homogenized classification, these crude estimates are naturally used only if no detailed description is available.
+
+The reference system of the morphological classification is the RC3 (reference code 4008), which provides 18883 morphological descriptions.
