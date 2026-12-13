@@ -410,9 +410,10 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
   const [acceptMode, setAcceptMode] = useState<AcceptMode>(
     initialDraft?.acceptMode ?? "exactly_one",
   );
-  const [batchSize, setBatchSize] = useState(
-    initialDraft?.batchSize ?? DEFAULT_BATCH_SIZE,
+  const [batchSizeInput, setBatchSizeInput] = useState(
+    String(initialDraft?.batchSize ?? DEFAULT_BATCH_SIZE),
   );
+  const batchSize = Number(batchSizeInput);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -717,12 +718,12 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
           />
         </>
       }
-      value={batchSize}
+      value={batchSizeInput}
       min={1}
       max={10_000}
       required
       onChange={(next) => {
-        setBatchSize(Number(next) || DEFAULT_BATCH_SIZE);
+        setBatchSizeInput(next);
         setError(null);
       }}
     />,
@@ -785,9 +786,7 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
             sampleCount={previewSampleCount}
             newCount={previewNewCount}
             existingCount={previewExistingCount}
-            manualCount={previewManualCount}
             eligiblePercent={previewEligiblePercent}
-            hasRowFilter={Boolean(rowFilter.trim())}
             rows={previewRows}
           />
         </div>

@@ -147,9 +147,10 @@ export function AdminCrossmatchPage(): ReactElement {
   );
   const redshiftTolerance = parseDecimalInput(redshiftToleranceInput) ?? 0;
   const [rowFilter, setRowFilter] = useState(initialDraft?.rowFilter ?? "");
-  const [batchSize, setBatchSize] = useState(
-    initialDraft?.batchSize ?? DEFAULT_BATCH_SIZE,
+  const [batchSizeInput, setBatchSizeInput] = useState(
+    String(initialDraft?.batchSize ?? DEFAULT_BATCH_SIZE),
   );
+  const batchSize = Number(batchSizeInput);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -201,6 +202,9 @@ export function AdminCrossmatchPage(): ReactElement {
     }
     if (includeRedshift && !(redshiftTolerance > 0)) {
       return "Redshift tolerance must be greater than 0 when using redshift information.";
+    }
+    if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 500_000) {
+      return "Batch size must be an integer between 1 and 500000.";
     }
     return null;
   }
@@ -433,12 +437,12 @@ export function AdminCrossmatchPage(): ReactElement {
           />
         </>
       }
-      value={batchSize}
+      value={batchSizeInput}
       min={1}
       max={500_000}
       required
       onChange={(next) => {
-        setBatchSize(Number(next) || DEFAULT_BATCH_SIZE);
+        setBatchSizeInput(next);
         setError(null);
       }}
     />,

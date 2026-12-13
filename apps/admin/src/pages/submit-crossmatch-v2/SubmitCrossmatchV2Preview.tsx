@@ -6,22 +6,26 @@ import { publicObjectUrl } from "../../origins";
 
 const columns: Column[] = [
   { slug: "record_id", label: "record id" },
-  { slug: "outcome", label: "outcome" },
-  { slug: "pgc", label: "pgc" },
+  { slug: "assignment", label: "assignment" },
   { slug: "candidates", label: "candidates" },
-  { slug: "surviving", label: "surviving" },
   { slug: "rules", label: "rules" },
 ];
 
-function renderPgc(pgc: number | null | undefined): CellPrimitive {
-  if (pgc === null || pgc === undefined) {
-    return "new one";
+function renderAssignment(
+  outcome: string,
+  pgc: number | null | undefined,
+): CellPrimitive {
+  if (outcome === "new" || pgc === null || pgc === undefined) {
+    return "will assign a new pgc";
   }
   const objectLink = publicObjectUrl(pgc);
   return (
-    <Link href={objectLink.href} external={objectLink.external}>
-      {pgc}
-    </Link>
+    <span>
+      will assign pgc{" "}
+      <Link href={objectLink.href} external={objectLink.external}>
+        {pgc}
+      </Link>
+    </span>
   );
 }
 
@@ -74,10 +78,8 @@ function previewTableRows(
 ): Record<string, CellPrimitive>[] {
   return rows.map((row) => ({
     record_id: <Link href={`/records/${row.record_id}`}>{row.record_id}</Link>,
-    outcome: row.outcome,
-    pgc: renderPgc(row.pgc),
+    assignment: renderAssignment(row.outcome, row.pgc),
     candidates: renderPgcList(row.candidates),
-    surviving: renderPgcList(row.surviving_pgcs),
     rules: renderRules(row.rules),
   }));
 }
@@ -86,35 +88,29 @@ export function SubmitCrossmatchV2Preview({
   sampleCount,
   newCount,
   existingCount,
-  manualCount,
   eligiblePercent,
-  hasRowFilter,
   rows,
 }: {
   sampleCount: number;
   newCount: number;
   existingCount: number;
-  manualCount: number;
   eligiblePercent: number;
-  hasRowFilter: boolean;
   rows: PreviewSubmitCrossmatchV2Row[];
 }): ReactElement {
-  const denominator = hasRowFilter
-    ? "records matching the row filter"
-    : "records in this table";
+  const existingPercent =
+    sampleCount > 0
+      ? Math.round((1000 * existingCount) / sampleCount) / 10
+      : 0;
+  const newPercent =
+    sampleCount > 0 ? Math.round((1000 * newCount) / sampleCount) / 10 : 0;
   return (
     <section className="mt-8 w-full min-w-0 space-y-4">
       <div>
         <h3 className="font-semibold text-primary mb-1">Preview</h3>
         <p className="text-sm text-muted">
-          Approximately {eligiblePercent}% of {denominator} are eligible
-        </p>
-        <p className="text-sm text-muted">
-          Sample of {sampleCount} eligible records · {newCount} new ·{" "}
-          {existingCount} existing · {manualCount} manual
-          {rows.length > 0 && rows.length < sampleCount
-            ? ` · showing first ${rows.length}`
-            : null}
+          Approximately {eligiblePercent}% of records in this table pass filters
+          above. {existingPercent}% will be assigned an existing PGC and{" "}
+          {newPercent}% will get a new one.
         </p>
       </div>
       {sampleCount === 0 ? (
