@@ -1,37 +1,68 @@
-This catalog presents the compilation of redshift of galaxies, $z$,
+This catalogue presents a compilation of galaxy redshifts, $z$, defined as
 
-$$z = \frac{\lambda - \lambda_0}{\lambda_0} = \frac{\nu_0 - \nu}{\nu}$$
+$$ z = \frac{\lambda - \lambda_0}{\lambda_0} = \frac{\nu_0 - \nu}{\nu},$$
 
-where $\lambda$ and $\lambda_0$ refer the observed and emitted wavelength, $\nu$ and $\nu_0$ are the observed and emitted frequency. The data are stored in units of km/s as $cz$, where $c$ is the speed of light (299792.458 km/s). The redshift should be reduced to heliocentric restframe, where the rotation of Earth and orbital motions have been removed from the measured velocity.
+where $\lambda$ and $\lambda_0$ refer to the observed and emitted (rest-frame) wavelengths, respectively, and $\nu$ and $\nu_0$ are the corresponding observed and emitted frequencies. The data are stored in velocity units of km/s as $cz$, where $c = 299792.458$ km/s is the speed of light. Redshifts are expressed in the heliocentric or barycentric reference frame, with corrections for the Earth's rotation and orbital motion applied. In many cases, the original publications do not explicitly specify which reference frame was used. Therefore, the distinction between heliocentric and barycentric values cannot always be established, and both are treated as equivalent for the purposes of this catalogue.
 
-The observed shift in wavelength or frequency of light emitted by an object consists of relativistic Doppler effect, gravitational and cosmological redshifts. We can neglect the gravitational redshift in most of cases of extragalactic astronomy because the effect is very small. The cosmological redshift arises due to Hubble expansion of the Universe. The relativistic Doppler effect appears because of physical motion of the object and observer with respect to each other. See also the article on [redshift](http://en.wikipedia.org/wiki/Redshift) from [Wikipedia](http://en.wikipedia.org).
+The observed redshift may include contributions from cosmological expansion, gravitational effects, and the peculiar motions of the source and observer. Gravitational redshift can generally be neglected in extragalactic astronomy because its contribution is usually very small. The cosmological redshift arises from the expansion of the Universe, whereas the peculiar-motion contributions are associated with the relative motions of the source and observer with respect to the local comoving frame. These contributions are related through the multiplicative relation
+
+$$
+1+z_\mathrm{obs} =
+(1+z_\mathrm{pec,obs})
+(1+z_\mathrm{cos})
+(1+z_\mathrm{pec,src}),
+$$
+
+where $z_\mathrm{obs}$ is the observed redshift, $z_\mathrm{cos}$ is the cosmological redshift, and $z_\mathrm{pec,obs}$ and $z_\mathrm{pec,src}$ represent the relativistic Doppler contributions associated with the peculiar motions of the observer and source, respectively. The signs of the peculiar-motion terms are defined according to whether the corresponding motion produces a redshift or a blueshift.
 
 ## Radial Velocity
 
-The relativistic Doppler effect appears due to relative motion of the observer and the source. The radial velocity can be expressed from the observable shift in the frequency or in the wavelength as
+The relativistic Doppler effect describes the frequency shift caused by the relative radial motion of the source and observer in an inertial reference frame. The corresponding Doppler-equivalent radial velocity can be expressed in terms of the observed frequency or wavelength as
 
 $$V = c \frac{\nu_0^2 - \nu^2}{\nu_0^2 + \nu^2} = c \frac{\lambda^2 - \lambda_0^2}{\lambda^2 + \lambda_0^2} = c \frac{(1+z)^2 - 1}{(1+z)^2 + 1}$$
 
-There are two frequently used approximations of this equation for small $z$, the "optical" and "radio" conventions.
+Two commonly used conventions approximating this relation at small redshifts are the **optical** and **radio** conventions.
 
-So called "optical" convention is
+The **optical** convention is defined as
 
-$$V_\mathrm{optic} = c \frac{\lambda - \lambda_0}{\lambda_0} = cz$$
+$$V_\mathrm{opt} = c \frac{\lambda - \lambda_0}{\lambda_0} = cz$$
 
-Thus, for small $z$, $z \ll 1$, the value, $cz$, can be treated as radial velocity of the object. Because of it, the terminology "radial velocity" is often used as synonym of the redshift, $cz$. Many catalogs, databases and surveys use the "radial velocity" to refer the redshift. Of course, this interpretation can not be applied to object on high $z$.
+At small redshifts, $z \ll 1$, the quantity $cz$ provides a good approximation to the radial velocity. Consequently, the term **radial velocity** is often used as a synonym for redshift expressed in velocity units. Many astronomical catalogues, databases, and surveys use the term **radial velocity** to refer to $cz$ in the nearby Universe. However, this interpretation cannot be applied to objects at high redshifts, where $cz$ is no longer a good approximation to the physical radial velocity.
 
-The "radio" convention is
+The **radio** convention is defined as
 
 $$V_\mathrm{radio} = c \frac{\nu_0 - \nu}{\nu_0}$$
 
-Both conventions have the "equal rights", but because of the cosmological reason the "radio" convention was suppressed by "optical" one, but this does not stop it being commonly used. For homogeneity of the LEDA, the radial velocity from "radio" convention has to be transferred to redshift using formula
+Both conventions are widely used in astronomy. The **optical** convention is commonly adopted in extragalactic astronomy, whereas the **radio** convention remains particularly widespread in radio astronomy, especially in HI studies. Neither convention represents a physical velocity in the general relativistic or cosmological sense.
+
+For consistency throughout **LEDA**, velocities in the **radio** convention are converted to the **optical** redshift convention according to
 
 $$cz = \frac{V_\mathrm{radio}}{1 - V_\mathrm{radio}/c}.$$
 
-## Hubble law
+## Hubble–Lemaître law and cosmological distances
 
-The cosmological redshift is caused by Hubble expansion. The increase of distance between objects in the universe with time in General relativity is described by the metric expansion of space. The cosmological redshift directly corresponds to the Proper Distance, $D_P$, as
+Cosmological redshift is associated with the expansion of the Universe. In the framework of General Relativity, the increase in **proper distance**, $D_P$, between comoving objects is described by the metric expansion of space. The Hubble–Lemaître law relates the recession velocity to the proper distance between comoving objects at a given cosmic epoch:
 
-$$cz = D_P H_0$$
+$$v_{\mathrm{rec}}(t) = H(t) D_P(t),$$
 
-where $H_0$ is the Hubble constant. This equation represents the famous Hubble's law. There are several types of the distance measures. The luminosity distance, $D_L$, uses the standard candle and the angular diameter distance, $D_A$, uses the standard ruler as distance indicators. The distance catalog in LEDA compiles the distance measurements, most of them are luminosity distances.
+where $H(t)$ is the Hubble parameter and $D_P$ is the proper distance at that epoch. At the present epoch, $t_0$, the Hubble constant is $H_0=H(t_0)$. For sufficiently small cosmological redshifts, the approximation $v_{\mathrm{rec}} \simeq cz$ holds, yielding the familiar relation
+
+$$cz_\mathrm{cos} \simeq H_0 D_P,$$
+
+where $z_\mathrm{cos}$ denotes the cosmological redshift, excluding the contributions from the peculiar motions of the source and observer. At higher redshifts, the linear approximation is no longer valid, and cosmological distances must be calculated within an adopted cosmological model.
+
+Several distance measures are used in cosmology. The **proper distance**, $D_P$, is the physical distance between the observer and the source at a given cosmic epoch. The **luminosity distance**, $D_L$, relates the intrinsic luminosity of an object to its observed flux, while the **angular diameter distance**, $D_A$, relates its physical transverse size to its observed angular size.
+
+These distances are related through the Etherington distance-duality relation:
+
+$$ D_L = (1+z_\mathrm{obs})^2D_A. $$
+
+In a spatially flat cosmological model, the proper distance at the present epoch coincides with the radial comoving distance, and the relations simplify to
+
+$$ 
+D_L = (1+z_\mathrm{cos})D_P,
+\qquad
+D_A = \frac{D_P}{1+z_\mathrm{cos}}.
+$$
+
+The distance catalogue in **LEDA** compiles independent distance measurements obtained using various methods, most of which are luminosity-distance measurements.
