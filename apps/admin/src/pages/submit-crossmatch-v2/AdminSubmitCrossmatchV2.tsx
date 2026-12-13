@@ -25,6 +25,11 @@ import {
   readFormDraft,
   useFormBusy,
 } from "../../components/form";
+import {
+  CrossmatchSkyPanel,
+  useCrossmatchSkySelection,
+} from "../crossmatch/CrossmatchSkyPanel";
+import type { PreviewSkyRow } from "../crossmatch/outcome";
 import { SubmitCrossmatchV2Preview } from "./SubmitCrossmatchV2Preview";
 import { summary, type AcceptMode, type RulesMode } from "./summary";
 
@@ -420,6 +425,9 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
   const [previewSampleCount, setPreviewSampleCount] = useState<number | null>(
     null,
   );
+  const [previewTotalCount, setPreviewTotalCount] = useState<number | null>(
+    null,
+  );
   const [previewNewCount, setPreviewNewCount] = useState<number | null>(null);
   const [previewExistingCount, setPreviewExistingCount] = useState<
     number | null
@@ -434,6 +442,18 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
     PreviewSubmitCrossmatchV2Row[] | null
   >(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const skyRows: PreviewSkyRow[] | null = previewRows
+    ? previewRows.map((row) => ({
+        record_id: row.record_id,
+        designation: row.designation,
+        ra: row.ra,
+        dec: row.dec,
+        neighbors: row.neighbors ?? [],
+      }))
+    : null;
+  const [selectedRecordId, setSelectedRecordId] =
+    useCrossmatchSkySelection(skyRows);
+  const skyRadiusArcsec = useRadius ? radiusArcsec : DEFAULT_RADIUS;
 
   useEffect(() => {
     document.title = "Submit crossmatch v2 | LEDA";
@@ -441,6 +461,7 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
 
   function clearPreview(): void {
     setPreviewSampleCount(null);
+    setPreviewTotalCount(null);
     setPreviewNewCount(null);
     setPreviewExistingCount(null);
     setPreviewManualCount(null);
@@ -513,6 +534,7 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
       }
       const data = response.data.data;
       setPreviewSampleCount(data.sample_count);
+      setPreviewTotalCount(data.total_count);
       setPreviewNewCount(data.new_count);
       setPreviewExistingCount(data.existing_count);
       setPreviewManualCount(data.manual_count);
@@ -730,53 +752,64 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
   ];
 
   return (
-    <>
+    <div className="w-full">
       <Text as="h2" style="header" size="medium" className="mb-6">
         Submit crossmatch v2
       </Text>
-      <Form
-        fields={fields}
-        actions={
-          <>
-            <Button
-              type="button"
-              disabled={busy || !tableName.trim()}
-              onClick={() => {
-                void handlePreview();
-              }}
-            >
-              {previewing ? (
-                <Loading inline message="Loading preview..." />
-              ) : (
-                <>
-                  <MdVisibility className="w-4 h-4 mr-1" />
-                  Preview
-                </>
-              )}
-            </Button>
-            <Button type="submit" disabled={busy || !tableName.trim()}>
-              {submitting ? (
-                "Starting…"
-              ) : (
-                <>
-                  <MdPlayArrow className="w-4 h-4 mr-1" />
-                  Start submit
-                </>
-              )}
-            </Button>
-          </>
-        }
-        busy={busy}
-        error={error}
-        onSubmit={(event) => {
-          void handleSubmit(event);
-        }}
-        draftKey={DRAFT_STORAGE_KEY}
-        draftValue={draftValue}
-        isEmptyDraft={isEmptyDraft}
-      />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
+        <Form
+          fields={fields}
+          actions={
+            <>
+              <Button
+                type="button"
+                disabled={busy || !tableName.trim()}
+                onClick={() => {
+                  void handlePreview();
+                }}
+              >
+                {previewing ? (
+                  <Loading inline message="Loading preview..." />
+                ) : (
+                  <>
+                    <MdVisibility className="w-4 h-4 mr-1" />
+                    Preview
+                  </>
+                )}
+              </Button>
+              <Button type="submit" disabled={busy || !tableName.trim()}>
+                {submitting ? (
+                  "Starting…"
+                ) : (
+                  <>
+                    <MdPlayArrow className="w-4 h-4 mr-1" />
+                    Start submit
+                  </>
+                )}
+              </Button>
+            </>
+          }
+          busy={busy}
+          error={error}
+          onSubmit={(event) => {
+            void handleSubmit(event);
+          }}
+          draftKey={DRAFT_STORAGE_KEY}
+          draftValue={draftValue}
+          isEmptyDraft={isEmptyDraft}
+        />
+        <div className="h-full min-h-0 min-w-0">
+          <CrossmatchSkyPanel
+            rows={skyRows ?? []}
+            radiusArcsec={skyRadiusArcsec}
+            selectedRecordId={selectedRecordId}
+            showSearchRadius={useRadius}
+          />
+        </div>
+      </div>
       {previewRows &&
       previewSampleCount !== null &&
+      previewTotalCount !== null &&
       previewNewCount !== null &&
       previewExistingCount !== null &&
       previewManualCount !== null &&
@@ -784,13 +817,15 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
         <div ref={previewRef}>
           <SubmitCrossmatchV2Preview
             sampleCount={previewSampleCount}
+            totalCount={previewTotalCount}
             newCount={previewNewCount}
             existingCount={previewExistingCount}
             eligiblePercent={previewEligiblePercent}
             rows={previewRows}
+            onLocate={setSelectedRecordId}
           />
         </div>
       ) : null}
-    </>
+    </div>
   );
 }

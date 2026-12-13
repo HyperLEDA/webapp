@@ -19,17 +19,34 @@ function sourcesForRow(row: PreviewSkyRow): SkySource[] {
           label: designation || row.record_id,
           id: row.record_id,
           color: RECORD_COLOR,
+          description: "record",
         }
       : null;
 
-  const neighbors: SkySource[] = row.neighbors.map((neighbor) => ({
-    ra: neighbor.ra,
-    dec: neighbor.dec,
-    label: neighbor.design?.trim() || `PGC ${neighbor.pgc}`,
-    id: neighbor.pgc,
-    color: NEIGHBOR_COLOR,
-    description: `${neighbor.distance_arcsec}"`,
-  }));
+  const neighbors: SkySource[] = row.neighbors.flatMap((neighbor) => {
+    if (
+      neighbor.ra === null ||
+      neighbor.ra === undefined ||
+      neighbor.dec === null ||
+      neighbor.dec === undefined
+    ) {
+      return [];
+    }
+    return [
+      {
+        ra: neighbor.ra,
+        dec: neighbor.dec,
+        label: neighbor.design?.trim() || `PGC ${neighbor.pgc}`,
+        id: neighbor.pgc,
+        color: NEIGHBOR_COLOR,
+        description:
+          neighbor.distance_arcsec === null ||
+          neighbor.distance_arcsec === undefined
+            ? "candidate"
+            : `${neighbor.distance_arcsec}"`,
+      },
+    ];
+  });
 
   return recordSource ? [recordSource, ...neighbors] : neighbors;
 }
@@ -37,6 +54,19 @@ function sourcesForRow(row: PreviewSkyRow): SkySource[] {
 function fovForRadius(radiusArcsec: number): number {
   const diameterDeg = (2 * radiusArcsec) / 3600;
   return Math.max(0.01, diameterDeg * 3);
+}
+
+function fovForRow(row: PreviewSkyRow, radiusArcsec: number): number {
+  const maxNeighborArcsec = row.neighbors.reduce((max, neighbor) => {
+    if (
+      neighbor.distance_arcsec === null ||
+      neighbor.distance_arcsec === undefined
+    ) {
+      return max;
+    }
+    return Math.max(max, neighbor.distance_arcsec);
+  }, 0);
+  return Math.max(fovForRadius(radiusArcsec), fovForRadius(maxNeighborArcsec));
 }
 
 function firstSkyRowId(rows: PreviewSkyRow[]): string | null {
@@ -54,10 +84,12 @@ export function CrossmatchSkyPanel({
   rows,
   radiusArcsec,
   selectedRecordId,
+  showSearchRadius = true,
 }: {
   rows: PreviewSkyRow[];
   radiusArcsec: number;
   selectedRecordId: string | null;
+  showSearchRadius?: boolean;
 }): ReactElement {
   const selected =
     rows.find((row) => row.record_id === selectedRecordId) ??
@@ -77,6 +109,7 @@ export function CrossmatchSkyPanel({
 
   const searchEllipse = useMemo((): SkyEllipse[] => {
     if (
+      !showSearchRadius ||
       !selected ||
       selected.ra === null ||
       selected.ra === undefined ||
@@ -95,12 +128,14 @@ export function CrossmatchSkyPanel({
         color: SEARCH_RADIUS_COLOR,
       },
     ];
-  }, [radiusArcsec, selected]);
+  }, [radiusArcsec, selected, showSearchRadius]);
 
   if (rows.length === 0) {
     return (
-      <aside className="w-full min-w-0 rounded border border-border bg-surface-2 p-4 text-sm text-muted">
-        Run preview to see sky matches.
+      <aside className="relative h-full min-h-[28rem] w-full min-w-0 overflow-hidden rounded border border-border bg-surface-2 lg:min-h-0">
+        <div className="absolute inset-0 p-4 text-sm text-muted">
+          Run preview to see sky matches.
+        </div>
       </aside>
     );
   }
@@ -113,23 +148,27 @@ export function CrossmatchSkyPanel({
     selected.dec === undefined
   ) {
     return (
-      <aside className="w-full min-w-0 rounded border border-border bg-surface-2 p-4 text-sm text-muted">
-        No preview rows have coordinates for a sky view.
+      <aside className="relative h-full min-h-[28rem] w-full min-w-0 overflow-hidden rounded border border-border bg-surface-2 lg:min-h-0">
+        <div className="absolute inset-0 p-4 text-sm text-muted">
+          No preview rows have coordinates for a sky view.
+        </div>
       </aside>
     );
   }
 
   return (
-    <aside className="w-full min-w-0 rounded border border-border bg-surface-2 p-4 flex flex-col gap-3 overflow-hidden">
-      <SkyViewer
-        key={selected.record_id}
-        ra={selected.ra}
-        dec={selected.dec}
-        fov={fovForRadius(radiusArcsec)}
-        className="w-full max-w-[28rem] aspect-square"
-        additionalSources={sources}
-        ellipses={searchEllipse}
-      />
+    <aside className="relative h-full min-h-[28rem] w-full min-w-0 overflow-hidden rounded border border-border bg-surface-2 lg:min-h-0">
+      <div className="absolute inset-0 flex flex-col p-4">
+        <SkyViewer
+          key={selected.record_id}
+          ra={selected.ra}
+          dec={selected.dec}
+          fov={fovForRow(selected, radiusArcsec)}
+          className="min-h-0 w-full flex-1"
+          additionalSources={sources}
+          ellipses={searchEllipse}
+        />
+      </div>
     </aside>
   );
 }

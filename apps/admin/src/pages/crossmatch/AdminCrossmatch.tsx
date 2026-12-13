@@ -454,7 +454,7 @@ export function AdminCrossmatchPage(): ReactElement {
         Crossmatch
       </Text>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
         <Form
           fields={fields}
           actions={
@@ -497,11 +497,13 @@ export function AdminCrossmatchPage(): ReactElement {
           isEmptyDraft={isEmptyCrossmatchDraft}
         />
 
-        <CrossmatchSkyPanel
-          rows={previewRows ?? []}
-          radiusArcsec={radius}
-          selectedRecordId={selectedRecordId}
-        />
+        <div className="h-full min-h-0 min-w-0">
+          <CrossmatchSkyPanel
+            rows={previewRows ?? []}
+            radiusArcsec={radius}
+            selectedRecordId={selectedRecordId}
+          />
+        </div>
       </div>
 
       {previewTotalCount !== null &&
