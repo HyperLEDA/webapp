@@ -1,24 +1,17 @@
-This catalogue is the compilation of designations of objects. In general, the designations are formed from an acronym of the catalogue where the source is described followed by a running number: for example, `NGC 4486` means "the object number 4486 in the New General Catalogue". A given object may have several names.
+This catalogue provides a comprehensive collection of designations assigned to astronomical objects. It brings together designations originating from astronomical catalogues, surveys, observing programmes, and scientific publications.
 
-The designations should comply with the [rules defined by the commission 5 of the IAU](http://cdsweb.u-strasbg.fr/iau-spec.html), and new acronyms should be declared to this commission. There are some variants between the coding of names between the various databases, SIMBAD and NED in particular. LEDA tries to use names as widely accepted as possible.
+## Naming conventions and standardisation
 
-For most of the recent large surveys, the names are built from the acronym and from the position of the object on the sky (in general the J2000 equatorial coordinates). Note that the position must be "truncated" not "rounded".
+Astronomical object designations should, whenever possible, follow the [recommendations of the Working Group on Designations and Nomenclature](https://cds.unistra.fr/Dic/iau-spec.html) of the International Astronomical Union (IAU). These recommendations are intended to ensure that names are unambiguous, informative, and consistent across astronomical publications and databases.
 
-## Galaxies and nebulae names
+In general, a designation consists of two main components:
+```text
+ACRONYM identifier
+```
+The **acronym** identifies the catalogue, survey, or source collection, while the **identifier** specifies the object within that collection. The identifier may be a running number or encode the object's position on the sky. For position-based designations, equatorial coordinates are generally given in the J2000 reference system and preceded by the letter J. According to the IAU recommendations, coordinate digits should be **truncated** rather than rounded. Leading zeros and the declination sign should also be retained.
 
-Historically, galaxies and nebulae were not distinguished. Both types of objects appear extended and diffuse at the telescope, and it is not until the 20th century that the nature of galaxies was recognized. Catalogues assembled by searching the sky with a telescope or on photographic or digital surveys therefore often include both galaxies and gaseous nebulae, because a precise classification sometimes needs additional data (like for example a spectrum, or images taken at different wavelengths). The next table gives some of the best known catalogues of galaxies or of nebulae.
+However, naming conventions are not entirely uniform, and differences may exist between various astronomical information services, such as LEDA, SIMBAD, and NED. LEDA applies its own set of normalisation rules to provide a consistent representation of object designations throughout the database. These rules address differences in spelling, capitalisation, spacing, and identifier formatting encountered in the literature and other databases. LEDA aims to use widely accepted forms while preserving the correspondence between alternative designations and the associated objects.
 
-| Acronym | Number | Reference |
-| --- | ---: | --- |
-| SDSS | 3.459.770 | Sloan Digital Sky Survey |
-| PGC | 1.743.411 | Paturel et al, 1989; 2000 |
-| 2MASS | 264.030 | Two Micron All-Sky Survey |
-| MCG | 30.563 | Vorontsov-Velyaminov et al., 1962-74 |
-| CGCG | 29.812 | Zwicky et al., 1961-68 |
-| ESO | 17.060 | Lauberts A. et al., 1982 |
-| IRAS | 15.792 | IRAS, Point Source Catalogue, 1984 |
-| UGC | 13.856 | Nilson P., 1973 |
-| NGC | 6.502 | Dreyer J.L.E., 1888 |
-| IC | 3.508 | Dreyer J.L.E., 1895, 1910 |
-| ARP | 561 | Arp H., 1966 |
-| MESSIER | 109 | Messier C., 1781 |
+## Historical background
+
+Historically, galaxies and nebulae were not distinguished. Both appeared as extended, diffuse objects, and their extragalactic nature was not recognised until the 20th century. Catalogues compiled from photographic plates or, more recently, digital sky surveys therefore often include both galaxies and gaseous nebulae, since reliable classification may require additional information, such as spectroscopy or observations at different wavelengths. This classification problem remains relevant today, particularly in ground-based surveys of distant galaxies, where limited angular resolution and incomplete observational data make it difficult to distinguish between stars and galaxies.
