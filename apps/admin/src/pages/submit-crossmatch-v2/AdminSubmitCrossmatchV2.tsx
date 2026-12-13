@@ -44,7 +44,6 @@ const DRAFT_STORAGE_KEY = "leda.admin.submit-crossmatch-v2.draft";
 interface SubmitCrossmatchV2Draft {
   tableName: string;
   rowFilter: string;
-  includeManual: boolean;
   rulesMode: RulesMode;
   useRadius: boolean;
   radiusArcsec: number;
@@ -86,7 +85,6 @@ function normalizeDraft(
   return {
     tableName: String(draft.tableName || ""),
     rowFilter: String(draft.rowFilter || ""),
-    includeManual: draft.includeManual === true,
     rulesMode,
     useRadius: draft.useRadius !== false,
     radiusArcsec: Number.isFinite(draft.radiusArcsec)
@@ -111,7 +109,6 @@ function isEmptyDraft(draft: SubmitCrossmatchV2Draft): boolean {
   return (
     !draft.tableName.trim() &&
     !draft.rowFilter.trim() &&
-    !draft.includeManual &&
     draft.rulesMode === "or" &&
     draft.useRadius &&
     draft.radiusArcsec === DEFAULT_RADIUS &&
@@ -390,9 +387,6 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
   );
   const [tableName, setTableName] = useState(initialDraft?.tableName ?? "");
   const [rowFilter, setRowFilter] = useState(initialDraft?.rowFilter ?? "");
-  const [includeManual, setIncludeManual] = useState(
-    initialDraft?.includeManual ?? false,
-  );
   const [rulesMode, setRulesMode] = useState<RulesMode>(
     initialDraft?.rulesMode ?? "or",
   );
@@ -435,9 +429,6 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
   const [previewExistingCount, setPreviewExistingCount] = useState<
     number | null
   >(null);
-  const [previewManualCount, setPreviewManualCount] = useState<number | null>(
-    null,
-  );
   const [previewEligiblePercent, setPreviewEligiblePercent] = useState<
     number | null
   >(null);
@@ -467,7 +458,6 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
     setPreviewTotalCount(null);
     setPreviewNewCount(null);
     setPreviewExistingCount(null);
-    setPreviewManualCount(null);
     setPreviewEligiblePercent(null);
     setPreviewRows(null);
   }
@@ -505,7 +495,6 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
     return {
       table_name: tableName.trim(),
       row_filter: rowFilter.trim(),
-      include_manual: includeManual,
       accept_mode: acceptMode,
       rules_mode: rulesMode,
       // SAFETY: SubmitRulesPayload is a named subset of the generated open rules bag.
@@ -540,7 +529,6 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
       setPreviewTotalCount(data.total_count);
       setPreviewNewCount(data.new_count);
       setPreviewExistingCount(data.existing_count);
-      setPreviewManualCount(data.manual_count);
       setPreviewEligiblePercent(data.eligible_percent);
       setPreviewRows(data.rows);
       requestAnimationFrame(() => {
@@ -598,7 +586,6 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
   const draftValue: SubmitCrossmatchV2Draft = {
     tableName,
     rowFilter,
-    includeManual,
     rulesMode,
     useRadius,
     radiusArcsec,
@@ -612,7 +599,6 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
     batchSize,
   };
   const summaryText = summary({
-    includeManual,
     rulesMode,
     useRadius,
     radiusArcsec,
@@ -643,17 +629,6 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
       placeholder="mag < 15 AND survey = 'SDSS'"
       onChange={(next) => {
         setRowFilter(next);
-        setError(null);
-      }}
-    />,
-    <FormField
-      key="includeManual"
-      kind="checkbox"
-      id="include_manual"
-      label="Also submit records with a manual choice"
-      checked={includeManual}
-      onChange={(next) => {
-        setIncludeManual(next);
         setError(null);
       }}
     />,
@@ -811,7 +786,6 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
       previewTotalCount !== null &&
       previewNewCount !== null &&
       previewExistingCount !== null &&
-      previewManualCount !== null &&
       previewEligiblePercent !== null ? (
         <div ref={previewRef}>
           <SubmitCrossmatchV2Preview

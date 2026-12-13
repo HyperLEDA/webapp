@@ -2,7 +2,6 @@ export type AcceptMode = "no_candidates" | "exactly_one" | "both";
 export type RulesMode = "and" | "or";
 
 export interface SubmitCrossmatchV2SummaryInput {
-  includeManual: boolean;
   rulesMode: RulesMode;
   useRadius: boolean;
   radiusArcsec: number;
@@ -82,10 +81,5 @@ export function summary(input: SubmitCrossmatchV2SummaryInput): string {
     );
   }
   parts.push(acceptSentence(input.acceptMode));
-  if (input.includeManual) {
-    parts.push(
-      "Also submit records with a manual choice (manual wins if the record also matches the rules).",
-    );
-  }
   return parts.join(" ");
 }
