@@ -1,4 +1,4 @@
-export interface CrossmatchV2SummaryInput {
+export interface SelectCrossmatchSummaryInput {
   useCoordinates: boolean;
   useNames: boolean;
   usePgc: boolean;
@@ -6,7 +6,7 @@ export interface CrossmatchV2SummaryInput {
   pgcColumn: string;
 }
 
-export function summary(input: CrossmatchV2SummaryInput): string {
+export function summary(input: SelectCrossmatchSummaryInput): string {
   const phrases: string[] = [];
   if (input.useCoordinates) {
     const radius = Number.isFinite(input.radiusArcsec) ? input.radiusArcsec : 0;

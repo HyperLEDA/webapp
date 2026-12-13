@@ -1,9 +1,9 @@
 import { Fragment, ReactElement } from "react";
 import { CellPrimitive, Column, CommonTable, Link } from "@leda/lib/ui";
 import type {
-  PreviewCrossmatchV2CandidateCountStat,
-  PreviewCrossmatchV2Neighbor,
-  PreviewCrossmatchV2Row,
+  PreviewSelectCrossmatchCandidateCountStat,
+  PreviewSelectCrossmatchNeighbor,
+  PreviewSelectCrossmatchRow,
 } from "../../clients/admin";
 import { publicObjectUrl } from "../../origins";
 
@@ -23,7 +23,7 @@ const candidateLinkClassName =
 
 function renderCandidates(
   candidates: number[],
-  neighbors: PreviewCrossmatchV2Neighbor[],
+  neighbors: PreviewSelectCrossmatchNeighbor[],
 ): CellPrimitive {
   if (candidates.length === 0) {
     return "—";
@@ -57,7 +57,7 @@ function renderCandidates(
 }
 
 function previewTableRows(
-  rows: PreviewCrossmatchV2Row[],
+  rows: PreviewSelectCrossmatchRow[],
 ): Record<string, CellPrimitive>[] {
   return rows.map((row) => ({
     record: (
@@ -70,7 +70,7 @@ function previewTableRows(
 }
 
 function foldCandidateCountStats(
-  stats: PreviewCrossmatchV2CandidateCountStat[],
+  stats: PreviewSelectCrossmatchCandidateCountStat[],
   eligibleCount: number,
 ): Record<string, CellPrimitive>[] {
   let multiPercent = 0;
@@ -98,7 +98,7 @@ function foldCandidateCountStats(
   }));
 }
 
-export function CrossmatchV2Preview({
+export function SelectCrossmatchPreview({
   totalCount,
   eligibleCount,
   sampleCount,
@@ -108,8 +108,8 @@ export function CrossmatchV2Preview({
   totalCount: number;
   eligibleCount: number;
   sampleCount: number;
-  candidateCountStats: PreviewCrossmatchV2CandidateCountStat[];
-  rows: PreviewCrossmatchV2Row[];
+  candidateCountStats: PreviewSelectCrossmatchCandidateCountStat[];
+  rows: PreviewSelectCrossmatchRow[];
 }): ReactElement {
   const statsRows = foldCandidateCountStats(candidateCountStats, eligibleCount);
   return (

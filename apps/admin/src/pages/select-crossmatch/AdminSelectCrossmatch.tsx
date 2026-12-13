@@ -8,10 +8,10 @@ import {
 } from "react";
 import { MdPlayArrow, MdVisibility } from "react-icons/md";
 import {
-  previewCrossmatchV2,
-  startCrossmatchV2,
-  type PreviewCrossmatchV2CandidateCountStat,
-  type PreviewCrossmatchV2Row,
+  previewSelectCrossmatch,
+  startSelectCrossmatch,
+  type PreviewSelectCrossmatchCandidateCountStat,
+  type PreviewSelectCrossmatchRow,
 } from "../../clients/admin";
 import { adminClient } from "../../clients";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
@@ -25,16 +25,16 @@ import {
   readFormDraft,
   useFormBusy,
 } from "../../components/form";
-import { CrossmatchV2Preview } from "./CrossmatchV2Preview";
+import { SelectCrossmatchPreview } from "./SelectCrossmatchPreview";
 import { summary } from "./summary";
 
 const inlineInputClassName =
   "bg-surface-2 border border-border rounded px-2 py-1 text-primary";
 const DEFAULT_RADIUS = 60;
 const DEFAULT_BATCH_SIZE = 1000;
-const DRAFT_STORAGE_KEY = "leda.admin.crossmatch-v2.draft";
+const DRAFT_STORAGE_KEY = "leda.admin.select-crossmatch.draft";
 
-interface CrossmatchV2Draft {
+interface SelectCrossmatchDraft {
   tableName: string;
   rowFilter: string;
   useCoordinates: boolean;
@@ -46,8 +46,8 @@ interface CrossmatchV2Draft {
 }
 
 function normalizeDraft(
-  draft: Partial<CrossmatchV2Draft> | null,
-): CrossmatchV2Draft | null {
+  draft: Partial<SelectCrossmatchDraft> | null,
+): SelectCrossmatchDraft | null {
   if (draft === null) {
     return null;
   }
@@ -67,7 +67,7 @@ function normalizeDraft(
   };
 }
 
-function isEmptyDraft(draft: CrossmatchV2Draft): boolean {
+function isEmptyDraft(draft: SelectCrossmatchDraft): boolean {
   return (
     !draft.tableName.trim() &&
     !draft.rowFilter.trim() &&
@@ -168,10 +168,10 @@ function ChannelFields({
   );
 }
 
-export function AdminCrossmatchV2Page(): ReactElement {
+export function AdminSelectCrossmatchPage(): ReactElement {
   const [initialDraft] = useState(() =>
     normalizeDraft(
-      readFormDraft<Partial<CrossmatchV2Draft>>(DRAFT_STORAGE_KEY),
+      readFormDraft<Partial<SelectCrossmatchDraft>>(DRAFT_STORAGE_KEY),
     ),
   );
   const [tableName, setTableName] = useState(initialDraft?.tableName ?? "");
@@ -202,15 +202,15 @@ export function AdminCrossmatchV2Page(): ReactElement {
     null,
   );
   const [previewStats, setPreviewStats] = useState<
-    PreviewCrossmatchV2CandidateCountStat[] | null
+    PreviewSelectCrossmatchCandidateCountStat[] | null
   >(null);
   const [previewRows, setPreviewRows] = useState<
-    PreviewCrossmatchV2Row[] | null
+    PreviewSelectCrossmatchRow[] | null
   >(null);
   const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.title = "Crossmatch selection v2 | LEDA";
+    document.title = "Select crossmatch | LEDA";
   }, []);
 
   function clearPreview(): void {
@@ -263,7 +263,7 @@ export function AdminCrossmatchV2Page(): ReactElement {
     clearPreview();
 
     try {
-      const response = await previewCrossmatchV2({
+      const response = await previewSelectCrossmatch({
         client: adminClient,
         body: {
           ...selectionBody(),
@@ -307,14 +307,14 @@ export function AdminCrossmatchV2Page(): ReactElement {
     setError(null);
 
     try {
-      const response = await startCrossmatchV2({
+      const response = await startSelectCrossmatch({
         client: adminClient,
         body: {
           params: {
             ...selectionBody(),
             batch_size: batchSize,
           },
-          action_description: `crossmatch v2 ${tableName.trim()} batch=${batchSize}`,
+          action_description: `select crossmatch ${tableName.trim()} batch=${batchSize}`,
         },
       });
       if (response.error) {
@@ -332,7 +332,7 @@ export function AdminCrossmatchV2Page(): ReactElement {
   }
 
   const busy = submitting || previewing;
-  const draftValue: CrossmatchV2Draft = {
+  const draftValue: SelectCrossmatchDraft = {
     tableName,
     rowFilter,
     useCoordinates,
@@ -430,7 +430,7 @@ export function AdminCrossmatchV2Page(): ReactElement {
   return (
     <>
       <Text as="h2" style="header" size="medium" className="mb-6">
-        Crossmatch selection v2
+        Select crossmatch
       </Text>
       <Form
         fields={fields}
@@ -479,7 +479,7 @@ export function AdminCrossmatchV2Page(): ReactElement {
       previewStats &&
       previewRows ? (
         <div ref={previewRef}>
-          <CrossmatchV2Preview
+          <SelectCrossmatchPreview
             totalCount={previewTotalCount}
             eligibleCount={previewEligibleCount}
             sampleCount={previewSampleCount}

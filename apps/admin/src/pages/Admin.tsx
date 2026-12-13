@@ -26,8 +26,8 @@ const tasks = [
       "Assign PGCs from resolved crossmatch results in a layer 0 table.",
   },
   {
-    to: "/tasks/crossmatch-v2",
-    title: "Crossmatch (v2)",
+    to: "/tasks/select-crossmatch",
+    title: "Select crossmatch",
     description: "Select candidate PGCs only for records in a layer 0 table.",
   },
   {
