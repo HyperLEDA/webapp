@@ -1,1 +1,1 @@
-Object notes.
+This catalogue reports notes found in the literature or added by HyperLeda. They are intended to point pecularities of some objects, mistakes in some data... or provide additional information about some references.
