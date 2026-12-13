@@ -24,12 +24,14 @@ import {
   clearFormDraft,
   readFormDraft,
 } from "../../components/form";
+import { Accordion } from "../../components/ui";
 import { CrossmatchPreview } from "./CrossmatchPreview";
 import {
   CrossmatchSkyPanel,
   useCrossmatchSkySelection,
 } from "./CrossmatchSkyPanel";
 import type { PreviewSkyRow } from "./outcome";
+import { parseDecimalInput } from "./parseDecimalInput";
 
 const DEFAULT_RADIUS = 30;
 const DEFAULT_BATCH_SIZE = 1000;
@@ -86,18 +88,6 @@ function isEmptyCrossmatchDraft(draft: CrossmatchDraft): boolean {
   );
 }
 
-function parseDecimalInput(raw: string): number | null {
-  const normalized = raw.trim().replace(",", ".");
-  if (normalized === "" || normalized === ".") {
-    return 0;
-  }
-  if (!/^\d*\.?\d*$/.test(normalized)) {
-    return null;
-  }
-  const value = Number(normalized);
-  return Number.isFinite(value) ? value : null;
-}
-
 function buildStartParams(
   tableName: string,
   includePgc: boolean,
@@ -147,9 +137,10 @@ export function AdminCrossmatchPage(): ReactElement {
   );
   const redshiftTolerance = parseDecimalInput(redshiftToleranceInput) ?? 0;
   const [rowFilter, setRowFilter] = useState(initialDraft?.rowFilter ?? "");
-  const [batchSize, setBatchSize] = useState(
-    initialDraft?.batchSize ?? DEFAULT_BATCH_SIZE,
+  const [batchSizeInput, setBatchSizeInput] = useState(
+    String(initialDraft?.batchSize ?? DEFAULT_BATCH_SIZE),
   );
+  const batchSize = Number(batchSizeInput);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -201,6 +192,9 @@ export function AdminCrossmatchPage(): ReactElement {
     }
     if (includeRedshift && !(redshiftTolerance > 0)) {
       return "Redshift tolerance must be greater than 0 when using redshift information.";
+    }
+    if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 500_000) {
+      return "Batch size must be an integer between 1 and 500000.";
     }
     return null;
   }
@@ -387,11 +381,11 @@ export function AdminCrossmatchPage(): ReactElement {
         kind="text"
         id="redshift_tolerance"
         label="Redshift tolerance"
+        hint="Absolute Δz. How much a record's redshift can deviate from the PGC before it is not considered a match."
         value={redshiftToleranceInput}
         required
         inputMode="decimal"
         lang="en"
-        hint="Absolute Δz. How much a record's redshift can deviate from the PGC before it is not considered a match."
         onChange={(next) => {
           const normalized = next.replace(",", ".");
           if (parseDecimalInput(normalized) === null) {
@@ -413,21 +407,22 @@ export function AdminCrossmatchPage(): ReactElement {
         setError(null);
       }}
     />,
-    <FormField
-      key="batchSize"
-      kind="number"
-      id="batch_size"
-      label="Batch size"
-      value={batchSize}
-      min={1}
-      max={500_000}
-      required
-      hint="How many records are loaded in memory at once"
-      onChange={(next) => {
-        setBatchSize(Number(next) || DEFAULT_BATCH_SIZE);
-        setError(null);
-      }}
-    />,
+    <Accordion key="advanced" title="Advanced settings">
+      <FormField
+        kind="number"
+        id="batch_size"
+        label="Batch size"
+        hint="How many records are loaded in memory at once"
+        value={batchSizeInput}
+        min={1}
+        max={500_000}
+        required
+        onChange={(next) => {
+          setBatchSizeInput(next);
+          setError(null);
+        }}
+      />
+    </Accordion>,
   ];
 
   return (
@@ -436,7 +431,7 @@ export function AdminCrossmatchPage(): ReactElement {
         Crossmatch
       </Text>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start w-full">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
         <Form
           fields={fields}
           actions={
@@ -479,11 +474,13 @@ export function AdminCrossmatchPage(): ReactElement {
           isEmptyDraft={isEmptyCrossmatchDraft}
         />
 
-        <CrossmatchSkyPanel
-          rows={previewRows ?? []}
-          radiusArcsec={radius}
-          selectedRecordId={selectedRecordId}
-        />
+        <div className="h-full min-h-0 min-w-0">
+          <CrossmatchSkyPanel
+            rows={previewRows ?? []}
+            radiusArcsec={radius}
+            selectedRecordId={selectedRecordId}
+          />
+        </div>
       </div>
 
       {previewTotalCount !== null &&

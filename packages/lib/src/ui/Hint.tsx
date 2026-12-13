@@ -7,14 +7,16 @@ interface HintProps {
   hintContent: ReactNode;
   className?: string;
   trigger?: "icon" | "child";
+  placement?: "auto" | "top" | "right" | "bottom" | "left";
 }
 
 export function Hint(props: HintProps): ReactElement {
   const trigger = props.trigger ?? "icon";
+  const placement = props.placement ?? "auto";
 
   if (trigger === "child") {
     return (
-      <AppTooltip content={props.hintContent} className="max-w-xl">
+      <AppTooltip content={props.hintContent} placement={placement}>
         {props.children}
       </AppTooltip>
     );
@@ -26,7 +28,7 @@ export function Hint(props: HintProps): ReactElement {
     >
       <div>{props.children}</div>
       <div>
-        <AppTooltip content={props.hintContent} className="max-w-xl">
+        <AppTooltip content={props.hintContent} placement={placement}>
           <MdHelpOutline />
         </AppTooltip>
       </div>

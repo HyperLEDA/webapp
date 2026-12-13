@@ -32,7 +32,7 @@ import {
   readFormDraft,
 } from "../components/form";
 import { StructuredUploadPreview } from "../components/StructuredUploadPreview";
-import { CopyButton } from "../components/ui";
+import { Accordion, CopyButton } from "../components/ui";
 
 const DEFAULT_BATCH_SIZE = 10_000;
 const TABLE_LOAD_DEBOUNCE_MS = 300;
@@ -403,7 +403,10 @@ export function AdminStructuredUploadPage(): ReactElement {
   const [expressions, setExpressions] = useState(
     () => new Map<string, string>(),
   );
-  const [batchSize, setBatchSize] = useState(DEFAULT_BATCH_SIZE);
+  const [batchSizeInput, setBatchSizeInput] = useState(
+    String(DEFAULT_BATCH_SIZE),
+  );
+  const batchSize = Number(batchSizeInput);
   const [rowFilter, setRowFilter] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -435,7 +438,7 @@ export function AdminStructuredUploadPage(): ReactElement {
     }
     setSelectedCatalog(catalog.catalog);
     setTableName(entry.tableName);
-    setBatchSize(entry.batchSize || DEFAULT_BATCH_SIZE);
+    setBatchSizeInput(String(entry.batchSize || DEFAULT_BATCH_SIZE));
     setRowFilter(entry.rowFilter);
     setExpressions(
       new Map(
@@ -484,7 +487,7 @@ export function AdminStructuredUploadPage(): ReactElement {
           if (catalog) {
             setSelectedCatalog(catalog.catalog);
             setTableName(draft.tableName);
-            setBatchSize(draft.batchSize || DEFAULT_BATCH_SIZE);
+            setBatchSizeInput(String(draft.batchSize || DEFAULT_BATCH_SIZE));
             setRowFilter(draft.rowFilter);
             setExpressions(
               new Map(
@@ -657,6 +660,10 @@ export function AdminStructuredUploadPage(): ReactElement {
       setSubmitError(`Required fields: ${missing.join(", ")}`);
       return;
     }
+    if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 500_000) {
+      setSubmitError("Batch size must be an integer between 1 and 500000.");
+      return;
+    }
 
     setSubmitting(true);
     setSubmitError(null);
@@ -756,9 +763,9 @@ export function AdminStructuredUploadPage(): ReactElement {
           key={field.name}
           kind="custom"
           label={field.name}
+          hint={fieldHint(field)}
           optional={!required}
           error={previewErrors.get(field.name) ?? null}
-          hint={fieldHint(field)}
         >
           <ExpressionEditor
             ariaLabel={field.name}
@@ -781,19 +788,20 @@ export function AdminStructuredUploadPage(): ReactElement {
       );
     }
     fields.push(
-      <FormField
-        key="batchSize"
-        kind="number"
-        id="batch_size"
-        label="Batch size"
-        value={batchSize}
-        min={1}
-        max={500_000}
-        required
-        onChange={(next) => {
-          setBatchSize(Number(next) || DEFAULT_BATCH_SIZE);
-        }}
-      />,
+      <Accordion key="advanced" title="Advanced settings">
+        <FormField
+          kind="number"
+          id="batch_size"
+          label="Batch size"
+          value={batchSizeInput}
+          min={1}
+          max={500_000}
+          required
+          onChange={(next) => {
+            setBatchSizeInput(next);
+          }}
+        />
+      </Accordion>,
     );
   }
 

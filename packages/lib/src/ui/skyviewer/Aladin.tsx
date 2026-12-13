@@ -521,32 +521,35 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     ]);
 
     return (
-      <div ref={containerRef} className="space-y-2">
+      <div ref={containerRef} className="flex h-full min-h-0 flex-col gap-2">
         <SkyLegend
           entries={legendEntries}
           hiddenLabels={hiddenLabels}
           onToggle={legend ? toggleLegendLabel : undefined}
         />
         {!scriptReady && !scriptError ? (
-          <div className={classNames("border", className)}>
+          <div className={classNames("border min-h-0", className)}>
             <Loading message="Loading sky viewer..." />
           </div>
         ) : scriptError ? (
           <div
             className={classNames(
-              "border flex items-center justify-center text-subtle text-sm",
+              "border flex items-center justify-center text-subtle text-sm min-h-0",
               className,
             )}
           >
             Failed to load sky viewer
           </div>
         ) : (
-          <div ref={aladinDivRef} className={classNames("border", className)} />
+          <div
+            ref={aladinDivRef}
+            className={classNames("border min-h-0", className)}
+          />
         )}
         <select
           value={selectedSurvey}
           onChange={(event) => setSelectedSurvey(event.target.value)}
-          className="bg-surface-2 border border-border rounded px-3 py-2 text-primary text-sm w-full"
+          className="bg-surface-2 border border-border rounded px-3 py-2 text-primary text-sm w-full shrink-0"
           aria-label="Image survey"
           disabled={!scriptReady}
         >
