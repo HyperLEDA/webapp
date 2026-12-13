@@ -31,6 +31,7 @@ import {
   useCrossmatchSkySelection,
 } from "./CrossmatchSkyPanel";
 import type { PreviewSkyRow } from "./outcome";
+import { parseDecimalInput } from "./parseDecimalInput";
 
 const DEFAULT_RADIUS = 30;
 const DEFAULT_BATCH_SIZE = 1000;
@@ -85,18 +86,6 @@ function isEmptyCrossmatchDraft(draft: CrossmatchDraft): boolean {
     !draft.rowFilter.trim() &&
     draft.batchSize === DEFAULT_BATCH_SIZE
   );
-}
-
-function parseDecimalInput(raw: string): number | null {
-  const normalized = raw.trim().replace(",", ".");
-  if (normalized === "" || normalized === ".") {
-    return 0;
-  }
-  if (!/^\d*\.?\d*$/.test(normalized)) {
-    return null;
-  }
-  const value = Number(normalized);
-  return Number.isFinite(value) ? value : null;
 }
 
 function buildStartParams(

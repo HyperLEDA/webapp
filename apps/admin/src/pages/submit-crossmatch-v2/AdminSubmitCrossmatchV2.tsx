@@ -31,6 +31,7 @@ import {
   useCrossmatchSkySelection,
 } from "../crossmatch/CrossmatchSkyPanel";
 import type { PreviewSkyRow } from "../crossmatch/outcome";
+import { parseDecimalInput } from "../crossmatch/parseDecimalInput";
 import { SubmitCrossmatchV2Preview } from "./SubmitCrossmatchV2Preview";
 import { summary, type AcceptMode, type RulesMode } from "./summary";
 
@@ -55,18 +56,6 @@ interface SubmitCrossmatchV2Draft {
   useNature: boolean;
   acceptMode: AcceptMode;
   batchSize: number;
-}
-
-function parseDecimalInput(raw: string): number | null {
-  const normalized = raw.trim().replace(",", ".");
-  if (normalized === "" || normalized === ".") {
-    return 0;
-  }
-  if (!/^\d*\.?\d*$/.test(normalized)) {
-    return null;
-  }
-  const value = Number(normalized);
-  return Number.isFinite(value) ? value : null;
 }
 
 function normalizeDraft(

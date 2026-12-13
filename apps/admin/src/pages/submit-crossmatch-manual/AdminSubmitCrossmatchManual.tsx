@@ -229,7 +229,7 @@ export function AdminSubmitCrossmatchManualPage(): ReactElement {
         kind="number"
         id="batch_size"
         label="Batch size"
-        hint="How many records are submitted at once"
+        hint="How many records are loaded in memory at once"
         value={batchSizeInput}
         min={1}
         max={10_000}
