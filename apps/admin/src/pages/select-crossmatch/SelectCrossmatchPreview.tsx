@@ -1,8 +1,8 @@
 import { Fragment, ReactElement } from "react";
 import { CellPrimitive, Column, CommonTable, Link } from "@leda/lib/ui";
 import type {
+  PreviewSelectCrossmatchCandidate,
   PreviewSelectCrossmatchCandidateCountStat,
-  PreviewSelectCrossmatchNeighbor,
   PreviewSelectCrossmatchRow,
 } from "../../clients/admin";
 import { publicObjectUrl } from "../../origins";
@@ -22,23 +22,18 @@ const candidateLinkClassName =
   "text-accent hover:opacity-80 transition-opacity";
 
 function renderCandidates(
-  candidates: number[],
-  neighbors: PreviewSelectCrossmatchNeighbor[],
+  candidates: PreviewSelectCrossmatchCandidate[],
 ): CellPrimitive {
   if (candidates.length === 0) {
     return "—";
   }
-  const neighborByPgc = new Map(
-    neighbors.map((neighbor) => [neighbor.pgc, neighbor]),
-  );
   return (
     <span>
-      {candidates.map((pgc, index) => {
-        const neighbor = neighborByPgc.get(pgc);
-        const objectLink = publicObjectUrl(pgc);
-        const label = neighbor?.design?.trim() || String(pgc);
+      {candidates.map((candidate, index) => {
+        const objectLink = publicObjectUrl(candidate.pgc);
+        const label = candidate.design?.trim() || String(candidate.pgc);
         return (
-          <Fragment key={pgc}>
+          <Fragment key={candidate.pgc}>
             {index > 0 ? ", " : null}
             <a
               href={objectLink.href}
@@ -48,7 +43,10 @@ function renderCandidates(
             >
               {label}
             </a>
-            {neighbor ? ` (${neighbor.distance_arcsec.toFixed(1)}″)` : null}
+            {candidate.distance_arcsec !== null &&
+            candidate.distance_arcsec !== undefined
+              ? ` (${candidate.distance_arcsec.toFixed(1)}″)`
+              : null}
           </Fragment>
         );
       })}
@@ -65,7 +63,7 @@ function previewTableRows(
         {row.designation?.trim() || row.record_id}
       </Link>
     ),
-    candidates: renderCandidates(row.candidates, row.neighbors),
+    candidates: renderCandidates(row.candidates),
   }));
 }
 

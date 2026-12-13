@@ -2,7 +2,7 @@ import { MouseEvent, ReactElement } from "react";
 import { MdCheck, MdClose, MdMyLocation } from "react-icons/md";
 import { Button, CellPrimitive, Column, CommonTable, Link } from "@leda/lib/ui";
 import type {
-  PreviewSubmitCrossmatchV2Neighbor,
+  PreviewSubmitCrossmatchV2Candidate,
   PreviewSubmitCrossmatchV2Row,
 } from "../../clients/admin";
 import { publicObjectUrl } from "../../origins";
@@ -52,14 +52,14 @@ function renderLocate(
 function renderAssignment(
   outcome: string,
   pgc: number | null | undefined,
-  neighbors: PreviewSubmitCrossmatchV2Neighbor[],
+  candidates: PreviewSubmitCrossmatchV2Candidate[],
 ): CellPrimitive {
   if (outcome === "new" || pgc === null || pgc === undefined) {
     return "will assign a new pgc";
   }
   const objectLink = publicObjectUrl(pgc);
   const name =
-    neighbors.find((neighbor) => neighbor.pgc === pgc)?.design?.trim() ||
+    candidates.find((candidate) => candidate.pgc === pgc)?.design?.trim() ||
     "no name available";
   return (
     <span>
@@ -73,23 +73,18 @@ function renderAssignment(
 }
 
 function renderCandidates(
-  candidates: number[],
-  neighbors: PreviewSubmitCrossmatchV2Neighbor[],
+  candidates: PreviewSubmitCrossmatchV2Candidate[],
 ): CellPrimitive {
   if (candidates.length === 0) {
     return "—";
   }
-  const neighborByPgc = new Map(
-    neighbors.map((neighbor) => [neighbor.pgc, neighbor]),
-  );
   return (
     <span className="flex flex-col items-start gap-0.5" onClick={stopRowClick}>
-      {candidates.map((pgc) => {
-        const neighbor = neighborByPgc.get(pgc);
-        const objectLink = publicObjectUrl(pgc);
-        const label = neighbor?.design?.trim() || String(pgc);
+      {candidates.map((candidate) => {
+        const objectLink = publicObjectUrl(candidate.pgc);
+        const label = candidate.design?.trim() || String(candidate.pgc);
         return (
-          <span key={pgc}>
+          <span key={candidate.pgc}>
             <a
               href={objectLink.href}
               target="_blank"
@@ -98,9 +93,9 @@ function renderCandidates(
             >
               {label}
             </a>
-            {neighbor?.distance_arcsec !== null &&
-            neighbor?.distance_arcsec !== undefined
-              ? ` (${neighbor.distance_arcsec.toFixed(1)}″)`
+            {candidate.distance_arcsec !== null &&
+            candidate.distance_arcsec !== undefined
+              ? ` (${candidate.distance_arcsec.toFixed(1)}″)`
               : null}
           </span>
         );
@@ -148,8 +143,8 @@ function previewTableRows(
         </Link>
       </span>
     ),
-    assignment: renderAssignment(row.outcome, row.pgc, row.neighbors ?? []),
-    candidates: renderCandidates(row.candidates, row.neighbors ?? []),
+    assignment: renderAssignment(row.outcome, row.pgc, row.candidates ?? []),
+    candidates: renderCandidates(row.candidates ?? []),
     rules: renderRules(row.rules),
   }));
 }

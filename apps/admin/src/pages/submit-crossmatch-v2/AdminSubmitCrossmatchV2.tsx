@@ -451,7 +451,7 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
         designation: row.designation,
         ra: row.ra,
         dec: row.dec,
-        neighbors: row.neighbors ?? [],
+        neighbors: row.candidates ?? [],
       }))
     : null;
   const [selectedRecordId, setSelectedRecordId] =
@@ -712,11 +712,7 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
       />
     </FormField>,
     <hr key="acceptModeDivider" className="border-border" />,
-    <FormField
-      key="acceptMode"
-      kind="custom"
-      label="Which records to submit?"
-    >
+    <FormField key="acceptMode" kind="custom" label="Which records to submit?">
       <AcceptModeFields
         acceptMode={acceptMode}
         onAcceptMode={(mode) => {
