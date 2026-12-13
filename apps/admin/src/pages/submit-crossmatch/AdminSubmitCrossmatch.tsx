@@ -24,6 +24,7 @@ import {
   readFormDraft,
   useFormBusy,
 } from "../../components/form";
+import { Accordion } from "../../components/ui";
 import { SubmitCrossmatchPreview } from "./SubmitCrossmatchPreview";
 
 const DEFAULT_BATCH_SIZE = 1000;
@@ -363,28 +364,29 @@ export function AdminSubmitCrossmatchPage(): ReactElement {
         />
       </FormField>
     ) : null,
-    <FormField
-      key="batchSize"
-      kind="number"
-      id="batch_size"
-      label={
-        <>
-          Batch size
-          <Hint
-            hintContent="How many records are submitted at once"
-            placement="top"
-          />
-        </>
-      }
-      value={batchSizeInput}
-      min={1}
-      max={10_000}
-      required
-      onChange={(next) => {
-        setBatchSizeInput(next);
-        setError(null);
-      }}
-    />,
+    <Accordion key="advanced" title="Advanced settings">
+      <FormField
+        kind="number"
+        id="batch_size"
+        label={
+          <>
+            Batch size
+            <Hint
+              hintContent="How many records are submitted at once"
+              placement="right"
+            />
+          </>
+        }
+        value={batchSizeInput}
+        min={1}
+        max={10_000}
+        required
+        onChange={(next) => {
+          setBatchSizeInput(next);
+          setError(null);
+        }}
+      />
+    </Accordion>,
   ];
 
   return (

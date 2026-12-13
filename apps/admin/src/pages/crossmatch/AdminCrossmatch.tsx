@@ -24,6 +24,7 @@ import {
   clearFormDraft,
   readFormDraft,
 } from "../../components/form";
+import { Accordion } from "../../components/ui";
 import { CrossmatchPreview } from "./CrossmatchPreview";
 import {
   CrossmatchSkyPanel,
@@ -424,28 +425,29 @@ export function AdminCrossmatchPage(): ReactElement {
         setError(null);
       }}
     />,
-    <FormField
-      key="batchSize"
-      kind="number"
-      id="batch_size"
-      label={
-        <>
-          Batch size
-          <Hint
-            hintContent="How many records are loaded in memory at once"
-            placement="top"
-          />
-        </>
-      }
-      value={batchSizeInput}
-      min={1}
-      max={500_000}
-      required
-      onChange={(next) => {
-        setBatchSizeInput(next);
-        setError(null);
-      }}
-    />,
+    <Accordion key="advanced" title="Advanced settings">
+      <FormField
+        kind="number"
+        id="batch_size"
+        label={
+          <>
+            Batch size
+            <Hint
+              hintContent="How many records are loaded in memory at once"
+              placement="right"
+            />
+          </>
+        }
+        value={batchSizeInput}
+        min={1}
+        max={500_000}
+        required
+        onChange={(next) => {
+          setBatchSizeInput(next);
+          setError(null);
+        }}
+      />
+    </Accordion>,
   ];
 
   return (

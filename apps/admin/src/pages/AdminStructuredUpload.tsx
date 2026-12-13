@@ -32,7 +32,7 @@ import {
   readFormDraft,
 } from "../components/form";
 import { StructuredUploadPreview } from "../components/StructuredUploadPreview";
-import { CopyButton } from "../components/ui";
+import { Accordion, CopyButton } from "../components/ui";
 
 const DEFAULT_BATCH_SIZE = 10_000;
 const TABLE_LOAD_DEBOUNCE_MS = 300;
@@ -792,19 +792,20 @@ export function AdminStructuredUploadPage(): ReactElement {
       );
     }
     fields.push(
-      <FormField
-        key="batchSize"
-        kind="number"
-        id="batch_size"
-        label="Batch size"
-        value={batchSizeInput}
-        min={1}
-        max={500_000}
-        required
-        onChange={(next) => {
-          setBatchSizeInput(next);
-        }}
-      />,
+      <Accordion key="advanced" title="Advanced settings">
+        <FormField
+          kind="number"
+          id="batch_size"
+          label="Batch size"
+          value={batchSizeInput}
+          min={1}
+          max={500_000}
+          required
+          onChange={(next) => {
+            setBatchSizeInput(next);
+          }}
+        />
+      </Accordion>,
     );
   }
 

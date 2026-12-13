@@ -25,6 +25,7 @@ import {
   readFormDraft,
   useFormBusy,
 } from "../../components/form";
+import { Accordion } from "../../components/ui";
 import {
   CrossmatchSkyPanel,
   useCrossmatchSkySelection,
@@ -230,7 +231,7 @@ function MatchRuleFields({
           />
           all
         </label>
-        <span>of the following:</span>
+        <span>of the following is true:</span>
       </div>
       <label className="flex items-center gap-2 text-subtle">
         <input
@@ -349,7 +350,8 @@ function AcceptModeFields({
             onAcceptMode("no_candidates");
           }}
         />
-        0 matches → mint new PGC
+        0 matches
+        <Hint hintContent="mint new PGC" placement="top" />
       </label>
       <label className="flex items-center gap-2 text-subtle">
         <input
@@ -361,7 +363,8 @@ function AcceptModeFields({
             onAcceptMode("exactly_one");
           }}
         />
-        exactly 1 match → assign that PGC
+        exactly 1 match
+        <Hint hintContent="assign that PGC" placement="top" />
       </label>
       <label className="flex items-center gap-2 text-subtle">
         <input
@@ -654,11 +657,8 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
         setError(null);
       }}
     />,
-    <FormField
-      key="matchRules"
-      kind="custom"
-      label="1. What counts as a match?"
-    >
+    <hr key="matchRulesDivider" className="border-border" />,
+    <FormField key="matchRules" kind="custom" label="What counts as a match?">
       <MatchRuleFields
         rulesMode={rulesMode}
         useRadius={useRadius}
@@ -711,10 +711,11 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
         }}
       />
     </FormField>,
+    <hr key="acceptModeDivider" className="border-border" />,
     <FormField
       key="acceptMode"
       kind="custom"
-      label="2. Which records to submit?"
+      label="Which records to submit?"
     >
       <AcceptModeFields
         acceptMode={acceptMode}
@@ -724,31 +725,33 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
         }}
       />
     </FormField>,
+    <hr key="summaryDivider" className="border-border" />,
     <FormField key="summary" kind="custom" label="Summary">
       <p className="text-sm text-primary">{summaryText}</p>
     </FormField>,
-    <FormField
-      key="batchSize"
-      kind="number"
-      id="batch_size"
-      label={
-        <>
-          Batch size
-          <Hint
-            hintContent="How many records are loaded in memory at once"
-            placement="top"
-          />
-        </>
-      }
-      value={batchSizeInput}
-      min={1}
-      max={10_000}
-      required
-      onChange={(next) => {
-        setBatchSizeInput(next);
-        setError(null);
-      }}
-    />,
+    <Accordion key="advanced" title="Advanced settings">
+      <FormField
+        kind="number"
+        id="batch_size"
+        label={
+          <>
+            Batch size
+            <Hint
+              hintContent="How many records are loaded in memory at once"
+              placement="right"
+            />
+          </>
+        }
+        value={batchSizeInput}
+        min={1}
+        max={10_000}
+        required
+        onChange={(next) => {
+          setBatchSizeInput(next);
+          setError(null);
+        }}
+      />
+    </Accordion>,
   ];
 
   return (
