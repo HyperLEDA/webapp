@@ -11,7 +11,6 @@ import { MdPlayArrow, MdVisibility } from "react-icons/md";
 import {
   getCatalogs,
   getTable,
-  previewStructuredUpload,
   startStructuredUpload,
   type CatalogField,
   type CatalogSchema,
@@ -19,7 +18,8 @@ import {
   type PreviewRow,
   type StartStructuredUploadRequest,
 } from "../clients/admin";
-import { adminClient } from "../clients";
+import { previewStructuredUpload } from "../clients/tasks";
+import { adminClient, tasksClient } from "../clients";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
 import { Button, Loading, Text } from "@leda/lib/ui";
@@ -590,7 +590,7 @@ export function AdminStructuredUploadPage(): ReactElement {
 
     try {
       const response = await previewStructuredUpload({
-        client: adminClient,
+        client: tasksClient,
         body: {
           catalog: schema.catalog,
           table_name: tableName.trim(),
