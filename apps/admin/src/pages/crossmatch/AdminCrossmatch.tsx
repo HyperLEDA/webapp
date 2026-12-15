@@ -8,12 +8,12 @@ import {
 } from "react";
 import { MdPlayArrow, MdVisibility } from "react-icons/md";
 import {
-  previewCrossmatch,
   startCrossmatch,
   type PreviewCrossmatchStat,
   type StartCrossmatchRequest,
 } from "../../clients/admin";
-import { adminClient } from "../../clients";
+import { previewCrossmatch } from "../../clients/tasks";
+import { adminClient, tasksClient } from "../../clients";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import { Button, Loading, Text } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
@@ -212,7 +212,7 @@ export function AdminCrossmatchPage(): ReactElement {
 
     try {
       const response = await previewCrossmatch({
-        client: adminClient,
+        client: tasksClient,
         body: {
           table_name: tableName.trim(),
           include_redshift: includeRedshift,

@@ -23,5 +23,6 @@ dist-ssr
 # code-generated files
 packages/lib/src/clients/backend
 apps/admin/src/clients/admin
+apps/admin/src/clients/tasks
 .oxlint-plugins
 

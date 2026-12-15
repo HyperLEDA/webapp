@@ -20,10 +20,15 @@ run-admin:
 gen:
 	bun run openapi-ts -i http://leda.sao.ru/api/openapi.json -o ./packages/lib/src/clients/backend
 	bun run openapi-ts -i http://leda.sao.ru/admin/api/openapi.json -o ./apps/admin/src/clients/admin
+	bun run openapi-ts -i http://leda.sao.ru/tasks/api/openapi.json -o ./apps/admin/src/clients/tasks
 
 gen-local:
 	bun run openapi-ts -i http://localhost:8081/api/openapi.json -o ./packages/lib/src/clients/backend
 	bun run openapi-ts -i http://localhost:8080/admin/api/openapi.json -o ./apps/admin/src/clients/admin
+	bun run openapi-ts -i http://localhost:8083/tasks/api/openapi.json -o ./apps/admin/src/clients/tasks
+
+gen-tasks:
+	bun run openapi-ts -i http://localhost:8083/tasks/api/openapi.json -o ./apps/admin/src/clients/tasks
 
 new-branch:
 	@read -p "Branch name: " branch_name && \

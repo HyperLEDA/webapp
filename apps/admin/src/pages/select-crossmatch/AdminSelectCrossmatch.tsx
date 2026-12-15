@@ -8,12 +8,12 @@ import {
 } from "react";
 import { MdPlayArrow, MdVisibility } from "react-icons/md";
 import {
-  previewSelectCrossmatch,
   startSelectCrossmatch,
   type PreviewSelectCrossmatchCandidateCountStat,
   type PreviewSelectCrossmatchRow,
 } from "../../clients/admin";
-import { adminClient } from "../../clients";
+import { previewSelectCrossmatch } from "../../clients/tasks";
+import { adminClient, tasksClient } from "../../clients";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import { Button, Loading, Text } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
@@ -266,7 +266,7 @@ export function AdminSelectCrossmatchPage(): ReactElement {
 
     try {
       const response = await previewSelectCrossmatch({
-        client: adminClient,
+        client: tasksClient,
         body: {
           ...selectionBody(),
           row_filter: rowFilter.trim() || null,
