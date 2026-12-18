@@ -54,8 +54,11 @@ const MARKER_SIZE = 9;
 const ERROR_CAP_WIDTH = 4;
 const HIT_RADIUS = 20;
 const AXIS_PADDING_RATIO = 0.1;
-const VLINE_TOP_PADDING = 24;
-const VLINE_LABEL_OFFSET = 5;
+const VLINE_TOP_PADDING = 14;
+const VLINE_LABEL_OFFSET = 2;
+const AXIS_TICK_SIZE = 30;
+const AXIS_LABEL_SIZE = 14;
+const AXIS_GAP = 3;
 const AXIS_VALUE_FONT = "12px system-ui, sans-serif";
 const AXIS_LABEL_FONT = "600 13px system-ui, sans-serif";
 const VLINE_LABEL_FONT = "600 12px system-ui, sans-serif";
@@ -126,6 +129,9 @@ interface AxisStrokeOptions {
   stroke: string;
   font: string;
   labelFont: string;
+  size: number;
+  labelSize: number;
+  gap: number;
   grid: uPlot.Axis.Grid;
   ticks: uPlot.Axis.Ticks;
   border: uPlot.Axis.Border;
@@ -156,6 +162,9 @@ function axisStrokeOptions(colors: PlotColors): AxisStrokeOptions {
     stroke: colors.text,
     font: AXIS_VALUE_FONT,
     labelFont: AXIS_LABEL_FONT,
+    size: AXIS_TICK_SIZE,
+    labelSize: AXIS_LABEL_SIZE,
+    gap: AXIS_GAP,
     grid: { show: true, stroke: colors.grid, width: 1 },
     ticks: { show: true, stroke: colors.subtle, width: 1, size: 5 },
     border: { show: false },
@@ -442,7 +451,7 @@ export function PlotView({
     const options: uPlot.Options = {
       width: container.clientWidth || container.offsetWidth,
       height: PLOT_HEIGHT,
-      padding: [topPadding, 8, 8, 8],
+      padding: [topPadding, 10, 0, 2],
       scales: {
         x: {
           time: false,
