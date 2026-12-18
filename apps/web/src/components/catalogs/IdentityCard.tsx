@@ -121,7 +121,7 @@ export function IdentityCard({
         </Field>
       )}
       {distance && (
-        <Field label={`Distance (${distance.method})`}>
+        <Field label="Distance">
           <div className="flex flex-col">
             <QuantityWithError
               error={distance.e_d}
@@ -130,7 +130,9 @@ export function IdentityCard({
             >
               <Quantity value={distance.d.toFixed(2)} unit={distanceUnit} />
             </QuantityWithError>
-            <span className="text-xs text-muted">{distance.indicator}</span>
+            <span className="text-xs text-muted">
+              {distance.method} · {distance.indicator}
+            </span>
           </div>
         </Field>
       )}
