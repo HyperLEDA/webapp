@@ -1,6 +1,11 @@
-import { ReactElement, useEffect } from "react";
+import { ReactElement, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { ErrorPage, Loading } from "@leda/lib/ui";
+import {
+  ErrorPage,
+  Loading,
+  type SkySource,
+  type SkyViewChange,
+} from "@leda/lib/ui";
 import {
   AstrometryCard,
   GeometryCard,
@@ -16,6 +21,38 @@ import { useDataFetching } from "@leda/lib/hooks";
 import { backendClient } from "@leda/lib/clients";
 import { describeUnknownError } from "@leda/lib/tap";
 
+const NEIGHBOR_SOURCE_COLOR = "#84cc16";
+const NEIGHBOR_PAGE_SIZE = 20;
+
+function halfDiagonalDeg(fovX: number, fovY: number): number {
+  return 0.5 * Math.hypot(fovX, fovY);
+}
+
+function objectsToNeighborSources(
+  objects: PgcObject[],
+  currentPgc: number,
+): SkySource[] {
+  return objects.flatMap((object) => {
+    if (object.pgc === currentPgc) {
+      return [];
+    }
+    const coordinates = object.catalogs.coordinates;
+    if (coordinates === null || coordinates === undefined) {
+      return [];
+    }
+    return [
+      {
+        ra: coordinates.equatorial.ra,
+        dec: coordinates.equatorial.dec,
+        label: object.catalogs.designation?.name || `PGC ${object.pgc}`,
+        id: object.pgc,
+        color: NEIGHBOR_SOURCE_COLOR,
+        description: `PGC ${object.pgc}<br/><a href="/object/${object.pgc}">Open object page</a>`,
+      },
+    ];
+  });
+}
+
 interface ObjectDetailsProps {
   object: PgcObject;
   schema: Schema;
@@ -23,12 +60,45 @@ interface ObjectDetailsProps {
 
 function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
   const catalogs = object.catalogs;
+  const [neighbors, setNeighbors] = useState<SkySource[]>([]);
+  const requestIdRef = useRef(0);
+
+  function handleViewChange(view: SkyViewChange): void {
+    const radius = halfDiagonalDeg(view.fovX, view.fovY);
+    if (!(radius > 0)) {
+      return;
+    }
+
+    const requestId = ++requestIdRef.current;
+    void querySimple({
+      client: backendClient,
+      query: {
+        ra: view.ra,
+        dec: view.dec,
+        radius,
+        page: 0,
+        page_size: NEIGHBOR_PAGE_SIZE,
+        catalogs: ["objects"],
+      },
+    }).then((response) => {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+      if (response.error) {
+        return;
+      }
+      setNeighbors(
+        objectsToNeighborSources(response.data.data.objects, object.pgc),
+      );
+    });
+  }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-6 gap-5 rounded-lg">
       <SkyViewCard
         catalogs={catalogs}
-        pgc={object.pgc}
+        additionalSources={neighbors}
+        onViewChange={handleViewChange}
         className="lg:col-span-2"
       />
       <IdentityCard
