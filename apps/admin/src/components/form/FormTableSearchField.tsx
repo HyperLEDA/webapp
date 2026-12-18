@@ -1,27 +1,17 @@
 import { ReactElement } from "react";
 import { TableSearchInput } from "../TableSearchInput";
-import { useFormBusy } from "./Form";
-import { FormField } from "./FormField";
+import { FormItem } from "./FormItem";
 
 export function FormTableSearchField({
+  name = "tableName",
   label,
-  value,
-  onChange,
-  disabled = false,
 }: {
+  name?: string;
   label: string;
-  value: string;
-  onChange: (value: string) => void;
-  disabled?: boolean;
 }): ReactElement {
-  const busy = useFormBusy();
   return (
-    <FormField kind="custom" label={label}>
-      <TableSearchInput
-        value={value}
-        onChange={onChange}
-        disabled={busy || disabled}
-      />
-    </FormField>
+    <FormItem name={name} label={label}>
+      <TableSearchInput value="" onChange={() => undefined} />
+    </FormItem>
   );
 }

@@ -1,11 +1,4 @@
-import {
-  ReactElement,
-  ReactNode,
-  SubmitEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { ReactElement, useEffect, useRef, useState } from "react";
 import { MdPlayArrow, MdVisibility } from "react-icons/md";
 import {
   previewSubmitCrossmatchV2,
@@ -18,12 +11,14 @@ import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import { Button, Hint, Loading, Text } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
 import {
-  Form,
-  FormField,
-  FormTableSearchField,
   clearFormDraft,
-  readFormDraft,
+  DecimalInput,
+  Form,
+  formControlClassName,
+  formInlineControlClassName,
+  FormTableSearchField,
   useFormBusy,
+  type FormPrefillSchema,
 } from "../../components/form";
 import { Accordion } from "../../components/ui";
 import {
@@ -31,12 +26,9 @@ import {
   useCrossmatchSkySelection,
 } from "../crossmatch/CrossmatchSkyPanel";
 import type { PreviewSkyRow } from "../crossmatch/outcome";
-import { parseDecimalInput } from "../crossmatch/parseDecimalInput";
 import { SubmitCrossmatchV2Preview } from "./SubmitCrossmatchV2Preview";
 import { summary, type AcceptMode, type RulesMode } from "./summary";
 
-const inlineInputClassName =
-  "bg-surface-2 border border-border rounded px-2 py-1 text-primary";
 const DEFAULT_RADIUS = 60;
 const DEFAULT_REDSHIFT_TOLERANCE = 0.01;
 const DEFAULT_BATCH_SIZE = 1000;
@@ -57,6 +49,38 @@ interface SubmitCrossmatchV2Draft {
   acceptMode: AcceptMode;
   batchSize: number;
 }
+
+const DEFAULTS: SubmitCrossmatchV2Draft = {
+  tableName: "",
+  rowFilter: "",
+  rulesMode: "or",
+  useRadius: true,
+  radiusArcsec: DEFAULT_RADIUS,
+  useName: true,
+  useClaimedPgc: false,
+  pgcColumn: "",
+  useRedshift: false,
+  redshiftTolerance: DEFAULT_REDSHIFT_TOLERANCE,
+  useNature: false,
+  acceptMode: "exactly_one",
+  batchSize: DEFAULT_BATCH_SIZE,
+};
+
+const PREFILL_SCHEMA: FormPrefillSchema<SubmitCrossmatchV2Draft> = {
+  tableName: "string",
+  rowFilter: "string",
+  rulesMode: "string",
+  useRadius: "boolean",
+  radiusArcsec: "number",
+  useName: "boolean",
+  useClaimedPgc: "boolean",
+  pgcColumn: "string",
+  useRedshift: "boolean",
+  redshiftTolerance: "number",
+  useNature: "boolean",
+  acceptMode: "string",
+  batchSize: "number",
+};
 
 function normalizeDraft(
   draft: Partial<SubmitCrossmatchV2Draft> | null,
@@ -149,45 +173,9 @@ function buildRules(draft: {
   return rules;
 }
 
-function MatchRuleFields({
-  rulesMode,
-  useRadius,
-  radiusInput,
-  useName,
-  useClaimedPgc,
-  pgcColumn,
-  useRedshift,
-  redshiftToleranceInput,
-  useNature,
-  onRulesMode,
-  onUseRadius,
-  onRadiusChange,
-  onUseName,
-  onUseClaimedPgc,
-  onPgcColumnChange,
-  onUseRedshift,
-  onRedshiftToleranceChange,
-  onUseNature,
-}: {
-  rulesMode: RulesMode;
-  useRadius: boolean;
-  radiusInput: string;
-  useName: boolean;
-  useClaimedPgc: boolean;
-  pgcColumn: string;
-  useRedshift: boolean;
-  redshiftToleranceInput: string;
-  useNature: boolean;
-  onRulesMode: (mode: RulesMode) => void;
-  onUseRadius: (checked: boolean) => void;
-  onRadiusChange: (value: string) => void;
-  onUseName: (checked: boolean) => void;
-  onUseClaimedPgc: (checked: boolean) => void;
-  onPgcColumnChange: (value: string) => void;
-  onUseRedshift: (checked: boolean) => void;
-  onRedshiftToleranceChange: (value: string) => void;
-  onUseNature: (checked: boolean) => void;
-}): ReactElement {
+function MatchRuleFields(): ReactElement {
+  const form = Form.useFormInstance<SubmitCrossmatchV2Draft>();
+  const values = Form.useWatch(form);
   const busy = useFormBusy();
   return (
     <div className="space-y-3">
@@ -197,10 +185,10 @@ function MatchRuleFields({
           <input
             type="radio"
             name="rules_mode"
-            checked={rulesMode === "or"}
+            checked={values.rulesMode === "or"}
             disabled={busy}
             onChange={() => {
-              onRulesMode("or");
+              form.setFieldValue("rulesMode", "or");
             }}
           />
           any
@@ -209,10 +197,10 @@ function MatchRuleFields({
           <input
             type="radio"
             name="rules_mode"
-            checked={rulesMode === "and"}
+            checked={values.rulesMode === "and"}
             disabled={busy}
             onChange={() => {
-              onRulesMode("and");
+              form.setFieldValue("rulesMode", "and");
             }}
           />
           all
@@ -222,34 +210,33 @@ function MatchRuleFields({
       <label className="flex items-center gap-2 text-subtle">
         <input
           type="checkbox"
-          checked={useRadius}
+          checked={values.useRadius}
           disabled={busy}
           onChange={(event) => {
-            onUseRadius(event.target.checked);
+            form.setFieldValue("useRadius", event.target.checked);
           }}
           className="rounded border-border"
         />
         <span>it is within</span>
-        <input
-          type="number"
+        <DecimalInput
+          value={values.radiusArcsec}
+          disabled={busy || !values.useRadius}
+          onChange={(next) => {
+            form.setFieldValue("radiusArcsec", next);
+          }}
           min={0.001}
           step="any"
-          value={radiusInput}
-          disabled={busy || !useRadius}
-          onChange={(event) => {
-            onRadiusChange(event.target.value);
-          }}
-          className={`${inlineInputClassName} w-20`}
+          className={`${formInlineControlClassName} w-20`}
         />
         <span>arcsec</span>
       </label>
       <label className="flex items-center gap-2 text-subtle">
         <input
           type="checkbox"
-          checked={useName}
+          checked={values.useName}
           disabled={busy}
           onChange={(event) => {
-            onUseName(event.target.checked);
+            form.setFieldValue("useName", event.target.checked);
           }}
           className="rounded border-border"
         />
@@ -258,55 +245,52 @@ function MatchRuleFields({
       <label className="flex items-center gap-2 text-subtle">
         <input
           type="checkbox"
-          checked={useClaimedPgc}
+          checked={values.useClaimedPgc}
           disabled={busy}
           onChange={(event) => {
-            onUseClaimedPgc(event.target.checked);
+            form.setFieldValue("useClaimedPgc", event.target.checked);
           }}
           className="rounded border-border"
         />
         <span>it matches the claimed PGC in column</span>
         <input
           type="text"
-          value={pgcColumn}
-          disabled={busy || !useClaimedPgc}
+          value={values.pgcColumn}
+          disabled={busy || !values.useClaimedPgc}
           placeholder="pgc"
           onChange={(event) => {
-            onPgcColumnChange(event.target.value);
+            form.setFieldValue("pgcColumn", event.target.value);
           }}
-          className={`${inlineInputClassName} w-28`}
+          className={`${formInlineControlClassName} w-28`}
         />
       </label>
       <label className="flex items-center gap-2 text-subtle">
         <input
           type="checkbox"
-          checked={useRedshift}
+          checked={values.useRedshift}
           disabled={busy}
           onChange={(event) => {
-            onUseRedshift(event.target.checked);
+            form.setFieldValue("useRedshift", event.target.checked);
           }}
           className="rounded border-border"
         />
         <span>its redshift differs by less than</span>
-        <input
-          type="text"
-          inputMode="decimal"
-          lang="en"
-          value={redshiftToleranceInput}
-          disabled={busy || !useRedshift}
-          onChange={(event) => {
-            onRedshiftToleranceChange(event.target.value);
+        <DecimalInput
+          value={values.redshiftTolerance}
+          disabled={busy || !values.useRedshift}
+          onChange={(next) => {
+            form.setFieldValue("redshiftTolerance", next);
           }}
-          className={`${inlineInputClassName} w-20`}
+          className={`${formInlineControlClassName} w-20`}
         />
       </label>
       <label className="flex items-center gap-2 text-subtle">
         <input
           type="checkbox"
-          checked={useNature}
+          checked={values.useNature}
           disabled={busy}
           onChange={(event) => {
-            onUseNature(event.target.checked);
+            form.setFieldValue("useNature", event.target.checked);
           }}
           className="rounded border-border"
         />
@@ -316,13 +300,9 @@ function MatchRuleFields({
   );
 }
 
-function AcceptModeFields({
-  acceptMode,
-  onAcceptMode,
-}: {
-  acceptMode: AcceptMode;
-  onAcceptMode: (mode: AcceptMode) => void;
-}): ReactElement {
+function AcceptModeFields(): ReactElement {
+  const form = Form.useFormInstance<SubmitCrossmatchV2Draft>();
+  const acceptMode = Form.useWatch(form, "acceptMode");
   const busy = useFormBusy();
   return (
     <div className="space-y-2">
@@ -333,7 +313,7 @@ function AcceptModeFields({
           checked={acceptMode === "no_candidates"}
           disabled={busy}
           onChange={() => {
-            onAcceptMode("no_candidates");
+            form.setFieldValue("acceptMode", "no_candidates");
           }}
         />
         0 matches
@@ -346,7 +326,7 @@ function AcceptModeFields({
           checked={acceptMode === "exactly_one"}
           disabled={busy}
           onChange={() => {
-            onAcceptMode("exactly_one");
+            form.setFieldValue("acceptMode", "exactly_one");
           }}
         />
         exactly 1 match
@@ -359,7 +339,7 @@ function AcceptModeFields({
           checked={acceptMode === "both"}
           disabled={busy}
           onChange={() => {
-            onAcceptMode("both");
+            form.setFieldValue("acceptMode", "both");
           }}
         />
         0 or 1 matches
@@ -368,43 +348,32 @@ function AcceptModeFields({
   );
 }
 
+function validateForm(values: SubmitCrossmatchV2Draft): string | null {
+  if (!values.tableName.trim()) {
+    return "Table name is required.";
+  }
+  if (values.useRadius && !(values.radiusArcsec > 0)) {
+    return "Radius must be greater than 0 when the radius rule is enabled.";
+  }
+  if (values.useClaimedPgc && !values.pgcColumn.trim()) {
+    return "PGC column is required when claimed PGC is enabled.";
+  }
+  if (values.useRedshift && !(values.redshiftTolerance > 0)) {
+    return "Redshift tolerance must be greater than 0 when redshift is enabled.";
+  }
+  if (
+    !Number.isInteger(values.batchSize) ||
+    values.batchSize < 1 ||
+    values.batchSize > 10_000
+  ) {
+    return "Batch size must be an integer between 1 and 10000.";
+  }
+  return null;
+}
+
 export function AdminSubmitCrossmatchV2Page(): ReactElement {
-  const [initialDraft] = useState(() =>
-    normalizeDraft(
-      readFormDraft<Partial<SubmitCrossmatchV2Draft>>(DRAFT_STORAGE_KEY),
-    ),
-  );
-  const [tableName, setTableName] = useState(initialDraft?.tableName ?? "");
-  const [rowFilter, setRowFilter] = useState(initialDraft?.rowFilter ?? "");
-  const [rulesMode, setRulesMode] = useState<RulesMode>(
-    initialDraft?.rulesMode ?? "or",
-  );
-  const [useRadius, setUseRadius] = useState(initialDraft?.useRadius ?? true);
-  const [radiusInput, setRadiusInput] = useState(
-    String(initialDraft?.radiusArcsec ?? DEFAULT_RADIUS),
-  );
-  const radiusArcsec = Number(radiusInput) || 0;
-  const [useName, setUseName] = useState(initialDraft?.useName ?? true);
-  const [useClaimedPgc, setUseClaimedPgc] = useState(
-    initialDraft?.useClaimedPgc ?? false,
-  );
-  const [pgcColumn, setPgcColumn] = useState(initialDraft?.pgcColumn ?? "");
-  const [useRedshift, setUseRedshift] = useState(
-    initialDraft?.useRedshift ?? false,
-  );
-  const [redshiftToleranceInput, setRedshiftToleranceInput] = useState(
-    String(initialDraft?.redshiftTolerance ?? DEFAULT_REDSHIFT_TOLERANCE),
-  );
-  const redshiftTolerance =
-    parseDecimalInput(redshiftToleranceInput) ?? DEFAULT_REDSHIFT_TOLERANCE;
-  const [useNature, setUseNature] = useState(initialDraft?.useNature ?? false);
-  const [acceptMode, setAcceptMode] = useState<AcceptMode>(
-    initialDraft?.acceptMode ?? "exactly_one",
-  );
-  const [batchSizeInput, setBatchSizeInput] = useState(
-    String(initialDraft?.batchSize ?? DEFAULT_BATCH_SIZE),
-  );
-  const batchSize = Number(batchSizeInput);
+  const [form] = Form.useForm(DEFAULTS);
+  const values = Form.useWatch(form);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -436,7 +405,9 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
     : null;
   const [selectedRecordId, setSelectedRecordId] =
     useCrossmatchSkySelection(skyRows);
-  const skyRadiusArcsec = useRadius ? radiusArcsec : DEFAULT_RADIUS;
+  const skyRadiusArcsec = values.useRadius
+    ? values.radiusArcsec
+    : DEFAULT_RADIUS;
 
   useEffect(() => {
     document.title = "Submit crossmatch v2 | LEDA";
@@ -451,48 +422,23 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
     setPreviewRows(null);
   }
 
-  function validateForm(): string | null {
-    if (!tableName.trim()) {
-      return "Table name is required.";
-    }
-    if (useRadius && !(radiusArcsec > 0)) {
-      return "Radius must be greater than 0 when the radius rule is enabled.";
-    }
-    if (useClaimedPgc && !pgcColumn.trim()) {
-      return "PGC column is required when claimed PGC is enabled.";
-    }
-    if (useRedshift && !(redshiftTolerance > 0)) {
-      return "Redshift tolerance must be greater than 0 when redshift is enabled.";
-    }
-    if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 10_000) {
-      return "Batch size must be an integer between 1 and 10000.";
-    }
-    return null;
-  }
-
-  function selectionBody(): PreviewSubmitCrossmatchV2Request {
-    const rules = buildRules({
-      useRadius,
-      radiusArcsec,
-      useName,
-      useClaimedPgc,
-      pgcColumn,
-      useRedshift,
-      redshiftTolerance,
-      useNature,
-    });
+  function selectionBody(
+    current: SubmitCrossmatchV2Draft,
+  ): PreviewSubmitCrossmatchV2Request {
+    const rules = buildRules(current);
     return {
-      table_name: tableName.trim(),
-      row_filter: rowFilter.trim(),
-      accept_mode: acceptMode,
-      rules_mode: rulesMode,
+      table_name: current.tableName.trim(),
+      row_filter: current.rowFilter.trim(),
+      accept_mode: current.acceptMode,
+      rules_mode: current.rulesMode,
       // SAFETY: SubmitRulesPayload is a named subset of the generated open rules bag.
       rules: rules as NonNullable<PreviewSubmitCrossmatchV2Request["rules"]>,
     };
   }
 
   async function handlePreview(): Promise<void> {
-    const validationError = validateForm();
+    const current = form.getFieldsValue();
+    const validationError = validateForm(current);
     if (validationError) {
       setError(validationError);
       return;
@@ -506,8 +452,8 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
       const response = await previewSubmitCrossmatchV2({
         client: adminClient,
         body: {
-          ...selectionBody(),
-          sample_size: batchSize,
+          ...selectionBody(current),
+          sample_size: current.batchSize,
         },
       });
       if (response.error) {
@@ -533,11 +479,8 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
     }
   }
 
-  async function handleSubmit(
-    event: SubmitEvent<HTMLFormElement>,
-  ): Promise<void> {
-    event.preventDefault();
-    const validationError = validateForm();
+  async function handleFinish(current: SubmitCrossmatchV2Draft): Promise<void> {
+    const validationError = validateForm(current);
     if (validationError) {
       setError(validationError);
       return;
@@ -551,10 +494,10 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
         client: adminClient,
         body: {
           params: {
-            ...selectionBody(),
-            batch_size: batchSize,
+            ...selectionBody(current),
+            batch_size: current.batchSize,
           },
-          action_description: `submit crossmatch v2 ${tableName.trim()} batch=${batchSize}`,
+          action_description: `submit crossmatch v2 ${current.tableName.trim()} batch=${current.batchSize}`,
         },
       });
       if (response.error) {
@@ -572,140 +515,18 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
   }
 
   const busy = submitting || previewing;
-  const draftValue: SubmitCrossmatchV2Draft = {
-    tableName,
-    rowFilter,
-    rulesMode,
-    useRadius,
-    radiusArcsec,
-    useName,
-    useClaimedPgc,
-    pgcColumn,
-    useRedshift,
-    redshiftTolerance,
-    useNature,
-    acceptMode,
-    batchSize,
-  };
   const summaryText = summary({
-    rulesMode,
-    useRadius,
-    radiusArcsec,
-    useName,
-    useClaimedPgc,
-    pgcColumn,
-    useRedshift,
-    redshiftTolerance,
-    useNature,
-    acceptMode,
+    rulesMode: values.rulesMode,
+    useRadius: values.useRadius,
+    radiusArcsec: values.radiusArcsec,
+    useName: values.useName,
+    useClaimedPgc: values.useClaimedPgc,
+    pgcColumn: values.pgcColumn,
+    useRedshift: values.useRedshift,
+    redshiftTolerance: values.redshiftTolerance,
+    useNature: values.useNature,
+    acceptMode: values.acceptMode,
   });
-  const fields: ReactNode[] = [
-    <FormTableSearchField
-      key="tableName"
-      label="Table"
-      value={tableName}
-      onChange={(next) => {
-        setTableName(next);
-        setError(null);
-      }}
-    />,
-    <FormField
-      key="rowFilter"
-      kind="text"
-      id="row_filter"
-      label="Only consider records where"
-      value={rowFilter}
-      placeholder="mag < 15 AND survey = 'SDSS'"
-      onChange={(next) => {
-        setRowFilter(next);
-        setError(null);
-      }}
-    />,
-    <hr key="matchRulesDivider" className="border-border" />,
-    <FormField key="matchRules" kind="custom" label="What counts as a match?">
-      <MatchRuleFields
-        rulesMode={rulesMode}
-        useRadius={useRadius}
-        radiusInput={radiusInput}
-        useName={useName}
-        useClaimedPgc={useClaimedPgc}
-        pgcColumn={pgcColumn}
-        useRedshift={useRedshift}
-        redshiftToleranceInput={redshiftToleranceInput}
-        useNature={useNature}
-        onRulesMode={(mode) => {
-          setRulesMode(mode);
-          setError(null);
-        }}
-        onUseRadius={(checked) => {
-          setUseRadius(checked);
-          setError(null);
-        }}
-        onRadiusChange={(next) => {
-          setRadiusInput(next);
-          setError(null);
-        }}
-        onUseName={(checked) => {
-          setUseName(checked);
-          setError(null);
-        }}
-        onUseClaimedPgc={(checked) => {
-          setUseClaimedPgc(checked);
-          setError(null);
-        }}
-        onPgcColumnChange={(next) => {
-          setPgcColumn(next);
-          setError(null);
-        }}
-        onUseRedshift={(checked) => {
-          setUseRedshift(checked);
-          setError(null);
-        }}
-        onRedshiftToleranceChange={(next) => {
-          const normalized = next.replace(",", ".");
-          if (parseDecimalInput(normalized) === null) {
-            return;
-          }
-          setRedshiftToleranceInput(normalized);
-          setError(null);
-        }}
-        onUseNature={(checked) => {
-          setUseNature(checked);
-          setError(null);
-        }}
-      />
-    </FormField>,
-    <hr key="acceptModeDivider" className="border-border" />,
-    <FormField key="acceptMode" kind="custom" label="Which records to submit?">
-      <AcceptModeFields
-        acceptMode={acceptMode}
-        onAcceptMode={(mode) => {
-          setAcceptMode(mode);
-          setError(null);
-        }}
-      />
-    </FormField>,
-    <hr key="summaryDivider" className="border-border" />,
-    <FormField key="summary" kind="custom" label="Summary">
-      <p className="text-sm text-primary">{summaryText}</p>
-    </FormField>,
-    <Accordion key="advanced" title="Advanced settings">
-      <FormField
-        kind="number"
-        id="batch_size"
-        label="Batch size"
-        hint="How many records are loaded in memory at once"
-        value={batchSizeInput}
-        min={1}
-        max={10_000}
-        required
-        onChange={(next) => {
-          setBatchSizeInput(next);
-          setError(null);
-        }}
-      />
-    </Accordion>,
-  ];
 
   return (
     <div className="w-full">
@@ -714,52 +535,86 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
       </Text>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
         <Form
-          fields={fields}
-          actions={
-            <>
-              <Button
-                type="button"
-                disabled={busy || !tableName.trim()}
-                onClick={() => {
-                  void handlePreview();
-                }}
-              >
-                {previewing ? (
-                  <Loading inline message="Loading preview..." />
-                ) : (
-                  <>
-                    <MdVisibility className="w-4 h-4 mr-1" />
-                    Preview
-                  </>
-                )}
-              </Button>
-              <Button type="submit" disabled={busy || !tableName.trim()}>
-                {submitting ? (
-                  "Starting…"
-                ) : (
-                  <>
-                    <MdPlayArrow className="w-4 h-4 mr-1" />
-                    Start submit
-                  </>
-                )}
-              </Button>
-            </>
-          }
+          form={form}
+          initialValues={DEFAULTS}
           busy={busy}
           error={error}
-          onSubmit={(event) => {
-            void handleSubmit(event);
+          persist={{
+            key: DRAFT_STORAGE_KEY,
+            schema: PREFILL_SCHEMA,
+            normalize: normalizeDraft,
+            isEmpty: isEmptyDraft,
           }}
-          draftKey={DRAFT_STORAGE_KEY}
-          draftValue={draftValue}
-          isEmptyDraft={isEmptyDraft}
-        />
+          onValuesChange={() => {
+            setError(null);
+          }}
+          onFinish={(current) => {
+            void handleFinish(current);
+          }}
+        >
+          <FormTableSearchField label="Table" />
+          <Form.Item name="rowFilter" label="Only consider records where">
+            <input
+              className={formControlClassName}
+              placeholder="mag < 15 AND survey = 'SDSS'"
+            />
+          </Form.Item>
+          <hr className="border-border" />
+          <Form.Item label="What counts as a match?">
+            <MatchRuleFields />
+          </Form.Item>
+          <hr className="border-border" />
+          <Form.Item label="Which records to submit?">
+            <AcceptModeFields />
+          </Form.Item>
+          <hr className="border-border" />
+          <Form.Item label="Summary">
+            <p className="text-sm text-primary">{summaryText}</p>
+          </Form.Item>
+          <Accordion title="Advanced settings">
+            <Form.Item
+              name="batchSize"
+              label="Batch size"
+              hint="How many records are loaded in memory at once"
+            >
+              <DecimalInput inputMode="numeric" min={1} max={10_000} required />
+            </Form.Item>
+          </Accordion>
+          <Form.Actions>
+            <Button
+              type="button"
+              disabled={busy || !values.tableName.trim()}
+              onClick={() => {
+                void handlePreview();
+              }}
+            >
+              {previewing ? (
+                <Loading inline message="Loading preview..." />
+              ) : (
+                <>
+                  <MdVisibility className="w-4 h-4 mr-1" />
+                  Preview
+                </>
+              )}
+            </Button>
+            <Button type="submit" disabled={busy || !values.tableName.trim()}>
+              {submitting ? (
+                "Starting…"
+              ) : (
+                <>
+                  <MdPlayArrow className="w-4 h-4 mr-1" />
+                  Start submit
+                </>
+              )}
+            </Button>
+          </Form.Actions>
+        </Form>
         <div className="h-full min-h-0 min-w-0">
           <CrossmatchSkyPanel
             rows={skyRows ?? []}
             radiusArcsec={skyRadiusArcsec}
             selectedRecordId={selectedRecordId}
-            showSearchRadius={useRadius}
+            showSearchRadius={values.useRadius}
           />
         </div>
       </div>

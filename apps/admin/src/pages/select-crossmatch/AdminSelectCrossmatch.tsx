@@ -1,11 +1,4 @@
-import {
-  ReactElement,
-  ReactNode,
-  SubmitEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { ReactElement, useEffect, useRef, useState } from "react";
 import { MdPlayArrow, MdVisibility } from "react-icons/md";
 import {
   previewSelectCrossmatch,
@@ -18,19 +11,19 @@ import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import { Button, Loading, Text } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
 import {
-  Form,
-  FormField,
-  FormTableSearchField,
   clearFormDraft,
-  readFormDraft,
+  DecimalInput,
+  Form,
+  formControlClassName,
+  formInlineControlClassName,
+  FormTableSearchField,
   useFormBusy,
+  type FormPrefillSchema,
 } from "../../components/form";
 import { Accordion } from "../../components/ui";
 import { SelectCrossmatchPreview } from "./SelectCrossmatchPreview";
 import { summary } from "./summary";
 
-const inlineInputClassName =
-  "bg-surface-2 border border-border rounded px-2 py-1 text-primary";
 const DEFAULT_RADIUS = 60;
 const DEFAULT_BATCH_SIZE = 1000;
 const DRAFT_STORAGE_KEY = "leda.admin.select-crossmatch.draft";
@@ -45,6 +38,28 @@ interface SelectCrossmatchDraft {
   pgcColumn: string;
   batchSize: number;
 }
+
+const DEFAULTS: SelectCrossmatchDraft = {
+  tableName: "",
+  rowFilter: "",
+  useCoordinates: true,
+  useNames: true,
+  usePgc: false,
+  radiusArcsec: DEFAULT_RADIUS,
+  pgcColumn: "",
+  batchSize: DEFAULT_BATCH_SIZE,
+};
+
+const PREFILL_SCHEMA: FormPrefillSchema<SelectCrossmatchDraft> = {
+  tableName: "string",
+  rowFilter: "string",
+  useCoordinates: "boolean",
+  useNames: "boolean",
+  usePgc: "boolean",
+  radiusArcsec: "number",
+  pgcColumn: "string",
+  batchSize: "number",
+};
 
 function normalizeDraft(
   draft: Partial<SelectCrossmatchDraft> | null,
@@ -81,63 +96,42 @@ function isEmptyDraft(draft: SelectCrossmatchDraft): boolean {
   );
 }
 
-function ChannelFields({
-  useCoordinates,
-  useNames,
-  usePgc,
-  radiusInput,
-  pgcColumn,
-  onUseCoordinates,
-  onUseNames,
-  onUsePgc,
-  onRadiusChange,
-  onPgcColumnChange,
-}: {
-  useCoordinates: boolean;
-  useNames: boolean;
-  usePgc: boolean;
-  radiusInput: string;
-  pgcColumn: string;
-  onUseCoordinates: (checked: boolean) => void;
-  onUseNames: (checked: boolean) => void;
-  onUsePgc: (checked: boolean) => void;
-  onRadiusChange: (value: string) => void;
-  onPgcColumnChange: (value: string) => void;
-}): ReactElement {
+function ChannelFields(): ReactElement {
+  const form = Form.useFormInstance<SelectCrossmatchDraft>();
+  const values = Form.useWatch(form);
   const busy = useFormBusy();
   return (
     <div className="space-y-3">
       <label className="flex items-center gap-2 text-subtle">
         <input
           type="checkbox"
-          checked={useCoordinates}
+          checked={values.useCoordinates}
           disabled={busy}
           onChange={(event) => {
-            onUseCoordinates(event.target.checked);
+            form.setFieldValue("useCoordinates", event.target.checked);
           }}
           className="rounded border-border"
         />
         <span>objects within</span>
-        <input
-          type="number"
+        <DecimalInput
+          value={values.radiusArcsec}
+          disabled={busy || !values.useCoordinates}
+          onChange={(next) => {
+            form.setFieldValue("radiusArcsec", next);
+          }}
           min={0.001}
           step="any"
-          value={radiusInput}
-          disabled={busy || !useCoordinates}
-          onChange={(event) => {
-            onRadiusChange(event.target.value);
-          }}
-          className={`${inlineInputClassName} w-20`}
+          className={`${formInlineControlClassName} w-20`}
         />
         <span>arcsec</span>
       </label>
       <label className="flex items-center gap-2 text-subtle">
         <input
           type="checkbox"
-          checked={useNames}
+          checked={values.useNames}
           disabled={busy}
           onChange={(event) => {
-            onUseNames(event.target.checked);
+            form.setFieldValue("useNames", event.target.checked);
           }}
           className="rounded border-border"
         />
@@ -146,51 +140,55 @@ function ChannelFields({
       <label className="flex items-center gap-2 text-subtle">
         <input
           type="checkbox"
-          checked={usePgc}
+          checked={values.usePgc}
           disabled={busy}
           onChange={(event) => {
-            onUsePgc(event.target.checked);
+            form.setFieldValue("usePgc", event.target.checked);
           }}
           className="rounded border-border"
         />
         <span>the claimed PGC in column</span>
         <input
           type="text"
-          value={pgcColumn}
-          disabled={busy || !usePgc}
+          value={values.pgcColumn}
+          disabled={busy || !values.usePgc}
           placeholder="pgc"
           onChange={(event) => {
-            onPgcColumnChange(event.target.value);
+            form.setFieldValue("pgcColumn", event.target.value);
           }}
-          className={`${inlineInputClassName} w-28`}
+          className={`${formInlineControlClassName} w-28`}
         />
       </label>
     </div>
   );
 }
 
+function validateForm(values: SelectCrossmatchDraft): string | null {
+  if (!values.tableName.trim()) {
+    return "Table name is required.";
+  }
+  if (!values.useCoordinates && !values.useNames && !values.usePgc) {
+    return "Select at least one candidate channel.";
+  }
+  if (values.useCoordinates && !(values.radiusArcsec > 0)) {
+    return "Radius must be greater than 0 when coordinates are enabled.";
+  }
+  if (values.usePgc && !values.pgcColumn.trim()) {
+    return "PGC column is required when claimed PGC is enabled.";
+  }
+  if (
+    !Number.isInteger(values.batchSize) ||
+    values.batchSize < 1 ||
+    values.batchSize > 500_000
+  ) {
+    return "Batch size must be an integer between 1 and 500000.";
+  }
+  return null;
+}
+
 export function AdminSelectCrossmatchPage(): ReactElement {
-  const [initialDraft] = useState(() =>
-    normalizeDraft(
-      readFormDraft<Partial<SelectCrossmatchDraft>>(DRAFT_STORAGE_KEY),
-    ),
-  );
-  const [tableName, setTableName] = useState(initialDraft?.tableName ?? "");
-  const [rowFilter, setRowFilter] = useState(initialDraft?.rowFilter ?? "");
-  const [useCoordinates, setUseCoordinates] = useState(
-    initialDraft?.useCoordinates ?? true,
-  );
-  const [useNames, setUseNames] = useState(initialDraft?.useNames ?? true);
-  const [usePgc, setUsePgc] = useState(initialDraft?.usePgc ?? false);
-  const [radiusInput, setRadiusInput] = useState(
-    String(initialDraft?.radiusArcsec ?? DEFAULT_RADIUS),
-  );
-  const radiusArcsec = Number(radiusInput) || 0;
-  const [pgcColumn, setPgcColumn] = useState(initialDraft?.pgcColumn ?? "");
-  const [batchSizeInput, setBatchSizeInput] = useState(
-    String(initialDraft?.batchSize ?? DEFAULT_BATCH_SIZE),
-  );
-  const batchSize = Number(batchSizeInput);
+  const [form] = Form.useForm(DEFAULTS);
+  const values = Form.useWatch(form);
   const [submitting, setSubmitting] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -223,38 +221,20 @@ export function AdminSelectCrossmatchPage(): ReactElement {
     setPreviewRows(null);
   }
 
-  function validateForm(): string | null {
-    if (!tableName.trim()) {
-      return "Table name is required.";
-    }
-    if (!useCoordinates && !useNames && !usePgc) {
-      return "Select at least one candidate channel.";
-    }
-    if (useCoordinates && !(radiusArcsec > 0)) {
-      return "Radius must be greater than 0 when coordinates are enabled.";
-    }
-    if (usePgc && !pgcColumn.trim()) {
-      return "PGC column is required when claimed PGC is enabled.";
-    }
-    if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 500_000) {
-      return "Batch size must be an integer between 1 and 500000.";
-    }
-    return null;
-  }
-
-  function selectionBody() {
+  function selectionBody(current: SelectCrossmatchDraft) {
     return {
-      table_name: tableName.trim(),
-      use_coordinates: useCoordinates,
-      use_names: useNames,
-      radius_arcsec: radiusArcsec,
-      pgc_column: usePgc ? pgcColumn.trim() : "",
-      row_filter: rowFilter.trim(),
+      table_name: current.tableName.trim(),
+      use_coordinates: current.useCoordinates,
+      use_names: current.useNames,
+      radius_arcsec: current.radiusArcsec,
+      pgc_column: current.usePgc ? current.pgcColumn.trim() : "",
+      row_filter: current.rowFilter.trim(),
     };
   }
 
   async function handlePreview(): Promise<void> {
-    const validationError = validateForm();
+    const current = form.getFieldsValue();
+    const validationError = validateForm(current);
     if (validationError) {
       setError(validationError);
       return;
@@ -268,9 +248,9 @@ export function AdminSelectCrossmatchPage(): ReactElement {
       const response = await previewSelectCrossmatch({
         client: adminClient,
         body: {
-          ...selectionBody(),
-          row_filter: rowFilter.trim() || null,
-          sample_size: batchSize,
+          ...selectionBody(current),
+          row_filter: current.rowFilter.trim() || null,
+          sample_size: current.batchSize,
         },
       });
       if (response.error) {
@@ -295,11 +275,8 @@ export function AdminSelectCrossmatchPage(): ReactElement {
     }
   }
 
-  async function handleSubmit(
-    event: SubmitEvent<HTMLFormElement>,
-  ): Promise<void> {
-    event.preventDefault();
-    const validationError = validateForm();
+  async function handleFinish(current: SelectCrossmatchDraft): Promise<void> {
+    const validationError = validateForm(current);
     if (validationError) {
       setError(validationError);
       return;
@@ -313,10 +290,10 @@ export function AdminSelectCrossmatchPage(): ReactElement {
         client: adminClient,
         body: {
           params: {
-            ...selectionBody(),
-            batch_size: batchSize,
+            ...selectionBody(current),
+            batch_size: current.batchSize,
           },
-          action_description: `select crossmatch ${tableName.trim()} batch=${batchSize}`,
+          action_description: `select crossmatch ${current.tableName.trim()} batch=${current.batchSize}`,
         },
       });
       if (response.error) {
@@ -334,94 +311,13 @@ export function AdminSelectCrossmatchPage(): ReactElement {
   }
 
   const busy = submitting || previewing;
-  const draftValue: SelectCrossmatchDraft = {
-    tableName,
-    rowFilter,
-    useCoordinates,
-    useNames,
-    usePgc,
-    radiusArcsec,
-    pgcColumn,
-    batchSize,
-  };
   const summaryText = summary({
-    useCoordinates,
-    useNames,
-    usePgc,
-    radiusArcsec,
-    pgcColumn,
+    useCoordinates: values.useCoordinates,
+    useNames: values.useNames,
+    usePgc: values.usePgc,
+    radiusArcsec: values.radiusArcsec,
+    pgcColumn: values.pgcColumn,
   });
-  const fields: ReactNode[] = [
-    <FormTableSearchField
-      key="tableName"
-      label="Table"
-      value={tableName}
-      onChange={(next) => {
-        setTableName(next);
-        setError(null);
-      }}
-    />,
-    <FormField
-      key="rowFilter"
-      kind="text"
-      id="row_filter"
-      label="Only consider records where"
-      value={rowFilter}
-      placeholder="mag < 15 AND survey = 'SDSS'"
-      onChange={(next) => {
-        setRowFilter(next);
-        setError(null);
-      }}
-    />,
-    <FormField key="channels" kind="custom" label="Select candidates from">
-      <ChannelFields
-        useCoordinates={useCoordinates}
-        useNames={useNames}
-        usePgc={usePgc}
-        radiusInput={radiusInput}
-        pgcColumn={pgcColumn}
-        onUseCoordinates={(checked) => {
-          setUseCoordinates(checked);
-          setError(null);
-        }}
-        onUseNames={(checked) => {
-          setUseNames(checked);
-          setError(null);
-        }}
-        onUsePgc={(checked) => {
-          setUsePgc(checked);
-          setError(null);
-        }}
-        onRadiusChange={(next) => {
-          setRadiusInput(next);
-          setError(null);
-        }}
-        onPgcColumnChange={(next) => {
-          setPgcColumn(next);
-          setError(null);
-        }}
-      />
-    </FormField>,
-    <FormField key="summary" kind="custom" label="Summary">
-      <p className="text-sm text-primary">{summaryText}</p>
-    </FormField>,
-    <Accordion key="advanced" title="Advanced settings">
-      <FormField
-        kind="number"
-        id="batch_size"
-        label="Batch size"
-        hint="How many records are loaded in memory at once"
-        value={batchSizeInput}
-        min={1}
-        max={500_000}
-        required
-        onChange={(next) => {
-          setBatchSizeInput(next);
-          setError(null);
-        }}
-      />
-    </Accordion>,
-  ];
 
   return (
     <>
@@ -429,46 +325,74 @@ export function AdminSelectCrossmatchPage(): ReactElement {
         Select crossmatch
       </Text>
       <Form
-        fields={fields}
-        actions={
-          <>
-            <Button
-              type="button"
-              disabled={busy || !tableName.trim()}
-              onClick={() => {
-                void handlePreview();
-              }}
-            >
-              {previewing ? (
-                <Loading inline message="Loading preview..." />
-              ) : (
-                <>
-                  <MdVisibility className="w-4 h-4 mr-1" />
-                  Preview
-                </>
-              )}
-            </Button>
-            <Button type="submit" disabled={busy || !tableName.trim()}>
-              {submitting ? (
-                "Starting…"
-              ) : (
-                <>
-                  <MdPlayArrow className="w-4 h-4 mr-1" />
-                  Start selection
-                </>
-              )}
-            </Button>
-          </>
-        }
+        form={form}
+        initialValues={DEFAULTS}
         busy={busy}
         error={error}
-        onSubmit={(event) => {
-          void handleSubmit(event);
+        persist={{
+          key: DRAFT_STORAGE_KEY,
+          schema: PREFILL_SCHEMA,
+          normalize: normalizeDraft,
+          isEmpty: isEmptyDraft,
         }}
-        draftKey={DRAFT_STORAGE_KEY}
-        draftValue={draftValue}
-        isEmptyDraft={isEmptyDraft}
-      />
+        onValuesChange={() => {
+          setError(null);
+        }}
+        onFinish={(current) => {
+          void handleFinish(current);
+        }}
+      >
+        <FormTableSearchField label="Table" />
+        <Form.Item name="rowFilter" label="Only consider records where">
+          <input
+            className={formControlClassName}
+            placeholder="mag < 15 AND survey = 'SDSS'"
+          />
+        </Form.Item>
+        <Form.Item label="Select candidates from">
+          <ChannelFields />
+        </Form.Item>
+        <Form.Item label="Summary">
+          <p className="text-sm text-primary">{summaryText}</p>
+        </Form.Item>
+        <Accordion title="Advanced settings">
+          <Form.Item
+            name="batchSize"
+            label="Batch size"
+            hint="How many records are loaded in memory at once"
+          >
+            <DecimalInput inputMode="numeric" min={1} max={500_000} required />
+          </Form.Item>
+        </Accordion>
+        <Form.Actions>
+          <Button
+            type="button"
+            disabled={busy || !values.tableName.trim()}
+            onClick={() => {
+              void handlePreview();
+            }}
+          >
+            {previewing ? (
+              <Loading inline message="Loading preview..." />
+            ) : (
+              <>
+                <MdVisibility className="w-4 h-4 mr-1" />
+                Preview
+              </>
+            )}
+          </Button>
+          <Button type="submit" disabled={busy || !values.tableName.trim()}>
+            {submitting ? (
+              "Starting…"
+            ) : (
+              <>
+                <MdPlayArrow className="w-4 h-4 mr-1" />
+                Start selection
+              </>
+            )}
+          </Button>
+        </Form.Actions>
+      </Form>
       {previewTotalCount !== null &&
       previewEligibleCount !== null &&
       previewSampleCount !== null &&
