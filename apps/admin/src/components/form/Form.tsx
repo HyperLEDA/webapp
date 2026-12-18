@@ -7,13 +7,21 @@ import {
   useContext,
   useEffect,
 } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   clearFormDraft,
   DRAFT_SAVE_DEBOUNCE_MS,
   writeFormDraft,
 } from "./draft";
+import {
+  buildFormQueryParams,
+  formQueryParamsEqual,
+  type FormPrefillSchema,
+} from "./prefill";
 
 const FormBusyContext = createContext(false);
+const EMPTY_QUERY_PREFIXES: readonly string[] = [];
+const EMPTY_EXTRA_QUERY_PARAMS: Iterable<readonly [string, string]> = [];
 
 export function useFormBusy(): boolean {
   return useContext(FormBusyContext);
@@ -30,6 +38,9 @@ interface FormProps<T> {
   draftValue: T;
   isEmptyDraft: (value: T) => boolean;
   draftEnabled?: boolean;
+  querySchema?: FormPrefillSchema<T>;
+  buildExtraQueryParams?: (value: T) => Iterable<readonly [string, string]>;
+  queryParamPrefixes?: readonly string[];
 }
 
 export function Form<T>({
@@ -43,7 +54,11 @@ export function Form<T>({
   draftValue,
   isEmptyDraft,
   draftEnabled = true,
+  querySchema,
+  buildExtraQueryParams,
+  queryParamPrefixes = EMPTY_QUERY_PREFIXES,
 }: FormProps<T>): ReactElement {
+  const [searchParams, setSearchParams] = useSearchParams();
   const serializedDraft = JSON.stringify(draftValue);
 
   useEffect(() => {
@@ -63,6 +78,39 @@ export function Form<T>({
       window.clearTimeout(timer);
     };
   }, [draftEnabled, draftKey, isEmptyDraft, serializedDraft]);
+
+  useEffect(() => {
+    if (!querySchema) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      // SAFETY: serializedDraft is JSON.stringify of the caller's draft value.
+      const parsed = JSON.parse(serializedDraft) as T;
+      const next = buildFormQueryParams(
+        searchParams,
+        querySchema,
+        isEmptyDraft(parsed) ? null : parsed,
+        buildExtraQueryParams
+          ? buildExtraQueryParams(parsed)
+          : EMPTY_EXTRA_QUERY_PARAMS,
+        queryParamPrefixes,
+      );
+      if (!formQueryParamsEqual(searchParams, next)) {
+        setSearchParams(next, { replace: true });
+      }
+    }, DRAFT_SAVE_DEBOUNCE_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [
+    buildExtraQueryParams,
+    isEmptyDraft,
+    queryParamPrefixes,
+    querySchema,
+    searchParams,
+    serializedDraft,
+    setSearchParams,
+  ]);
 
   return (
     <FormBusyContext.Provider value={busy}>

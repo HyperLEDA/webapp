@@ -23,7 +23,9 @@ import {
   FormTableSearchField,
   clearFormDraft,
   readFormDraft,
+  resolveFormInitialDraft,
   useFormBusy,
+  type FormPrefillSchema,
 } from "../../components/form";
 import { Accordion } from "../../components/ui";
 import { SelectCrossmatchPreview } from "./SelectCrossmatchPreview";
@@ -45,6 +47,17 @@ interface SelectCrossmatchDraft {
   pgcColumn: string;
   batchSize: number;
 }
+
+const PREFILL_SCHEMA: FormPrefillSchema<SelectCrossmatchDraft> = {
+  tableName: "string",
+  rowFilter: "string",
+  useCoordinates: "boolean",
+  useNames: "boolean",
+  usePgc: "boolean",
+  radiusArcsec: "number",
+  pgcColumn: "string",
+  batchSize: "number",
+};
 
 function normalizeDraft(
   draft: Partial<SelectCrossmatchDraft> | null,
@@ -171,8 +184,11 @@ function ChannelFields({
 
 export function AdminSelectCrossmatchPage(): ReactElement {
   const [initialDraft] = useState(() =>
-    normalizeDraft(
-      readFormDraft<Partial<SelectCrossmatchDraft>>(DRAFT_STORAGE_KEY),
+    resolveFormInitialDraft(
+      DRAFT_STORAGE_KEY,
+      PREFILL_SCHEMA,
+      normalizeDraft,
+      readFormDraft,
     ),
   );
   const [tableName, setTableName] = useState(initialDraft?.tableName ?? "");
@@ -468,6 +484,7 @@ export function AdminSelectCrossmatchPage(): ReactElement {
         draftKey={DRAFT_STORAGE_KEY}
         draftValue={draftValue}
         isEmptyDraft={isEmptyDraft}
+        querySchema={PREFILL_SCHEMA}
       />
       {previewTotalCount !== null &&
       previewEligibleCount !== null &&

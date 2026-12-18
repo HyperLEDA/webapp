@@ -23,7 +23,9 @@ import {
   FormTableSearchField,
   clearFormDraft,
   readFormDraft,
+  resolveFormInitialDraft,
   useFormBusy,
+  type FormPrefillSchema,
 } from "../../components/form";
 import { Accordion } from "../../components/ui";
 import {
@@ -57,6 +59,22 @@ interface SubmitCrossmatchV2Draft {
   acceptMode: AcceptMode;
   batchSize: number;
 }
+
+const PREFILL_SCHEMA: FormPrefillSchema<SubmitCrossmatchV2Draft> = {
+  tableName: "string",
+  rowFilter: "string",
+  rulesMode: "string",
+  useRadius: "boolean",
+  radiusArcsec: "number",
+  useName: "boolean",
+  useClaimedPgc: "boolean",
+  pgcColumn: "string",
+  useRedshift: "boolean",
+  redshiftTolerance: "number",
+  useNature: "boolean",
+  acceptMode: "string",
+  batchSize: "number",
+};
 
 function normalizeDraft(
   draft: Partial<SubmitCrossmatchV2Draft> | null,
@@ -370,8 +388,11 @@ function AcceptModeFields({
 
 export function AdminSubmitCrossmatchV2Page(): ReactElement {
   const [initialDraft] = useState(() =>
-    normalizeDraft(
-      readFormDraft<Partial<SubmitCrossmatchV2Draft>>(DRAFT_STORAGE_KEY),
+    resolveFormInitialDraft(
+      DRAFT_STORAGE_KEY,
+      PREFILL_SCHEMA,
+      normalizeDraft,
+      readFormDraft,
     ),
   );
   const [tableName, setTableName] = useState(initialDraft?.tableName ?? "");
@@ -753,6 +774,7 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
           draftKey={DRAFT_STORAGE_KEY}
           draftValue={draftValue}
           isEmptyDraft={isEmptyDraft}
+          querySchema={PREFILL_SCHEMA}
         />
         <div className="h-full min-h-0 min-w-0">
           <CrossmatchSkyPanel

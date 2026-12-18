@@ -29,7 +29,11 @@ import {
   FormField,
   FormTableSearchField,
   clearFormDraft,
+  getFormSearchParams,
   readFormDraft,
+  readFormQueryPrefill,
+  readPrefixedQueryParams,
+  type FormPrefillSchema,
 } from "../components/form";
 import { StructuredUploadPreview } from "../components/StructuredUploadPreview";
 import { Accordion, CopyButton } from "../components/ui";
@@ -40,6 +44,7 @@ const DRAFT_STORAGE_KEY = "leda.admin.structured-upload.draft";
 const HISTORY_STORAGE_KEY = "leda.admin.structured-upload.history";
 const HISTORY_MAX_ENTRIES = 20;
 const HISTORY_INPUT_TRUNCATE = 28;
+const EXPRESSION_QUERY_PREFIX = "expr.";
 
 interface StructuredUploadDraft {
   catalog: string;
@@ -47,6 +52,21 @@ interface StructuredUploadDraft {
   expressions: Record<string, string>;
   batchSize: number;
   rowFilter: string;
+}
+
+const PREFILL_SCHEMA: FormPrefillSchema<StructuredUploadDraft> = {
+  catalog: "string",
+  tableName: "string",
+  batchSize: "number",
+  rowFilter: "string",
+};
+
+function buildStructuredUploadExtraQueryParams(
+  draft: StructuredUploadDraft,
+): [string, string][] {
+  return Object.entries(draft.expressions)
+    .filter(([, value]) => value.trim().length > 0)
+    .map(([name, value]) => [`${EXPRESSION_QUERY_PREFIX}${name}`, value]);
 }
 
 interface StructuredUploadHistoryEntry extends StructuredUploadDraft {
@@ -479,8 +499,21 @@ export function AdminStructuredUploadPage(): ReactElement {
         }
         const loaded = response.data.data.catalogs;
         setCatalogs(loaded);
+        const searchParams = getFormSearchParams();
+        const queryPrefill = readFormQueryPrefill(searchParams, PREFILL_SCHEMA);
+        const expressionPrefill = readPrefixedQueryParams(
+          searchParams,
+          EXPRESSION_QUERY_PREFIX,
+        );
+        const hasQueryPrefill =
+          queryPrefill !== null || Object.keys(expressionPrefill).length > 0;
         const draft = normalizeStructuredUploadDraft(
-          readFormDraft<Partial<StructuredUploadDraft>>(DRAFT_STORAGE_KEY),
+          hasQueryPrefill
+            ? {
+                ...queryPrefill,
+                expressions: expressionPrefill,
+              }
+            : readFormDraft<Partial<StructuredUploadDraft>>(DRAFT_STORAGE_KEY),
         );
         if (draft) {
           const catalog = loaded.find((item) => item.catalog === draft.catalog);
@@ -499,7 +532,7 @@ export function AdminStructuredUploadPage(): ReactElement {
                 ]),
               ),
             );
-          } else {
+          } else if (!hasQueryPrefill) {
             clearFormDraft(DRAFT_STORAGE_KEY);
           }
         }
@@ -868,6 +901,9 @@ export function AdminStructuredUploadPage(): ReactElement {
             draftKey={DRAFT_STORAGE_KEY}
             draftValue={draftValue}
             isEmptyDraft={isEmptyStructuredUploadDraft}
+            querySchema={PREFILL_SCHEMA}
+            queryParamPrefixes={[EXPRESSION_QUERY_PREFIX]}
+            buildExtraQueryParams={buildStructuredUploadExtraQueryParams}
           />
 
           <TableColumnsPanel

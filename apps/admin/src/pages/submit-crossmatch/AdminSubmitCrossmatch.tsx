@@ -22,7 +22,9 @@ import {
   FormTableSearchField,
   clearFormDraft,
   readFormDraft,
+  resolveFormInitialDraft,
   useFormBusy,
+  type FormPrefillSchema,
 } from "../../components/form";
 import { Accordion } from "../../components/ui";
 import { SubmitCrossmatchPreview } from "./SubmitCrossmatchPreview";
@@ -48,6 +50,15 @@ interface SubmitCrossmatchDraft {
   requireParameters: SubmitParameter[];
   batchSize: number;
 }
+
+const PREFILL_SCHEMA: FormPrefillSchema<SubmitCrossmatchDraft> = {
+  tableName: "string",
+  rowFilter: "string",
+  includeNew: "boolean",
+  includeExisting: "boolean",
+  requireParameters: "stringList",
+  batchSize: "number",
+};
 
 function normalizeRequireParameters(
   draft: Partial<SubmitCrossmatchDraft>,
@@ -137,8 +148,11 @@ function RequireParameterFields({
 
 export function AdminSubmitCrossmatchPage(): ReactElement {
   const [initialDraft] = useState(() =>
-    normalizeDraft(
-      readFormDraft<Partial<SubmitCrossmatchDraft>>(DRAFT_STORAGE_KEY),
+    resolveFormInitialDraft(
+      DRAFT_STORAGE_KEY,
+      PREFILL_SCHEMA,
+      normalizeDraft,
+      readFormDraft,
     ),
   );
   const [tableName, setTableName] = useState(initialDraft?.tableName ?? "");
@@ -427,6 +441,7 @@ export function AdminSubmitCrossmatchPage(): ReactElement {
         draftKey={DRAFT_STORAGE_KEY}
         draftValue={draftValue}
         isEmptyDraft={isEmptyDraft}
+        querySchema={PREFILL_SCHEMA}
       />
       {previewRows &&
       previewSampleCount !== null &&
