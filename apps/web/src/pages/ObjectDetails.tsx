@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { ErrorPage, Loading } from "@leda/lib/ui";
 import {
   AstrometryCard,
+  GeometryCard,
   IdentityCard,
   KinematicsCard,
   NotesCard,
@@ -60,6 +61,12 @@ function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
         catalogs={catalogs}
         pgc={object.pgc}
         anchorId="photometry"
+        className="lg:col-span-6"
+      />
+      <GeometryCard
+        catalogs={catalogs}
+        pgc={object.pgc}
+        anchorId="geometry"
         className="lg:col-span-6"
       />
     </div>
