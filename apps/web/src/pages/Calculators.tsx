@@ -24,7 +24,7 @@ export function CalculatorsPage(): ReactElement {
   return (
     <div className="max-w-3xl">
       <h2 className="text-3xl font-bold mb-4">Calculators</h2>
-      <Stack as="ul" gap="md">
+      <Stack as="ul">
         {calculators.map((calculator) => (
           <li key={calculator.to}>
             <Link href={calculator.to}>{calculator.title}</Link>

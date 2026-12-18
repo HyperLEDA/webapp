@@ -154,7 +154,7 @@ export function ReddeningCalculatorPage(): ReactElement {
   }));
 
   return (
-    <Stack gap="xl" className="max-w-3xl">
+    <Stack className="max-w-3xl">
       <div>
         <h2 className="text-3xl font-bold mb-4">Reddening calculator</h2>
         <p className="text-sm text-muted">
@@ -219,7 +219,7 @@ export function ReddeningCalculatorPage(): ReactElement {
       )}
 
       {result ? (
-        <Stack gap="md">
+        <Stack>
           <div>
             <h3 className="text-xl font-semibold mb-2">Results</h3>
             <p className="text-primary">E(B-V) = {formatNumber(result.ebv)}</p>

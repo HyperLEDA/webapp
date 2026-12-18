@@ -8,7 +8,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { gapClassName, type Responsive, type Space } from "./spacing";
+import type { Responsive } from "./spacing";
 
 type ColumnCount = 1 | 2 | 3 | 4 | 5 | 6 | 12;
 
@@ -138,14 +138,12 @@ function GridRoot({
   as: Component = "div",
   columns,
   templateColumns,
-  gap = "md",
   className,
   children,
 }: {
   as?: ElementType;
   columns?: Responsive<ColumnCount>;
   templateColumns?: string;
-  gap?: Space;
   className?: string;
   children: ReactNode;
 }): ReactElement {
@@ -156,8 +154,7 @@ function GridRoot({
   return (
     <Component
       className={classNames(
-        "grid",
-        gapClassName[gap],
+        "grid gap-4",
         columns && columnCountClasses(columns),
         className,
       )}

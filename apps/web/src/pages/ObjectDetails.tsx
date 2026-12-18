@@ -95,7 +95,7 @@ function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
   }
 
   return (
-    <Grid columns={{ base: 1, lg: 6 }} gap="lg">
+    <Grid columns={{ base: 1, lg: 6 }}>
       <Grid.Item span={{ lg: 2 }}>
         <SkyViewCard
           catalogs={catalogs}

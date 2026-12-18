@@ -1,7 +1,7 @@
 export { Layout } from "./Layout";
 export { Stack } from "./Stack";
 export { Grid } from "./Grid";
-export type { Space, Breakpoint, Responsive } from "./spacing";
+export type { Breakpoint, Responsive } from "./spacing";
 export {
   Form,
   DecimalInput,

@@ -53,12 +53,7 @@ export function HomePage(): ReactElement {
   return (
     <div className="mx-auto mt-8 max-w-4xl">
       <h2 className="mb-3 text-sm font-medium text-muted">Examples</h2>
-      <Grid
-        as="ul"
-        columns={{ base: 1, sm: 3 }}
-        gap="sm"
-        className="list-none p-0"
-      >
+      <Grid as="ul" columns={{ base: 1, sm: 3 }} className="list-none p-0">
         {searchExamples.map((example) => {
           const card = <SearchExampleCard example={example} />;
           return (

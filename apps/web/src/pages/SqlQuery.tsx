@@ -37,7 +37,7 @@ export function SqlQueryPage(): ReactElement {
     "w-full rounded-lg border border-dashed border-border bg-surface p-3 text-left transition-colors hover:border-accent";
 
   return (
-    <Stack gap="md">
+    <Stack>
       <CatalogSqlPanel
         sql={sqlDraft}
         onSqlChange={setSqlDraft}
@@ -45,7 +45,7 @@ export function SqlQueryPage(): ReactElement {
         onQueryRun={handleQueryRun}
         executeQuery={executeTapQuery}
         idleNotices={
-          <Stack gap="md">
+          <Stack>
             <Link href="/overview" className={noticeClassName}>
               <span className="text-sm text-primary">
                 For table and column descriptions, go to Overview.

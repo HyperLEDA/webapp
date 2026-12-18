@@ -67,12 +67,12 @@ export function CatalogDescriptionPage(): ReactElement {
   }
 
   return (
-    <Stack gap="md">
+    <Stack>
       <Card
         title={catalog.title}
         variant="block"
         headerControls={
-          <Stack direction="row" align="center" gap="sm">
+          <Stack direction="row" align="center">
             <TapTableName table={catalog.table} />
             <RouterLink
               to={`/sql?q=${encodeURIComponent(exampleRowsQuery(catalog.table))}`}

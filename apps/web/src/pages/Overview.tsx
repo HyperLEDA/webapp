@@ -13,15 +13,15 @@ export function OverviewPage(): ReactElement {
   const description = descriptionDoc.replace(/\$\{HOST\}/g, host);
 
   return (
-    <Stack gap="md">
+    <Stack>
       <Card variant="block">
         <Markdown blocks>{description}</Markdown>
       </Card>
       <Card variant="block">
-        <Stack as="ul" gap="sm">
+        <Stack as="ul">
           {catalogs.map((entry) => (
             <li key={entry.catalog}>
-              <Stack direction="row" align="start" justify="between" gap="sm">
+              <Stack direction="row" align="start" justify="between">
                 <Link href={`/overview/${entry.catalog}`}>{entry.title}</Link>
                 <TapTableName table={entry.table} />
               </Stack>

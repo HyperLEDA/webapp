@@ -253,7 +253,7 @@ function SearchResults({
   }
 
   return (
-    <Stack gap="xl">
+    <Stack>
       {skyView ? (
         <SkyViewer
           ref={aladinRef}
@@ -268,7 +268,7 @@ function SearchResults({
         />
       ) : null}
       {sections.map((section) => (
-        <Stack as="section" key={section.id} gap="sm">
+        <Stack as="section" key={section.id}>
           <h2 className="text-xl font-semibold">{section.title}</h2>
           <SearchSectionContent
             section={section}

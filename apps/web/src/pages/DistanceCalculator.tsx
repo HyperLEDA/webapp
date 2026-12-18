@@ -146,7 +146,7 @@ export function DistanceCalculatorPage(): ReactElement {
   }));
 
   return (
-    <Stack gap="xl" className="max-w-3xl">
+    <Stack className="max-w-3xl">
       <div>
         <h2 className="text-3xl font-bold mb-4">Distance calculator</h2>
         <p className="text-sm text-muted">
@@ -211,7 +211,7 @@ export function DistanceCalculatorPage(): ReactElement {
       </Form>
 
       {solutions ? (
-        <Stack gap="md">
+        <Stack>
           <h3 className="text-xl font-semibold">Results</h3>
           {solutions.length === 0 ? (
             <p className="text-muted text-sm" role="status">
