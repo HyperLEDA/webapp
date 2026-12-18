@@ -7,7 +7,7 @@ import {
   IdentityCard,
   KinematicsCard,
   NotesCard,
-  PhotometryTotalCard,
+  PhotometryCard,
   SkyViewCard,
 } from "../components/catalogs";
 import { querySimple } from "@leda/lib/clients/backend";
@@ -46,7 +46,7 @@ function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
         pgc={object.pgc}
         className="lg:col-span-3"
       />
-      <PhotometryTotalCard
+      <PhotometryCard
         catalogs={catalogs}
         pgc={object.pgc}
         className="lg:col-span-6"

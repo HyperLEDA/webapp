@@ -14,7 +14,7 @@ import {
   CatalogNoData,
 } from "./CatalogCard";
 
-function photometryTotalSqlQuery(pgc: number): string {
+function photometrySqlQuery(pgc: number): string {
   return `SELECT
   r.pgc
 , pt.band
@@ -72,7 +72,7 @@ function seriesFromMeasurements(
   };
 }
 
-export function PhotometryTotalCard({
+export function PhotometryCard({
   catalogs,
   pgc,
   className,
@@ -133,9 +133,9 @@ export function PhotometryTotalCard({
 
   return (
     <CatalogCard
-      title="Total photometry"
+      title="Photometry"
       variant="block"
-      originalDataSql={hasData ? photometryTotalSqlQuery(pgc) : undefined}
+      originalDataSql={hasData ? photometrySqlQuery(pgc) : undefined}
       className={className}
     >
       {hasData ? <PlotView {...plotProps} /> : <CatalogNoData />}

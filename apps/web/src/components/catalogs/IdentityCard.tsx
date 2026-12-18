@@ -95,10 +95,7 @@ export function IdentityCard({
                     <Hint
                       hintContent={
                         <span>
-                          <Link
-                            href={getSourceLink(d.source.bibcode)}
-                            external
-                          >
+                          <Link href={getSourceLink(d.source.bibcode)} external>
                             {d.source.bibcode}
                           </Link>
                           {`. ${d.source.title}. ${d.source.authors.join(", ")}. ${d.source.year}`}

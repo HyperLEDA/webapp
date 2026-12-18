@@ -10,6 +10,6 @@ export { AstrometryCard } from "./AstrometryCard";
 export { IdentityCard } from "./IdentityCard";
 export { KinematicsCard } from "./KinematicsCard";
 export { NotesCard } from "./NotesCard";
-export { PhotometryTotalCard } from "./PhotometryTotalCard";
+export { PhotometryCard } from "./PhotometryCard";
 export { GeometryCard } from "./GeometryCard";
 export { SkyViewCard } from "./SkyViewCard";
