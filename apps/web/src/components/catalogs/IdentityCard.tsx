@@ -4,6 +4,7 @@ import { Catalogs, Schema } from "@leda/lib/clients/backend";
 import { Hint, Link, Quantity, QuantityWithError } from "@leda/lib/ui";
 import hubbleSequence from "../../lib/astronomy/hubbleSequence.json";
 import {
+  bibcodeMarkdownSelect,
   CatalogCard,
   CatalogCardAction,
   Field,
@@ -15,6 +16,24 @@ function morphologyHint(t: number): string {
   // SAFETY: nearest is clamped to [-6, 11], matching keys in hubbleSequence.json.
   const stage = hubbleSequence[String(nearest) as keyof typeof hubbleSequence];
   return `${stage.design}: ${stage.description}`;
+}
+
+function distanceSqlQuery(pgc: number): string {
+  return `SELECT
+  r.pgc
+, m.id AS method
+, d.modulus
+, d.em_modulus
+, d.ep_modulus
+, c.scatter
+, ${bibcodeMarkdownSelect()}
+FROM distance.data AS d
+  JOIN distance.calibrations AS c ON d.calib_id = c.id
+  JOIN distance.methods AS m ON c.method_id = m.id
+  JOIN layer0.records AS r ON d.record_id = r.id
+  JOIN layer0.tables AS t ON r.table_id = t.id
+  JOIN common.bib AS bib ON t.bib = bib.id
+WHERE r.pgc = ${pgc}`;
 }
 
 export function IdentityCard({
@@ -35,6 +54,8 @@ export function IdentityCard({
   const morphology = catalogs.morphology;
   const heliocentric = catalogs.corrected_cz?.heliocentric;
   const heliocentricUnits = schema.units.corrected_cz.heliocentric;
+  const distance = catalogs.distance;
+  const distanceUnit = schema.units.distance.d;
   const ohpMirrorUrl = `http://atlas.obs-hp.fr/hyperleda/ledacat.cgi?o=%23${pgc}`;
   const identityActions: CatalogCardAction[] = [
     {
@@ -48,6 +69,7 @@ export function IdentityCard({
     <CatalogCard
       title={name}
       actions={identityActions}
+      originalDataSql={distance ? distanceSqlQuery(pgc) : undefined}
       anchorId={anchorId}
       className={className}
     >
@@ -96,6 +118,20 @@ export function IdentityCard({
               unit={heliocentricUnits.v}
             />
           </QuantityWithError>
+        </Field>
+      )}
+      {distance && (
+        <Field label={`Distance (${distance.method})`}>
+          <div className="flex flex-col">
+            <QuantityWithError
+              error={distance.e_d}
+              unit={distanceUnit}
+              decimalPlaces={2}
+            >
+              <Quantity value={distance.d.toFixed(2)} unit={distanceUnit} />
+            </QuantityWithError>
+            <span className="text-xs text-muted">{distance.indicator}</span>
+          </div>
         </Field>
       )}
       {morphology !== null && morphology !== undefined && (
