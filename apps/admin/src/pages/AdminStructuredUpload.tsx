@@ -1,12 +1,4 @@
-import {
-  ReactElement,
-  ReactNode,
-  SubmitEvent,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { ReactElement, useEffect, useMemo, useRef, useState } from "react";
 import { MdPlayArrow, MdVisibility } from "react-icons/md";
 import {
   getCatalogs,
@@ -25,10 +17,11 @@ import { sameEnvTasksOrigin } from "@leda/lib/origins";
 import { Button, Loading, Text } from "@leda/lib/ui";
 import { ExpressionEditor } from "../components/ExpressionEditor";
 import {
-  Form,
-  FormField,
-  FormTableSearchField,
   clearFormDraft,
+  DecimalInput,
+  Form,
+  formControlClassName,
+  FormTableSearchField,
   getFormSearchParams,
   readFormDraft,
   readFormQueryPrefill,
@@ -53,6 +46,14 @@ interface StructuredUploadDraft {
   batchSize: number;
   rowFilter: string;
 }
+
+const DEFAULTS: StructuredUploadDraft = {
+  catalog: "",
+  tableName: "",
+  expressions: {},
+  batchSize: DEFAULT_BATCH_SIZE,
+  rowFilter: "",
+};
 
 const PREFILL_SCHEMA: FormPrefillSchema<StructuredUploadDraft> = {
   catalog: "string",
@@ -208,7 +209,7 @@ function fieldHint(field: CatalogField): string {
 function buildUploadParams(
   schema: CatalogSchema,
   tableName: string,
-  expressions: Map<string, string>,
+  expressions: Record<string, string>,
   batchSize: number,
   rowFilter: string,
 ): StartStructuredUploadRequest["params"] {
@@ -218,14 +219,14 @@ function buildUploadParams(
     row_filter: rowFilter.trim(),
   };
   for (const field of schema.fields) {
-    params[field.name] = expressions.get(field.name) ?? "";
+    params[field.name] = expressions[field.name] ?? "";
   }
   return params;
 }
 
-function nonEmptyExpressions(expressions: Map<string, string>) {
+function nonEmptyExpressions(expressions: Record<string, string>) {
   return Object.fromEntries(
-    [...expressions].filter(([, value]) => value.trim()),
+    Object.entries(expressions).filter(([, value]) => value.trim()),
   );
 }
 
@@ -243,6 +244,14 @@ function matchesColumnQuery(column: ColumnDescription, query: string): boolean {
     .join(" ")
     .toLowerCase();
   return haystack.includes(needle);
+}
+
+function emptyExpressionsForCatalog(
+  catalog: CatalogSchema | undefined,
+): Record<string, string> {
+  return Object.fromEntries(
+    (catalog?.fields ?? []).map((field) => [field.name, ""]),
+  );
 }
 
 function HistoryMenu({
@@ -412,22 +421,15 @@ function TableColumnsPanel({
 }
 
 export function AdminStructuredUploadPage(): ReactElement {
+  const [form] = Form.useForm<StructuredUploadDraft>(DEFAULTS);
+  const values: StructuredUploadDraft = Form.useWatch(form);
   const [catalogs, setCatalogs] = useState<CatalogSchema[]>([]);
   const [catalogsError, setCatalogsError] = useState<string | null>(null);
   const [catalogsLoading, setCatalogsLoading] = useState(true);
-  const [selectedCatalog, setSelectedCatalog] = useState("");
-  const [tableName, setTableName] = useState("");
+  const [persistReady, setPersistReady] = useState(false);
   const [columns, setColumns] = useState<ColumnDescription[]>([]);
   const [columnsLoading, setColumnsLoading] = useState(false);
   const [columnsError, setColumnsError] = useState<string | null>(null);
-  const [expressions, setExpressions] = useState(
-    () => new Map<string, string>(),
-  );
-  const [batchSizeInput, setBatchSizeInput] = useState(
-    String(DEFAULT_BATCH_SIZE),
-  );
-  const batchSize = Number(batchSizeInput);
-  const [rowFilter, setRowFilter] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState(false);
@@ -456,18 +458,18 @@ export function AdminStructuredUploadPage(): ReactElement {
       setSubmitError(`Catalog ${entry.catalog} is no longer available.`);
       return;
     }
-    setSelectedCatalog(catalog.catalog);
-    setTableName(entry.tableName);
-    setBatchSizeInput(String(entry.batchSize || DEFAULT_BATCH_SIZE));
-    setRowFilter(entry.rowFilter);
-    setExpressions(
-      new Map(
+    form.setFieldsValue({
+      catalog: catalog.catalog,
+      tableName: entry.tableName,
+      batchSize: entry.batchSize || DEFAULT_BATCH_SIZE,
+      rowFilter: entry.rowFilter,
+      expressions: Object.fromEntries(
         catalog.fields.map((field) => [
           field.name,
           field.name in entry.expressions ? entry.expressions[field.name] : "",
         ]),
       ),
-    );
+    });
     setSubmitError(null);
     clearPreview();
   }
@@ -518,12 +520,12 @@ export function AdminStructuredUploadPage(): ReactElement {
         if (draft) {
           const catalog = loaded.find((item) => item.catalog === draft.catalog);
           if (catalog) {
-            setSelectedCatalog(catalog.catalog);
-            setTableName(draft.tableName);
-            setBatchSizeInput(String(draft.batchSize || DEFAULT_BATCH_SIZE));
-            setRowFilter(draft.rowFilter);
-            setExpressions(
-              new Map(
+            form.setFieldsValue({
+              catalog: catalog.catalog,
+              tableName: draft.tableName,
+              batchSize: draft.batchSize || DEFAULT_BATCH_SIZE,
+              rowFilter: draft.rowFilter,
+              expressions: Object.fromEntries(
                 catalog.fields.map((field) => [
                   field.name,
                   field.name in draft.expressions
@@ -531,11 +533,12 @@ export function AdminStructuredUploadPage(): ReactElement {
                     : "",
                 ]),
               ),
-            );
+            });
           } else if (!hasQueryPrefill) {
             clearFormDraft(DRAFT_STORAGE_KEY);
           }
         }
+        setPersistReady(true);
       } catch (error) {
         if (!cancelled) {
           setCatalogsError(formatCaughtError(error));
@@ -551,10 +554,10 @@ export function AdminStructuredUploadPage(): ReactElement {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [form]);
 
   useEffect(() => {
-    const trimmed = tableName.trim();
+    const trimmed = values.tableName.trim();
     if (!trimmed) {
       setColumns([]);
       setColumnsError(null);
@@ -596,27 +599,19 @@ export function AdminStructuredUploadPage(): ReactElement {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [tableName]);
+  }, [values.tableName]);
 
   const schema = useMemo(
-    () => catalogs.find((item) => item.catalog === selectedCatalog) ?? null,
-    [catalogs, selectedCatalog],
+    () => catalogs.find((item) => item.catalog === values.catalog) ?? null,
+    [catalogs, values.catalog],
   );
-
-  function handleCatalogChange(catalog: string): void {
-    setSelectedCatalog(catalog);
-    setSubmitError(null);
-    const next = catalogs.find((item) => item.catalog === catalog);
-    setExpressions(
-      new Map((next?.fields ?? []).map((field) => [field.name, ""])),
-    );
-  }
 
   async function handlePreview(): Promise<void> {
     if (!schema) {
       return;
     }
-    const sent = nonEmptyExpressions(expressions);
+    const current = form.getFieldsValue();
+    const sent = nonEmptyExpressions(current.expressions);
     setPreviewing(true);
     setSubmitError(null);
     clearPreview();
@@ -626,9 +621,9 @@ export function AdminStructuredUploadPage(): ReactElement {
         client: adminClient,
         body: {
           catalog: schema.catalog,
-          table_name: tableName.trim(),
+          table_name: current.tableName.trim(),
           expressions: sent,
-          row_filter: rowFilter.trim() || null,
+          row_filter: current.rowFilter.trim() || null,
         },
       });
       if (response.error) {
@@ -671,14 +666,11 @@ export function AdminStructuredUploadPage(): ReactElement {
     }
   }
 
-  async function handleSubmit(
-    event: SubmitEvent<HTMLFormElement>,
-  ): Promise<void> {
-    event.preventDefault();
+  async function handleFinish(current: StructuredUploadDraft): Promise<void> {
     if (!schema) {
       return;
     }
-    if (!tableName.trim()) {
+    if (!current.tableName.trim()) {
       setSubmitError("Table name is required.");
       return;
     }
@@ -686,14 +678,18 @@ export function AdminStructuredUploadPage(): ReactElement {
       .filter(
         (field) =>
           field.required !== false &&
-          !(expressions.get(field.name) ?? "").trim(),
+          !(current.expressions[field.name] ?? "").trim(),
       )
       .map((field) => field.name);
     if (missing.length > 0) {
       setSubmitError(`Required fields: ${missing.join(", ")}`);
       return;
     }
-    if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 500_000) {
+    if (
+      !Number.isInteger(current.batchSize) ||
+      current.batchSize < 1 ||
+      current.batchSize > 500_000
+    ) {
       setSubmitError("Batch size must be an integer between 1 and 500000.");
       return;
     }
@@ -708,12 +704,12 @@ export function AdminStructuredUploadPage(): ReactElement {
           catalog: schema.catalog,
           params: buildUploadParams(
             schema,
-            tableName,
-            expressions,
-            batchSize,
-            rowFilter,
+            current.tableName,
+            current.expressions,
+            current.batchSize,
+            current.rowFilter,
           ),
-          action_description: `structured upload ${schema.catalog} from ${tableName.trim()}`,
+          action_description: `structured upload ${schema.catalog} from ${current.tableName.trim()}`,
         },
       });
       if (response.error) {
@@ -723,10 +719,10 @@ export function AdminStructuredUploadPage(): ReactElement {
       setHistory(
         pushHistory({
           catalog: schema.catalog,
-          tableName: tableName.trim(),
-          expressions: Object.fromEntries(expressions),
-          batchSize,
-          rowFilter,
+          tableName: current.tableName.trim(),
+          expressions: current.expressions,
+          batchSize: current.batchSize,
+          rowFilter: current.rowFilter,
         }),
       );
       clearFormDraft(DRAFT_STORAGE_KEY);
@@ -740,103 +736,6 @@ export function AdminStructuredUploadPage(): ReactElement {
   }
 
   const busy = submitting || previewing;
-  const draftValue: StructuredUploadDraft = {
-    catalog: selectedCatalog,
-    tableName,
-    expressions: Object.fromEntries(expressions),
-    batchSize,
-    rowFilter,
-  };
-  const fields: ReactNode[] = [
-    <FormField
-      key="catalog"
-      kind="select"
-      id="catalog"
-      label="Catalog"
-      value={selectedCatalog}
-      placeholder="Select a catalog…"
-      options={catalogs.map((item) => ({
-        value: item.catalog,
-        label: item.title,
-      }))}
-      onChange={handleCatalogChange}
-    />,
-    <FormTableSearchField
-      key="tableName"
-      label="Table name"
-      value={tableName}
-      onChange={(next) => {
-        setTableName(next);
-        setSubmitError(null);
-      }}
-    />,
-    <FormField
-      key="rowFilter"
-      kind="text"
-      id="row_filter"
-      label="Row filter"
-      value={rowFilter}
-      placeholder="mag < 15 AND survey = 'SDSS'"
-      onChange={(next) => {
-        setRowFilter(next);
-        setSubmitError(null);
-      }}
-    />,
-  ];
-  if (schema) {
-    fields.push(
-      <p key="description" className="text-sm text-muted">
-        {schema.description}
-      </p>,
-    );
-    for (const field of schema.fields) {
-      const required = field.required !== false;
-      fields.push(
-        <FormField
-          key={field.name}
-          kind="custom"
-          label={field.name}
-          hint={fieldHint(field)}
-          optional={!required}
-          error={previewErrors.get(field.name) ?? null}
-        >
-          <ExpressionEditor
-            ariaLabel={field.name}
-            value={expressions.get(field.name) ?? ""}
-            disabled={busy}
-            onChange={(value) => {
-              setExpressions((current) => {
-                const next = new Map(current);
-                next.set(field.name, value);
-                return next;
-              });
-              setPreviewErrors((current) => {
-                const next = new Map(current);
-                next.delete(field.name);
-                return next;
-              });
-            }}
-          />
-        </FormField>,
-      );
-    }
-    fields.push(
-      <Accordion key="advanced" title="Advanced settings">
-        <FormField
-          kind="number"
-          id="batch_size"
-          label="Batch size"
-          value={batchSizeInput}
-          min={1}
-          max={500_000}
-          required
-          onChange={(next) => {
-            setBatchSizeInput(next);
-          }}
-        />
-      </Accordion>,
-    );
-  }
 
   return (
     <div className="w-full">
@@ -859,55 +758,135 @@ export function AdminStructuredUploadPage(): ReactElement {
       {!catalogsLoading && !catalogsError ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start w-full">
           <Form
-            fields={fields}
-            actions={
-              <>
-                <Button
-                  type="button"
-                  disabled={busy || !selectedCatalog || !tableName.trim()}
-                  onClick={() => {
-                    void handlePreview();
-                  }}
-                >
-                  {previewing ? (
-                    <Loading inline message="Loading preview..." />
-                  ) : (
-                    <>
-                      <MdVisibility className="w-4 h-4 mr-1" />
-                      Preview a batch
-                    </>
-                  )}
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={busy || !selectedCatalog || !tableName.trim()}
-                >
-                  {submitting ? (
-                    "Starting…"
-                  ) : (
-                    <>
-                      <MdPlayArrow className="w-4 h-4 mr-1" />
-                      Start
-                    </>
-                  )}
-                </Button>
-              </>
-            }
+            form={form}
+            initialValues={DEFAULTS}
             busy={busy}
             error={submitError}
-            onSubmit={(event) => {
-              void handleSubmit(event);
+            persist={{
+              key: DRAFT_STORAGE_KEY,
+              schema: PREFILL_SCHEMA,
+              normalize: normalizeStructuredUploadDraft,
+              isEmpty: isEmptyStructuredUploadDraft,
+              load: false,
+              enabled: persistReady,
+              queryParamPrefixes: [EXPRESSION_QUERY_PREFIX],
+              extraQueryParams: buildStructuredUploadExtraQueryParams,
             }}
-            draftKey={DRAFT_STORAGE_KEY}
-            draftValue={draftValue}
-            isEmptyDraft={isEmptyStructuredUploadDraft}
-            querySchema={PREFILL_SCHEMA}
-            queryParamPrefixes={[EXPRESSION_QUERY_PREFIX]}
-            buildExtraQueryParams={buildStructuredUploadExtraQueryParams}
-          />
+            onValuesChange={() => {
+              setSubmitError(null);
+            }}
+            onFinish={(current) => {
+              void handleFinish(current);
+            }}
+          >
+            <Form.Item name="catalog" label="Catalog">
+              <select
+                className={formControlClassName}
+                onChange={(event) => {
+                  const next = catalogs.find(
+                    (item) => item.catalog === event.target.value,
+                  );
+                  form.setFieldValue(
+                    "expressions",
+                    emptyExpressionsForCatalog(next),
+                  );
+                  clearPreview();
+                }}
+              >
+                <option value="">Select a catalog…</option>
+                {catalogs.map((item) => (
+                  <option key={item.catalog} value={item.catalog}>
+                    {item.title}
+                  </option>
+                ))}
+              </select>
+            </Form.Item>
+            <FormTableSearchField label="Table name" />
+            <Form.Item name="rowFilter" label="Row filter">
+              <input
+                className={formControlClassName}
+                placeholder="mag < 15 AND survey = 'SDSS'"
+              />
+            </Form.Item>
+            {schema ? (
+              <>
+                <p className="text-sm text-muted">{schema.description}</p>
+                {schema.fields.map((field) => {
+                  const required = field.required !== false;
+                  return (
+                    <Form.Item
+                      key={field.name}
+                      label={field.name}
+                      hint={fieldHint(field)}
+                      optional={!required}
+                      error={previewErrors.get(field.name) ?? null}
+                    >
+                      <ExpressionEditor
+                        ariaLabel={field.name}
+                        value={values.expressions[field.name] ?? ""}
+                        disabled={busy}
+                        onChange={(value) => {
+                          form.setFieldValue("expressions", {
+                            ...values.expressions,
+                            [field.name]: value,
+                          });
+                          setPreviewErrors((current) => {
+                            const next = new Map(current);
+                            next.delete(field.name);
+                            return next;
+                          });
+                        }}
+                      />
+                    </Form.Item>
+                  );
+                })}
+                <Accordion title="Advanced settings">
+                  <Form.Item name="batchSize" label="Batch size">
+                    <DecimalInput
+                      inputMode="numeric"
+                      min={1}
+                      max={500_000}
+                      required
+                    />
+                  </Form.Item>
+                </Accordion>
+              </>
+            ) : null}
+            <Form.Actions>
+              <Button
+                type="button"
+                disabled={busy || !values.catalog || !values.tableName.trim()}
+                onClick={() => {
+                  void handlePreview();
+                }}
+              >
+                {previewing ? (
+                  <Loading inline message="Loading preview..." />
+                ) : (
+                  <>
+                    <MdVisibility className="w-4 h-4 mr-1" />
+                    Preview a batch
+                  </>
+                )}
+              </Button>
+              <Button
+                type="submit"
+                disabled={busy || !values.catalog || !values.tableName.trim()}
+              >
+                {submitting ? (
+                  "Starting…"
+                ) : (
+                  <>
+                    <MdPlayArrow className="w-4 h-4 mr-1" />
+                    Start
+                  </>
+                )}
+              </Button>
+            </Form.Actions>
+          </Form>
 
           <TableColumnsPanel
-            tableName={tableName}
+            tableName={values.tableName}
             columns={columns}
             loading={columnsLoading}
             error={columnsError}
