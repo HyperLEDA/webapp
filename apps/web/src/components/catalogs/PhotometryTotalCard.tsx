@@ -75,12 +75,10 @@ function seriesFromMeasurements(
 export function PhotometryTotalCard({
   catalogs,
   pgc,
-  anchorId,
   className,
 }: {
   catalogs: Catalogs;
   pgc: number;
-  anchorId?: string;
   className?: string;
 }): ReactElement {
   const observed = catalogs.photometry ?? [];
@@ -137,7 +135,6 @@ export function PhotometryTotalCard({
     <CatalogCard
       title="Total photometry"
       variant="block"
-      anchorId={anchorId}
       originalDataSql={hasData ? photometryTotalSqlQuery(pgc) : undefined}
       className={className}
     >

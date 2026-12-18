@@ -40,13 +40,11 @@ export function IdentityCard({
   pgc,
   catalogs,
   schema,
-  anchorId,
   className,
 }: {
   pgc: number;
   catalogs: Catalogs;
   schema: Schema;
-  anchorId?: string;
   className?: string;
 }): ReactElement {
   const name = catalogs.designation?.name || `PGC ${pgc}`;
@@ -70,7 +68,6 @@ export function IdentityCard({
       title={name}
       actions={identityActions}
       originalDataSql={distance ? distanceSqlQuery(pgc) : undefined}
-      anchorId={anchorId}
       className={className}
     >
       <Field label="PGC">{pgc}</Field>

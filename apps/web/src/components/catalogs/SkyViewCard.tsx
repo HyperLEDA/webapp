@@ -83,11 +83,9 @@ function fovForGeometry(geometry: Geometry | null | undefined): number {
 
 export function SkyViewCard({
   catalogs,
-  anchorId,
   className,
 }: {
   catalogs: Catalogs;
-  anchorId?: string;
   className?: string;
 }): ReactElement {
   const coordinates = catalogs.coordinates;
@@ -101,12 +99,7 @@ export function SkyViewCard({
   const fov = fovForGeometry(catalogs.geometry);
 
   return (
-    <CatalogCard
-      title="Sky view"
-      variant="block"
-      anchorId={anchorId}
-      className={className}
-    >
+    <CatalogCard title="Sky view" variant="block" className={className}>
       {hasCoordinates && ra !== undefined && dec !== undefined ? (
         <SkyViewer
           ra={ra}

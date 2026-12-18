@@ -12,18 +12,16 @@ function renderNoteSourceHint(note: NoteEntry): string {
 
 export function NotesCard({
   catalogs,
-  anchorId,
   className,
 }: {
   catalogs: Catalogs;
-  anchorId?: string;
   className?: string;
 }): ReactElement | null {
   const notes = catalogs.notes;
   if (!notes?.length) return null;
 
   return (
-    <CatalogCard title="Notes" anchorId={anchorId} className={className}>
+    <CatalogCard title="Notes" className={className}>
       {notes.map((note, i) => (
         <Field
           key={`${note.source.bibcode}-${i}`}

@@ -108,12 +108,10 @@ function EllipseColumn({
 export function GeometryCard({
   catalogs,
   pgc,
-  anchorId,
   className,
 }: {
   catalogs: Catalogs;
   pgc: number;
-  anchorId?: string;
   className?: string;
 }): ReactElement {
   const geometry = catalogs.geometry;
@@ -163,7 +161,6 @@ export function GeometryCard({
       title="Geometry"
       variant="block"
       originalDataSql={hasData ? geometrySqlQuery(pgc) : undefined}
-      anchorId={anchorId}
       className={className}
     >
       {body}

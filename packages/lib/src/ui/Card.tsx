@@ -1,8 +1,6 @@
 import classNames from "classnames";
 import React, { ReactElement, ReactNode } from "react";
-import { useAnchoredElement } from "../hooks/useAnchoredElement";
 import { CardActionsMenu, CardAction } from "./CardActionsMenu";
-import { CardAnchorLink } from "./CardAnchorLink";
 
 export type { CardAction };
 
@@ -89,7 +87,6 @@ export function Card({
   actions,
   headerControls,
   afterChildren,
-  anchorId,
   className,
   variant = "fields",
 }: {
@@ -98,26 +95,20 @@ export function Card({
   actions?: CardAction[];
   headerControls?: ReactNode;
   afterChildren?: ReactNode;
-  anchorId?: string;
   className?: string;
   variant?: "fields" | "responsive-fields" | "block";
 }): ReactElement {
-  const { ref, highlighted } = useAnchoredElement(anchorId ?? "");
   const cardActions = actions ?? [];
   const hasActions = cardActions.length > 0;
-  const hasHeaderControls =
-    hasActions || Boolean(headerControls) || Boolean(anchorId);
+  const hasHeaderControls = hasActions || Boolean(headerControls);
   const hasHeader =
     (title !== null && title !== undefined && title !== "") ||
     hasHeaderControls;
 
   return (
     <div
-      ref={anchorId ? ref : undefined}
-      id={anchorId}
       className={classNames(
         "rounded-lg border border-border bg-surface p-3",
-        anchorId && highlighted && "card-anchor-highlight",
         className,
       )}
     >
@@ -131,7 +122,6 @@ export function Card({
         >
           <h3 className="text-base font-semibold min-w-0 flex items-center gap-1.5">
             {title}
-            {anchorId && <CardAnchorLink anchorId={anchorId} />}
           </h3>
           {hasHeaderControls ? (
             <div className="flex shrink-0 items-center gap-0.5">
