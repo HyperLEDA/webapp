@@ -6,22 +6,21 @@ import {
 } from "react-router-dom";
 import { MdMyLocation } from "react-icons/md";
 import { SearchBar } from "../components/ui/Searchbar";
-import {
-  CommonTable,
-  Column,
-  ErrorPage,
-  Loading,
-  Pagination,
-} from "@leda/lib/ui";
 import { PgcObject } from "@leda/lib/clients/backend";
 import {
-  SkyViewer,
+  Button,
+  CommonTable,
+  Column,
   Declination,
+  ErrorPage,
   Link,
+  Loading,
+  Pagination,
   RightAscension,
+  SkyViewer,
+  Stack,
   type SkyViewerHandle,
 } from "@leda/lib/ui";
-import { Button } from "@leda/lib/ui";
 import {
   SearchSectionState,
   useMultiSearch,
@@ -254,7 +253,7 @@ function SearchResults({
   }
 
   return (
-    <div className="space-y-6">
+    <Stack gap="xl">
       {skyView ? (
         <SkyViewer
           ref={aladinRef}
@@ -269,7 +268,7 @@ function SearchResults({
         />
       ) : null}
       {sections.map((section) => (
-        <section key={section.id} className="space-y-3">
+        <Stack as="section" key={section.id} gap="sm">
           <h2 className="text-xl font-semibold">{section.title}</h2>
           <SearchSectionContent
             section={section}
@@ -279,9 +278,9 @@ function SearchResults({
             onLocate={handleLocate}
             onPageChange={handlePageChange}
           />
-        </section>
+        </Stack>
       ))}
-    </div>
+    </Stack>
   );
 }
 

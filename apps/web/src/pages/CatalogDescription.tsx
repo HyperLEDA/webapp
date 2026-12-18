@@ -8,6 +8,7 @@ import {
   ErrorPage,
   Link,
   Markdown,
+  Stack,
   type Column,
 } from "@leda/lib/ui";
 import { getCatalog } from "./docs";
@@ -66,12 +67,12 @@ export function CatalogDescriptionPage(): ReactElement {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <Stack gap="md">
       <Card
         title={catalog.title}
         variant="block"
         headerControls={
-          <div className="flex items-center gap-2">
+          <Stack direction="row" align="center" gap="sm">
             <TapTableName table={catalog.table} />
             <RouterLink
               to={`/sql?q=${encodeURIComponent(exampleRowsQuery(catalog.table))}`}
@@ -80,7 +81,7 @@ export function CatalogDescriptionPage(): ReactElement {
               Example rows
               <MdNorthEast size={14} />
             </RouterLink>
-          </div>
+          </Stack>
         }
       >
         <Markdown blocks>{catalog.markdown}</Markdown>
@@ -94,6 +95,6 @@ export function CatalogDescriptionPage(): ReactElement {
           UCD: column.ucd ? `\`${column.ucd}\`` : "",
         }))}
       />
-    </div>
+    </Stack>
   );
 }

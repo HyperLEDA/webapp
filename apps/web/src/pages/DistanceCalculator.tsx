@@ -2,7 +2,13 @@ import { FormEvent, ReactElement, useEffect, useState } from "react";
 import { calculateDistance } from "@leda/lib/clients/backend";
 import { backendClient } from "@leda/lib/clients";
 import { formatApiError, formatCaughtError } from "@leda/lib/tap";
-import { Button, CommonTable, Quantity, QuantityWithError } from "@leda/lib/ui";
+import {
+  Button,
+  CommonTable,
+  Quantity,
+  QuantityWithError,
+  Stack,
+} from "@leda/lib/ui";
 import {
   formatCoordinateInspectSummary,
   inspectCoordinateQuery,
@@ -133,7 +139,7 @@ export function DistanceCalculatorPage(): ReactElement {
   }));
 
   return (
-    <div className="max-w-3xl flex flex-col gap-6">
+    <Stack gap="xl" className="max-w-3xl">
       <div>
         <h2 className="text-3xl font-bold mb-4">Distance calculator</h2>
         <p className="text-sm text-muted">
@@ -145,72 +151,74 @@ export function DistanceCalculatorPage(): ReactElement {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="coordinates" className="block mb-1 text-subtle">
-            Coordinates (J2000)
-          </label>
-          <input
-            id="coordinates"
-            type="text"
-            required
-            value={coordinatesInput}
-            onChange={(event) => setCoordinatesInput(event.target.value)}
-            placeholder="171.145 +12.674"
-            className={inputClassName}
-            disabled={calculating}
-          />
-          {coordinateHint ? (
-            <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
+      <form onSubmit={handleSubmit}>
+        <Stack gap="md">
+          <div>
+            <label htmlFor="coordinates" className="block mb-1 text-subtle">
+              Coordinates (J2000)
+            </label>
+            <input
+              id="coordinates"
+              type="text"
+              required
+              value={coordinatesInput}
+              onChange={(event) => setCoordinatesInput(event.target.value)}
+              placeholder="171.145 +12.674"
+              className={inputClassName}
+              disabled={calculating}
+            />
+            {coordinateHint ? (
+              <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
+            ) : null}
+          </div>
+
+          <div>
+            <label htmlFor="redshift" className="block mb-1 text-subtle">
+              Heliocentric redshift z
+            </label>
+            <input
+              id="redshift"
+              type="text"
+              inputMode="decimal"
+              required
+              value={redshiftInput}
+              onChange={(event) => setRedshiftInput(event.target.value)}
+              placeholder="0.00382"
+              className={inputClassName}
+              disabled={calculating}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="redshift-error" className="block mb-1 text-subtle">
+              Redshift uncertainty e_z
+            </label>
+            <input
+              id="redshift-error"
+              type="text"
+              inputMode="decimal"
+              value={redshiftErrorInput}
+              onChange={(event) => setRedshiftErrorInput(event.target.value)}
+              placeholder="0"
+              className={inputClassName}
+              disabled={calculating}
+            />
+          </div>
+
+          <Button type="submit" disabled={calculating}>
+            {calculating ? "Calculating…" : "Calculate"}
+          </Button>
+
+          {calculateError ? (
+            <p className="text-danger text-sm" role="alert">
+              {calculateError}
+            </p>
           ) : null}
-        </div>
-
-        <div>
-          <label htmlFor="redshift" className="block mb-1 text-subtle">
-            Heliocentric redshift z
-          </label>
-          <input
-            id="redshift"
-            type="text"
-            inputMode="decimal"
-            required
-            value={redshiftInput}
-            onChange={(event) => setRedshiftInput(event.target.value)}
-            placeholder="0.00382"
-            className={inputClassName}
-            disabled={calculating}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="redshift-error" className="block mb-1 text-subtle">
-            Redshift uncertainty e_z
-          </label>
-          <input
-            id="redshift-error"
-            type="text"
-            inputMode="decimal"
-            value={redshiftErrorInput}
-            onChange={(event) => setRedshiftErrorInput(event.target.value)}
-            placeholder="0"
-            className={inputClassName}
-            disabled={calculating}
-          />
-        </div>
-
-        <Button type="submit" disabled={calculating}>
-          {calculating ? "Calculating…" : "Calculate"}
-        </Button>
-
-        {calculateError ? (
-          <p className="text-danger text-sm" role="alert">
-            {calculateError}
-          </p>
-        ) : null}
+        </Stack>
       </form>
 
       {solutions ? (
-        <div className="flex flex-col gap-4">
+        <Stack gap="md">
           <h3 className="text-xl font-semibold">Results</h3>
           {solutions.length === 0 ? (
             <p className="text-muted text-sm" role="status">
@@ -251,8 +259,8 @@ export function DistanceCalculatorPage(): ReactElement {
               />
             </>
           )}
-        </div>
+        </Stack>
       ) : null}
-    </div>
+    </Stack>
   );
 }

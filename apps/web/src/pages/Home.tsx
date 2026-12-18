@@ -1,5 +1,5 @@
 import { ReactElement, useEffect } from "react";
-import { AppTooltip, Link } from "@leda/lib/ui";
+import { AppTooltip, Grid, Link } from "@leda/lib/ui";
 
 type SearchExample = {
   label: string;
@@ -53,7 +53,12 @@ export function HomePage(): ReactElement {
   return (
     <div className="mx-auto mt-8 max-w-4xl">
       <h2 className="mb-3 text-sm font-medium text-muted">Examples</h2>
-      <ul className="grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-3">
+      <Grid
+        as="ul"
+        columns={{ base: 1, sm: 3 }}
+        gap="sm"
+        className="list-none p-0"
+      >
         {searchExamples.map((example) => {
           const card = <SearchExampleCard example={example} />;
           return (
@@ -68,14 +73,16 @@ export function HomePage(): ReactElement {
             </li>
           );
         })}
-        <li className="min-w-0 sm:col-span-3">
-          <Link href="/sql" className={`${cardClassName} border-dashed`}>
-            <span className="text-sm text-primary">
-              Need a more complicated search? You can use SQL.
-            </span>
-          </Link>
-        </li>
-      </ul>
+        <Grid.Item span={{ sm: 3 }}>
+          <li className="min-w-0">
+            <Link href="/sql" className={`${cardClassName} border-dashed`}>
+              <span className="text-sm text-primary">
+                Need a more complicated search? You can use SQL.
+              </span>
+            </Link>
+          </li>
+        </Grid.Item>
+      </Grid>
     </div>
   );
 }

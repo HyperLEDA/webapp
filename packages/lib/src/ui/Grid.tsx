@@ -4,6 +4,7 @@ import {
   cloneElement,
   isValidElement,
   type CSSProperties,
+  type ElementType,
   type ReactElement,
   type ReactNode,
 } from "react";
@@ -134,12 +135,14 @@ function spanClasses(span: Responsive<ColumnCount>): string {
 }
 
 function GridRoot({
+  as: Component = "div",
   columns,
   templateColumns,
   gap = "md",
   className,
   children,
 }: {
+  as?: ElementType;
   columns?: Responsive<ColumnCount>;
   templateColumns?: string;
   gap?: Space;
@@ -151,7 +154,7 @@ function GridRoot({
     : undefined;
 
   return (
-    <div
+    <Component
       className={classNames(
         "grid",
         gapClassName[gap],
@@ -161,7 +164,7 @@ function GridRoot({
       style={style}
     >
       {children}
-    </div>
+    </Component>
   );
 }
 

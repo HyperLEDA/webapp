@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import type { ReactElement, ReactNode } from "react";
+import type { ElementType, ReactElement, ReactNode } from "react";
 import { gapClassName, type Responsive, type Space } from "./spacing";
 
 type Direction = "row" | "column";
@@ -60,6 +60,7 @@ function directionClasses(
 }
 
 export function Stack({
+  as: Component = "div",
   gap = "md",
   direction = "column",
   align,
@@ -67,6 +68,7 @@ export function Stack({
   className,
   children,
 }: {
+  as?: ElementType;
   gap?: Space;
   direction?: Direction | Responsive<Direction>;
   align?: Align;
@@ -75,7 +77,7 @@ export function Stack({
   children: ReactNode;
 }): ReactElement {
   return (
-    <div
+    <Component
       className={classNames(
         "flex",
         directionClasses(direction),
@@ -86,6 +88,6 @@ export function Stack({
       )}
     >
       {children}
-    </div>
+    </Component>
   );
 }

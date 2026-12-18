@@ -2,7 +2,7 @@ import { ReactElement, useEffect, useLayoutEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { TapSyncResponse } from "@leda/lib/clients/backend";
 import { config } from "@leda/lib/config";
-import { CatalogSqlPanel, Link } from "@leda/lib/ui";
+import { CatalogSqlPanel, Link, Stack } from "@leda/lib/ui";
 import { parseSqlPermalink } from "@leda/lib/tap";
 import { queryTap, tapBaseUrl } from "../lib/tapQuery";
 
@@ -37,7 +37,7 @@ export function SqlQueryPage(): ReactElement {
     "w-full rounded-lg border border-dashed border-border bg-surface p-3 text-left transition-colors hover:border-accent";
 
   return (
-    <div className="flex flex-col gap-4">
+    <Stack gap="md">
       <CatalogSqlPanel
         sql={sqlDraft}
         onSqlChange={setSqlDraft}
@@ -45,7 +45,7 @@ export function SqlQueryPage(): ReactElement {
         onQueryRun={handleQueryRun}
         executeQuery={executeTapQuery}
         idleNotices={
-          <div className="flex flex-col gap-4">
+          <Stack gap="md">
             <Link href="/overview" className={noticeClassName}>
               <span className="text-sm text-primary">
                 For table and column descriptions, go to Overview.
@@ -58,9 +58,9 @@ export function SqlQueryPage(): ReactElement {
             >
               <span className="text-sm text-primary">Queries use ADQL.</span>
             </Link>
-          </div>
+          </Stack>
         }
       />
-    </div>
+    </Stack>
   );
 }

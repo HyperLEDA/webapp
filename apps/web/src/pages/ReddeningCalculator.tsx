@@ -7,7 +7,7 @@ import {
 } from "@leda/lib/clients/backend";
 import { backendClient } from "@leda/lib/clients";
 import { formatApiError, formatCaughtError } from "@leda/lib/tap";
-import { Button, CommonTable, Loading } from "@leda/lib/ui";
+import { Button, CommonTable, Loading, Stack } from "@leda/lib/ui";
 import {
   formatCoordinateInspectSummary,
   inspectCoordinateQuery,
@@ -143,7 +143,7 @@ export function ReddeningCalculatorPage(): ReactElement {
   }));
 
   return (
-    <div className="max-w-3xl flex flex-col gap-6">
+    <Stack gap="xl" className="max-w-3xl">
       <div>
         <h2 className="text-3xl font-bold mb-4">Reddening calculator</h2>
         <p className="text-sm text-muted">
@@ -163,59 +163,61 @@ export function ReddeningCalculatorPage(): ReactElement {
           No photometric systems are available for reddening calculation.
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="photsys" className="block mb-1 text-subtle">
-              Photometric system
-            </label>
-            <select
-              id="photsys"
-              value={photsys}
-              onChange={(event) => setPhotsys(event.target.value)}
-              className={inputClassName}
-              disabled={calculating}
-            >
-              {systems.map((system) => (
-                <option key={system.id} value={system.id}>
-                  {system.description}
-                </option>
-              ))}
-            </select>
-          </div>
+        <form onSubmit={handleSubmit}>
+          <Stack gap="md">
+            <div>
+              <label htmlFor="photsys" className="block mb-1 text-subtle">
+                Photometric system
+              </label>
+              <select
+                id="photsys"
+                value={photsys}
+                onChange={(event) => setPhotsys(event.target.value)}
+                className={inputClassName}
+                disabled={calculating}
+              >
+                {systems.map((system) => (
+                  <option key={system.id} value={system.id}>
+                    {system.description}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div>
-            <label htmlFor="coordinates" className="block mb-1 text-subtle">
-              Coordinates (J2000)
-            </label>
-            <input
-              id="coordinates"
-              type="text"
-              required
-              value={coordinatesInput}
-              onChange={(event) => setCoordinatesInput(event.target.value)}
-              placeholder="189.0866 +25.9875"
-              className={inputClassName}
-              disabled={calculating}
-            />
-            {coordinateHint ? (
-              <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
+            <div>
+              <label htmlFor="coordinates" className="block mb-1 text-subtle">
+                Coordinates (J2000)
+              </label>
+              <input
+                id="coordinates"
+                type="text"
+                required
+                value={coordinatesInput}
+                onChange={(event) => setCoordinatesInput(event.target.value)}
+                placeholder="189.0866 +25.9875"
+                className={inputClassName}
+                disabled={calculating}
+              />
+              {coordinateHint ? (
+                <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
+              ) : null}
+            </div>
+
+            <Button type="submit" disabled={calculating}>
+              {calculating ? "Calculating…" : "Calculate"}
+            </Button>
+
+            {calculateError ? (
+              <p className="text-danger text-sm" role="alert">
+                {calculateError}
+              </p>
             ) : null}
-          </div>
-
-          <Button type="submit" disabled={calculating}>
-            {calculating ? "Calculating…" : "Calculate"}
-          </Button>
-
-          {calculateError ? (
-            <p className="text-danger text-sm" role="alert">
-              {calculateError}
-            </p>
-          ) : null}
+          </Stack>
         </form>
       )}
 
       {result ? (
-        <div className="flex flex-col gap-4">
+        <Stack gap="md">
           <div>
             <h3 className="text-xl font-semibold mb-2">Results</h3>
             <p className="text-primary">E(B-V) = {formatNumber(result.ebv)}</p>
@@ -259,8 +261,8 @@ export function ReddeningCalculatorPage(): ReactElement {
             ]}
             data={filterRows}
           />
-        </div>
+        </Stack>
       ) : null}
-    </div>
+    </Stack>
   );
 }
