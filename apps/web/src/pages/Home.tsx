@@ -53,11 +53,11 @@ export function HomePage(): ReactElement {
   return (
     <div className="mx-auto mt-8 max-w-4xl">
       <h2 className="mb-3 text-sm font-medium text-muted">Examples</h2>
-      <Grid as="ul" columns={{ base: 1, sm: 3 }} className="list-none p-0">
+      <Grid columns={{ base: 1, sm: 3 }}>
         {searchExamples.map((example) => {
           const card = <SearchExampleCard example={example} />;
           return (
-            <li key={example.query} className="min-w-0">
+            <div key={example.query} className="min-w-0">
               {example.hint ? (
                 <AppTooltip content={example.hint} placement="top">
                   <div className="h-full">{card}</div>
@@ -65,17 +65,15 @@ export function HomePage(): ReactElement {
               ) : (
                 card
               )}
-            </li>
+            </div>
           );
         })}
         <Grid.Item span={{ sm: 3 }}>
-          <li className="min-w-0">
-            <Link href="/sql" className={`${cardClassName} border-dashed`}>
-              <span className="text-sm text-primary">
-                Need a more complicated search? You can use SQL.
-              </span>
-            </Link>
-          </li>
+          <Link href="/sql" className={`${cardClassName} border-dashed`}>
+            <span className="text-sm text-primary">
+              Need a more complicated search? You can use SQL.
+            </span>
+          </Link>
         </Grid.Item>
       </Grid>
     </div>

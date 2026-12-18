@@ -154,7 +154,7 @@ export function ReddeningCalculatorPage(): ReactElement {
   }));
 
   return (
-    <Stack className="max-w-3xl">
+    <Stack>
       <div>
         <h2 className="text-3xl font-bold mb-4">Reddening calculator</h2>
         <p className="text-sm text-muted">

@@ -146,7 +146,7 @@ export function DistanceCalculatorPage(): ReactElement {
   }));
 
   return (
-    <Stack className="max-w-3xl">
+    <Stack>
       <div>
         <h2 className="text-3xl font-bold mb-4">Distance calculator</h2>
         <p className="text-sm text-muted">

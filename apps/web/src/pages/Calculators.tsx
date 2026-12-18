@@ -22,16 +22,14 @@ export function CalculatorsPage(): ReactElement {
   }, []);
 
   return (
-    <div className="max-w-3xl">
-      <h2 className="text-3xl font-bold mb-4">Calculators</h2>
-      <Stack as="ul">
-        {calculators.map((calculator) => (
-          <li key={calculator.to}>
-            <Link href={calculator.to}>{calculator.title}</Link>
-            <p className="text-sm text-muted mt-1">{calculator.description}</p>
-          </li>
-        ))}
-      </Stack>
-    </div>
+    <Stack>
+      <h2 className="text-3xl font-bold">Calculators</h2>
+      {calculators.map((calculator) => (
+        <div key={calculator.to}>
+          <Link href={calculator.to}>{calculator.title}</Link>
+          <p className="text-sm text-muted mt-1">{calculator.description}</p>
+        </div>
+      ))}
+    </Stack>
   );
 }

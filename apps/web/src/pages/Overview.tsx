@@ -18,15 +18,15 @@ export function OverviewPage(): ReactElement {
         <Markdown blocks>{description}</Markdown>
       </Card>
       <Card variant="block">
-        <Stack as="ul">
+        <Stack>
           {catalogs.map((entry) => (
-            <li key={entry.catalog}>
+            <div key={entry.catalog}>
               <Stack direction="row" align="start" justify="between">
                 <Link href={`/overview/${entry.catalog}`}>{entry.title}</Link>
                 <TapTableName table={entry.table} />
               </Stack>
               <p className="text-sm text-muted mt-0.5">{entry.description}</p>
-            </li>
+            </div>
           ))}
         </Stack>
       </Card>

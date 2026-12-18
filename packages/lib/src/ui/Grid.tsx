@@ -3,8 +3,6 @@ import {
   Children,
   cloneElement,
   isValidElement,
-  type CSSProperties,
-  type ElementType,
   type ReactElement,
   type ReactNode,
 } from "react";
@@ -135,43 +133,29 @@ function spanClasses(span: Responsive<ColumnCount>): string {
 }
 
 function GridRoot({
-  as: Component = "div",
   columns,
-  templateColumns,
-  className,
   children,
 }: {
-  as?: ElementType;
   columns?: Responsive<ColumnCount>;
-  templateColumns?: string;
-  className?: string;
   children: ReactNode;
 }): ReactElement {
-  const style: CSSProperties | undefined = templateColumns
-    ? { gridTemplateColumns: templateColumns }
-    : undefined;
-
   return (
-    <Component
+    <div
       className={classNames(
         "grid gap-4",
         columns && columnCountClasses(columns),
-        className,
       )}
-      style={style}
     >
       {children}
-    </Component>
+    </div>
   );
 }
 
 function GridItem({
   span,
-  className,
   children,
 }: {
   span?: Responsive<ColumnCount>;
-  className?: string;
   children: ReactNode;
 }): ReactElement | null {
   const child = Children.toArray(children).find((node) =>
@@ -186,7 +170,6 @@ function GridItem({
     className: classNames(
       "min-w-0",
       span && spanClasses(span),
-      className,
       child.props.className,
     ),
   });

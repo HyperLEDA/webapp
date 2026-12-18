@@ -268,7 +268,7 @@ function SearchResults({
         />
       ) : null}
       {sections.map((section) => (
-        <Stack as="section" key={section.id}>
+        <Stack key={section.id}>
           <h2 className="text-xl font-semibold">{section.title}</h2>
           <SearchSectionContent
             section={section}
