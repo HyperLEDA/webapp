@@ -240,6 +240,9 @@ type AladinInstance = {
     event: "objectClicked",
     callback: (object: AladinSource | null) => void,
   ) => void;
+  view: {
+    fixLayoutDimensions: () => void;
+  };
 };
 
 type AladinGraphicOverlay = {
@@ -463,53 +466,35 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         return undefined;
       }
 
-      function applyView(): void {
+      function syncLayoutAndView(): void {
         const current = aladinRef.current;
-        if (!current) {
-          return;
-        }
-        current.setFov(viewRef.current.fov);
-        current.gotoRaDec(viewRef.current.ra, viewRef.current.dec);
-      }
-
-      applyView();
-
-      let settled = false;
-      const observer = new ResizeObserver(() => {
-        if (settled || host.clientWidth < 32 || host.clientHeight < 32) {
-          return;
-        }
-        settled = true;
-        applyView();
-        observer.disconnect();
-      });
-      observer.observe(host);
-
-      function settleAfterPaint(): void {
         const node = aladinDivRef.current;
         if (
-          settled ||
+          !current ||
           node === null ||
           node.clientWidth < 32 ||
           node.clientHeight < 32
         ) {
           return;
         }
-        settled = true;
-        applyView();
-        observer.disconnect();
+        current.view.fixLayoutDimensions();
+        current.setFov(viewRef.current.fov);
+        current.gotoRaDec(viewRef.current.ra, viewRef.current.dec);
       }
 
-      const frame = window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(settleAfterPaint);
+      syncLayoutAndView();
+
+      const observer = new ResizeObserver(() => {
+        syncLayoutAndView();
       });
-      const timer = window.setTimeout(() => {
-        settleAfterPaint();
-        applyView();
-      }, 100);
+      observer.observe(host);
+
+      const frame = window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(syncLayoutAndView);
+      });
+      const timer = window.setTimeout(syncLayoutAndView, 100);
 
       return () => {
-        settled = true;
         window.cancelAnimationFrame(frame);
         window.clearTimeout(timer);
         observer.disconnect();
@@ -525,7 +510,10 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     ]);
 
     return (
-      <div ref={containerRef} className="flex h-full min-h-0 flex-col gap-2">
+      <div
+        ref={containerRef}
+        className="flex h-full min-h-0 flex-1 flex-col gap-2"
+      >
         <SkyLegend
           entries={legendEntries}
           hiddenLabels={hiddenLabels}

@@ -13,11 +13,15 @@ import { MdKeyboardArrowDown } from "react-icons/md";
 interface CollapsibleCellProps {
   children: ReactNode;
   resetKey: string;
+  collapsedMaxHeightClassName?: string;
+  contentClassName?: string;
 }
 
 export function CollapsibleCell({
   children,
   resetKey,
+  collapsedMaxHeightClassName = "max-h-[6.25rem]",
+  contentClassName = "text-sm break-words whitespace-pre-wrap",
 }: CollapsibleCellProps): ReactElement {
   const contentRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -73,8 +77,10 @@ export function CollapsibleCell({
         ref={contentRef}
         onFocusCapture={handleFocusIn}
         className={classNames(
-          "min-w-0 text-sm break-words whitespace-pre-wrap",
-          !expanded && "max-h-[6.25rem] overflow-hidden",
+          "min-w-0",
+          contentClassName,
+          !expanded && collapsedMaxHeightClassName,
+          !expanded && "overflow-hidden",
         )}
       >
         {children}

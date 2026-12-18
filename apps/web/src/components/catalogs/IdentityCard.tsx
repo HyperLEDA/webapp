@@ -1,7 +1,13 @@
 import { ReactElement } from "react";
 import { MdOpenInNew } from "react-icons/md";
 import { Catalogs, Schema } from "@leda/lib/clients/backend";
-import { Hint, Link, Quantity, QuantityWithError } from "@leda/lib/ui";
+import {
+  CollapsibleCell,
+  Hint,
+  Link,
+  Quantity,
+  QuantityWithError,
+} from "@leda/lib/ui";
 import hubbleSequence from "../../lib/astronomy/hubbleSequence.json";
 import {
   bibcodeMarkdownSelect,
@@ -77,24 +83,33 @@ export function IdentityCard({
       {catalogs.additional_designations &&
         catalogs.additional_designations.length > 0 && (
           <Field label="Also known as">
-            <ul className="list-none grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
-              {catalogs.additional_designations.map((d, i) => (
-                <li key={i} className="flex items-center gap-2 min-w-0">
-                  <span>{d.name}</span>
-                  <Hint
-                    hintContent={
-                      <span>
-                        <Link href={getSourceLink(d.source.bibcode)} external>
-                          {d.source.bibcode}
-                        </Link>
-                        {`. ${d.source.title}. ${d.source.authors.join(", ")}. ${d.source.year}`}
-                      </span>
-                    }
-                    className="gap-1"
-                  />
-                </li>
-              ))}
-            </ul>
+            <CollapsibleCell
+              resetKey={`${pgc}:${catalogs.additional_designations.length}`}
+              collapsedMaxHeightClassName="max-h-24"
+              contentClassName="text-base"
+            >
+              <ul className="list-none grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
+                {catalogs.additional_designations.map((d, i) => (
+                  <li key={i} className="flex items-center gap-2 min-w-0">
+                    <span>{d.name}</span>
+                    <Hint
+                      hintContent={
+                        <span>
+                          <Link
+                            href={getSourceLink(d.source.bibcode)}
+                            external
+                          >
+                            {d.source.bibcode}
+                          </Link>
+                          {`. ${d.source.title}. ${d.source.authors.join(", ")}. ${d.source.year}`}
+                        </span>
+                      }
+                      className="gap-1"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </CollapsibleCell>
           </Field>
         )}
       {redshift !== null && redshift !== undefined && (
