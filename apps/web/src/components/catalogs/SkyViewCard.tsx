@@ -1,7 +1,18 @@
 import classNames from "classnames";
-import { ReactElement } from "react";
-import { Catalogs, Geometry } from "@leda/lib/clients/backend";
-import { SkyViewer, type SkyEllipse } from "@leda/lib/ui";
+import { ReactElement, useRef, useState } from "react";
+import {
+  Catalogs,
+  Geometry,
+  PgcObject,
+  querySimple,
+} from "@leda/lib/clients/backend";
+import { backendClient } from "@leda/lib/clients";
+import {
+  SkyViewer,
+  type SkyEllipse,
+  type SkySource,
+  type SkyViewChange,
+} from "@leda/lib/ui";
 import { CatalogCard, CatalogNoData } from "./CatalogCard";
 
 const ARCSEC_PER_DEG = 3600;
@@ -9,6 +20,8 @@ const DEFAULT_FOV_DEG = 0.02;
 const FOV_AXIS_PADDING = 1.5;
 const D25_ELLIPSE_COLOR = "#38bdf8";
 const EFFECTIVE_ELLIPSE_COLOR = "#f59e0b";
+const NEIGHBOR_SOURCE_COLOR = "#84cc16";
+const NEIGHBOR_PAGE_SIZE = 20;
 
 function arcsecToDeg(arcsec: number): number {
   return arcsec / ARCSEC_PER_DEG;
@@ -82,11 +95,42 @@ function fovForGeometry(geometry: Geometry | null | undefined): number {
   return Math.max(DEFAULT_FOV_DEG, 2 * aMaxDeg * FOV_AXIS_PADDING);
 }
 
+function halfDiagonalDeg(fovX: number, fovY: number): number {
+  return 0.5 * Math.hypot(fovX, fovY);
+}
+
+function objectsToNeighborSources(
+  objects: PgcObject[],
+  currentPgc: number,
+): SkySource[] {
+  return objects.flatMap((object) => {
+    if (object.pgc === currentPgc) {
+      return [];
+    }
+    const coordinates = object.catalogs.coordinates;
+    if (coordinates === null || coordinates === undefined) {
+      return [];
+    }
+    return [
+      {
+        ra: coordinates.equatorial.ra,
+        dec: coordinates.equatorial.dec,
+        label: object.catalogs.designation?.name || `PGC ${object.pgc}`,
+        id: object.pgc,
+        color: NEIGHBOR_SOURCE_COLOR,
+        description: `PGC ${object.pgc}<br/><a href="/object/${object.pgc}">Open object page</a>`,
+      },
+    ];
+  });
+}
+
 export function SkyViewCard({
   catalogs,
+  pgc,
   className,
 }: {
   catalogs: Catalogs;
+  pgc: number;
   className?: string;
 }): ReactElement {
   const coordinates = catalogs.coordinates;
@@ -98,6 +142,36 @@ export function SkyViewCard({
       ? geometryEllipses(catalogs.geometry, ra, dec)
       : [];
   const fov = fovForGeometry(catalogs.geometry);
+  const [neighbors, setNeighbors] = useState<SkySource[]>([]);
+  const requestIdRef = useRef(0);
+
+  function handleViewChange(view: SkyViewChange): void {
+    const radius = halfDiagonalDeg(view.fovX, view.fovY);
+    if (!(radius > 0)) {
+      return;
+    }
+
+    const requestId = ++requestIdRef.current;
+    void querySimple({
+      client: backendClient,
+      query: {
+        ra: view.ra,
+        dec: view.dec,
+        radius,
+        page: 0,
+        page_size: NEIGHBOR_PAGE_SIZE,
+        catalogs: ["objects"],
+      },
+    }).then((response) => {
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+      if (response.error) {
+        return;
+      }
+      setNeighbors(objectsToNeighborSources(response.data.data.objects, pgc));
+    });
+  }
 
   return (
     <CatalogCard
@@ -115,6 +189,9 @@ export function SkyViewCard({
           fov={fov}
           ellipses={ellipses}
           legend
+          showSourceLabels={false}
+          additionalSources={neighbors}
+          onViewChange={handleViewChange}
           className="w-full aspect-square lg:aspect-auto lg:min-h-[100cqw] lg:flex-1"
         />
       ) : (

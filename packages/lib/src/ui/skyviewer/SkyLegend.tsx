@@ -12,8 +12,12 @@ type LabeledEllipse = {
 
 const DEFAULT_ELLIPSE_COLOR = "#38bdf8";
 
+export const ADDITIONAL_OBJECTS_LABEL = "Additional objects";
+export const ADDITIONAL_OBJECTS_COLOR = "#84cc16";
+
 export function skyLegendEntries(
   ellipses: LabeledEllipse[] | undefined,
+  options?: { additionalObjects?: boolean },
 ): SkyLegendEntry[] {
   const entries: SkyLegendEntry[] = [];
   const seen = new Set<string>();
@@ -29,6 +33,13 @@ export function skyLegendEntries(
     }
     seen.add(key);
     entries.push({ label: ellipse.label, color });
+  }
+
+  if (options?.additionalObjects) {
+    entries.push({
+      label: ADDITIONAL_OBJECTS_LABEL,
+      color: ADDITIONAL_OBJECTS_COLOR,
+    });
   }
 
   return entries;

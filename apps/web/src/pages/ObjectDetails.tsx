@@ -26,7 +26,11 @@ function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-6 gap-5 rounded-lg">
-      <SkyViewCard catalogs={catalogs} className="lg:col-span-2" />
+      <SkyViewCard
+        catalogs={catalogs}
+        pgc={object.pgc}
+        className="lg:col-span-2"
+      />
       <IdentityCard
         pgc={object.pgc}
         catalogs={catalogs}

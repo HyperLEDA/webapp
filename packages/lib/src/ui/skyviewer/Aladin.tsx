@@ -8,7 +8,12 @@ import {
 } from "react";
 
 import { Loading } from "../Loading";
-import { SkyLegend, skyLegendEntries } from "./SkyLegend";
+import {
+  ADDITIONAL_OBJECTS_COLOR,
+  ADDITIONAL_OBJECTS_LABEL,
+  SkyLegend,
+  skyLegendEntries,
+} from "./SkyLegend";
 
 const ALADIN_SCRIPT_URL =
   "https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js";
@@ -109,26 +114,20 @@ const LABEL_FONT = "14px sans-serif";
 const LABEL_PADDING_X = 4;
 const LABEL_PADDING_Y = 2;
 
-function drawCross(
+function drawCircle(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   size: number,
   color: string,
 ): void {
-  const half = size / 2;
-  const left = x - half;
-  const top = y - half;
-
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
+  const radius = size / 2;
   ctx.beginPath();
-  ctx.moveTo(left, top);
-  ctx.lineTo(left + size - 1, top + size - 1);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(left + size - 1, top);
-  ctx.lineTo(left, top + size - 1);
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.lineWidth = 1;
   ctx.stroke();
 }
 
@@ -167,6 +166,7 @@ type AladinSourceData = {
   color?: string;
   popupTitle?: string;
   popupDesc?: string;
+  useMarkerDefaultIcon?: boolean;
 };
 
 type AladinCanvasSource = {
@@ -175,17 +175,24 @@ type AladinCanvasSource = {
   data?: AladinSourceData;
 };
 
-function drawSourceWithLabel(
+function drawSourcePoint(
   source: AladinCanvasSource,
   ctx: CanvasRenderingContext2D,
 ): void {
-  drawCross(
+  drawCircle(
     ctx,
     source.x,
     source.y,
     SOURCE_SIZE,
     source.data?.color ?? "black",
   );
+}
+
+function drawSourceWithLabel(
+  source: AladinCanvasSource,
+  ctx: CanvasRenderingContext2D,
+): void {
+  drawSourcePoint(source, ctx);
 
   const label = source.data?.name;
   if (!label) {
@@ -214,6 +221,13 @@ interface SkyEllipse {
   label?: string;
 }
 
+export type SkyViewChange = {
+  ra: number;
+  dec: number;
+  fovX: number;
+  fovY: number;
+};
+
 interface AladinViewerProps {
   ra: number;
   dec: number;
@@ -223,7 +237,9 @@ interface AladinViewerProps {
   additionalSources?: AdditionalSource[];
   ellipses?: SkyEllipse[];
   legend?: boolean;
+  showSourceLabels?: boolean;
   onSourceClick?: (id: string | number) => void;
+  onViewChange?: (view: SkyViewChange) => void;
 }
 
 export type AladinViewerHandle = {
@@ -234,11 +250,15 @@ type AladinInstance = {
   gotoObject: (target: string) => void;
   gotoRaDec: (ra: number, dec: number) => void;
   setFov: (fov: number) => void;
+  getRaDec: () => [number, number];
+  getFov: () => [number, number];
+  showPopup: (ra: number, dec: number, title: string, content: string) => void;
   addCatalog: (catalog: AladinCatalog) => void;
   addOverlay: (overlay: AladinGraphicOverlay) => void;
   on: (
-    event: "objectClicked",
-    callback: (object: AladinSource | null) => void,
+    event:
+      "objectClicked" | "positionChanged" | "zoomChanged" | "resizeChanged",
+    callback: (payload?: AladinSource | null) => void,
   ) => void;
   view: {
     fixLayoutDimensions: () => void;
@@ -267,7 +287,9 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       additionalSources,
       ellipses,
       legend = false,
+      showSourceLabels = true,
       onSourceClick,
+      onViewChange,
     },
     ref,
   ) {
@@ -277,8 +299,14 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     const overlaysByLabelRef = useRef<Map<string, AladinGraphicOverlay>>(
       new Map(),
     );
+    const sourceCatalogsRef = useRef<{
+      name: AladinCatalog;
+      descr: AladinCatalog;
+    } | null>(null);
     const viewRef = useRef({ ra, dec, fov });
+    const propViewRef = useRef({ ra, dec, fov });
     const onSourceClickRef = useRef(onSourceClick);
+    const onViewChangeRef = useRef(onViewChange);
     const [selectedSurvey, setSelectedSurvey] = useState(survey);
     const [scriptReady, setScriptReady] = useState(() => Boolean(window.A));
     const [scriptError, setScriptError] = useState(false);
@@ -287,15 +315,72 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     );
     const additionalSourcesKey = JSON.stringify(additionalSources ?? []);
     const ellipsesKey = JSON.stringify(ellipses ?? []);
-    const legendEntries = legend ? skyLegendEntries(ellipses) : [];
+    const hasAdditionalObjects = (additionalSources?.length ?? 0) > 0;
+    const legendEntries = legend
+      ? skyLegendEntries(ellipses, {
+          additionalObjects: hasAdditionalObjects,
+        })
+      : [];
     const hiddenLabelsRef = useRef(hiddenLabels);
     hiddenLabelsRef.current = hiddenLabels;
 
-    viewRef.current = { ra, dec, fov };
+    if (
+      propViewRef.current.ra !== ra ||
+      propViewRef.current.dec !== dec ||
+      propViewRef.current.fov !== fov
+    ) {
+      propViewRef.current = { ra, dec, fov };
+      viewRef.current = { ra, dec, fov };
+    }
+
+    function emitViewChange(options?: { syncFov?: boolean }): void {
+      const aladin = aladinRef.current;
+      if (!aladin) {
+        return;
+      }
+      const [viewRa, viewDec] = aladin.getRaDec();
+      const [fovX, fovY] = aladin.getFov();
+      viewRef.current = {
+        ra: viewRa,
+        dec: viewDec,
+        fov: options?.syncFov ? fovX : viewRef.current.fov,
+      };
+      onViewChangeRef.current?.({
+        ra: viewRa,
+        dec: viewDec,
+        fovX,
+        fovY,
+      });
+    }
+
+    function setAdditionalObjectsVisible(visible: boolean): void {
+      const catalogs = sourceCatalogsRef.current;
+      if (!catalogs) {
+        return;
+      }
+      if (visible) {
+        catalogs.name.show();
+        catalogs.descr.show();
+      } else {
+        catalogs.name.hide();
+        catalogs.descr.hide();
+      }
+    }
 
     function toggleLegendLabel(label: string): void {
       setHiddenLabels((prev) => {
         const next = new Set(prev);
+        if (label === ADDITIONAL_OBJECTS_LABEL) {
+          if (next.has(label)) {
+            next.delete(label);
+            setAdditionalObjectsVisible(true);
+          } else {
+            next.add(label);
+            setAdditionalObjectsVisible(false);
+          }
+          return next;
+        }
+
         const overlay = overlaysByLabelRef.current.get(label);
         if (next.has(label)) {
           next.delete(label);
@@ -316,6 +401,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         });
         const aladin = aladinRef.current;
         if (!aladin) return;
+        viewRef.current = { ra: targetRa, dec: targetDec, fov: targetFov };
         aladin.setFov(targetFov);
         aladin.gotoRaDec(targetRa, targetDec);
       },
@@ -324,6 +410,10 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     useEffect(() => {
       onSourceClickRef.current = onSourceClick;
     }, [onSourceClick]);
+
+    useEffect(() => {
+      onViewChangeRef.current = onViewChange;
+    }, [onViewChange]);
 
     useEffect(() => {
       setSelectedSurvey(survey);
@@ -379,49 +469,47 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         aladinRef.current = aladin;
 
         aladin.on("objectClicked", (object) => {
-          const id = object?.data?.id;
-          if (id === undefined) {
+          if (!object) {
             return;
           }
-          onSourceClickRef.current?.(id);
+          const id = object.data?.id;
+          if (onSourceClickRef.current) {
+            if (id !== undefined) {
+              onSourceClickRef.current(id);
+            }
+            return;
+          }
+          const title = object.data?.popupTitle ?? object.data?.name;
+          const content = object.data?.popupDesc;
+          if (title && content) {
+            aladin.showPopup(object.ra, object.dec, title, content);
+          }
+        });
+        aladin.on("positionChanged", () => {
+          emitViewChange();
+        });
+        aladin.on("zoomChanged", () => {
+          emitViewChange({ syncFov: true });
+        });
+        aladin.on("resizeChanged", () => {
+          emitViewChange();
         });
 
-        // SAFETY: additionalSourcesKey is JSON.stringify of AdditionalSource[].
-        const sources = JSON.parse(additionalSourcesKey) as AdditionalSource[];
-        if (sources.length > 0) {
-          const nameCatalog = aladinApi.catalog({
-            [ALADIN_MARKER_STYLE]: drawSourceWithLabel,
-            color: "black",
-            displayLabel: false,
-            sourceSize: SOURCE_SIZE,
-          });
-          const descrCatalog = aladinApi.catalog({
-            color: "black",
-            [ALADIN_MARKER_STYLE]: "cross",
-          });
-          aladin.addCatalog(nameCatalog);
-          aladin.addCatalog(descrCatalog);
-
-          sources.forEach((source) => {
-            const data: AladinSourceData = {
-              name: source.label,
-              id: source.id,
-              color: source.color,
-            };
-            if (source.description) {
-              descrCatalog.addSources([
-                aladinApi.marker(source.ra, source.dec, {
-                  ...data,
-                  popupTitle: source.label,
-                  popupDesc: source.description,
-                }),
-              ]);
-            }
-            nameCatalog.addSources(
-              aladinApi.source(source.ra, source.dec, data),
-            );
-          });
-        }
+        const nameCatalog = aladinApi.catalog({
+          [ALADIN_MARKER_STYLE]: showSourceLabels
+            ? drawSourceWithLabel
+            : drawSourcePoint,
+          color: "black",
+          displayLabel: false,
+          sourceSize: SOURCE_SIZE,
+        });
+        const descrCatalog = aladinApi.catalog({
+          color: "black",
+          [ALADIN_MARKER_STYLE]: "circle",
+        });
+        aladin.addCatalog(nameCatalog);
+        aladin.addCatalog(descrCatalog);
+        sourceCatalogsRef.current = { name: nameCatalog, descr: descrCatalog };
 
         // SAFETY: ellipsesKey is JSON.stringify of SkyEllipse[].
         const skyEllipses = JSON.parse(ellipsesKey) as SkyEllipse[];
@@ -448,16 +536,64 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
             }
           }
         });
+
+        emitViewChange();
       } catch (error) {
         console.error("Error initializing Aladin:", error);
         aladinRef.current = null;
+        sourceCatalogsRef.current = null;
       }
 
       return () => {
         overlaysByLabelRef.current = new Map();
+        sourceCatalogsRef.current = null;
         aladinRef.current = null;
       };
-    }, [scriptReady, selectedSurvey, additionalSourcesKey, ellipsesKey]);
+    }, [scriptReady, selectedSurvey, ellipsesKey, showSourceLabels]);
+
+    useEffect(() => {
+      const aladinApi = window.A;
+      const catalogs = sourceCatalogsRef.current;
+      if (!aladinApi || !catalogs) {
+        return;
+      }
+
+      catalogs.name.removeAll();
+      catalogs.descr.removeAll();
+
+      // SAFETY: additionalSourcesKey is JSON.stringify of AdditionalSource[].
+      const sources = JSON.parse(additionalSourcesKey) as AdditionalSource[];
+      sources.forEach((source) => {
+        const data: AladinSourceData = {
+          name: source.label,
+          id: source.id,
+          color: source.color ?? ADDITIONAL_OBJECTS_COLOR,
+        };
+        if (source.description) {
+          data.popupTitle = source.label;
+          data.popupDesc = source.description;
+          catalogs.descr.addSources([
+            aladinApi.marker(source.ra, source.dec, {
+              ...data,
+              popupTitle: source.label,
+              popupDesc: source.description,
+              useMarkerDefaultIcon: false,
+            }),
+          ]);
+        }
+        catalogs.name.addSources(aladinApi.source(source.ra, source.dec, data));
+      });
+
+      setAdditionalObjectsVisible(
+        !hiddenLabelsRef.current.has(ADDITIONAL_OBJECTS_LABEL),
+      );
+    }, [
+      additionalSourcesKey,
+      scriptReady,
+      selectedSurvey,
+      ellipsesKey,
+      showSourceLabels,
+    ]);
 
     useEffect(() => {
       const aladin = aladinRef.current;
@@ -480,6 +616,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         current.view.fixLayoutDimensions();
         current.setFov(viewRef.current.fov);
         current.gotoRaDec(viewRef.current.ra, viewRef.current.dec);
+        emitViewChange();
       }
 
       syncLayoutAndView();
@@ -499,15 +636,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         window.clearTimeout(timer);
         observer.disconnect();
       };
-    }, [
-      ra,
-      dec,
-      fov,
-      scriptReady,
-      selectedSurvey,
-      additionalSourcesKey,
-      ellipsesKey,
-    ]);
+    }, [ra, dec, fov, scriptReady, selectedSurvey, ellipsesKey]);
 
     return (
       <div
@@ -569,6 +698,9 @@ type AladinCatalogOptions = {
 
 interface AladinCatalog {
   addSources: (sources: AladinSource | AladinSource[]) => void;
+  removeAll: () => void;
+  show: () => void;
+  hide: () => void;
 }
 
 interface AladinSource {

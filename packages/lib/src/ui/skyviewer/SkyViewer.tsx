@@ -1,6 +1,10 @@
 import { forwardRef } from "react";
 
-import { AladinViewer, type AladinViewerHandle } from "./Aladin";
+import {
+  AladinViewer,
+  type AladinViewerHandle,
+  type SkyViewChange,
+} from "./Aladin";
 
 export type SkySource = {
   ra: number;
@@ -21,6 +25,8 @@ export type SkyEllipse = {
   label?: string;
 };
 
+export type { SkyViewChange };
+
 export type SkyViewerProps = {
   ra: number;
   dec: number;
@@ -29,7 +35,9 @@ export type SkyViewerProps = {
   additionalSources?: SkySource[];
   ellipses?: SkyEllipse[];
   legend?: boolean;
+  showSourceLabels?: boolean;
   onSourceClick?: (id: string | number) => void;
+  onViewChange?: (view: SkyViewChange) => void;
 };
 
 export type SkyViewerHandle = AladinViewerHandle;
