@@ -5,7 +5,7 @@ import {
   SkyViewer,
   type SkyEllipse,
   type SkySource,
-  type SkyViewChange,
+  type SkyViewFrame,
 } from "@leda/lib/ui";
 import { CatalogCard, CatalogNoData } from "./CatalogCard";
 
@@ -95,7 +95,7 @@ export function SkyViewCard({
 }: {
   catalogs: Catalogs;
   additionalSources?: SkySource[];
-  onViewChange?: (view: SkyViewChange) => void;
+  onViewChange?: (view: SkyViewFrame) => void;
   className?: string;
 }): ReactElement {
   const coordinates = catalogs.coordinates;

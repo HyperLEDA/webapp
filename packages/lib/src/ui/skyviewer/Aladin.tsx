@@ -221,7 +221,7 @@ interface SkyEllipse {
   label?: string;
 }
 
-export type SkyViewChange = {
+export type SkyViewFrame = {
   ra: number;
   dec: number;
   fovX: number;
@@ -239,7 +239,7 @@ interface AladinViewerProps {
   legend?: boolean;
   showSourceLabels?: boolean;
   onSourceClick?: (id: string | number) => void;
-  onViewChange?: (view: SkyViewChange) => void;
+  onViewChange?: (view: SkyViewFrame) => void;
 }
 
 export type AladinViewerHandle = {

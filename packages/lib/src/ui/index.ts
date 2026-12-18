@@ -8,7 +8,7 @@ export {
   SkyViewer,
   type SkyEllipse,
   type SkySource,
-  type SkyViewChange,
+  type SkyViewFrame,
   type SkyViewerHandle,
 } from "./skyviewer";
 export {

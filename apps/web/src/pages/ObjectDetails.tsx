@@ -4,7 +4,7 @@ import {
   ErrorPage,
   Loading,
   type SkySource,
-  type SkyViewChange,
+  type SkyViewFrame,
 } from "@leda/lib/ui";
 import {
   AstrometryCard,
@@ -63,7 +63,7 @@ function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
   const [neighbors, setNeighbors] = useState<SkySource[]>([]);
   const requestIdRef = useRef(0);
 
-  function handleViewChange(view: SkyViewChange): void {
+  function handleViewChange(view: SkyViewFrame): void {
     const radius = halfDiagonalDeg(view.fovX, view.fovY);
     if (!(radius > 0)) {
       return;
