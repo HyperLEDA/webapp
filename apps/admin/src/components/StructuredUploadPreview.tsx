@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { CellPrimitive, Column, CommonTable } from "@leda/lib/ui";
+import { CellPrimitive, Column, CommonTable, Stack } from "@leda/lib/ui";
 import type { PreviewRow } from "../clients/admin";
 
 function renderMutedCell(value: CellPrimitive): ReactElement {
@@ -60,7 +60,7 @@ export function StructuredUploadPreview({
   );
 
   return (
-    <section className="mt-8 w-full min-w-0 space-y-6">
+    <Stack>
       <div>
         <h3 className="font-semibold text-primary mb-1">Preview results</h3>
         <p className="text-sm text-muted">
@@ -72,6 +72,6 @@ export function StructuredUploadPreview({
       ) : (
         <CommonTable columns={columns} data={data} />
       )}
-    </section>
+    </Stack>
   );
 }

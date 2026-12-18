@@ -21,10 +21,12 @@ import {
   Form,
   formControlClassName,
   getFormSearchParams,
+  Grid,
   Loading,
   readFormDraft,
   readFormQueryPrefill,
   readPrefixedQueryParams,
+  Stack,
   Text,
   type FormPrefillSchema,
 } from "@leda/lib/ui";
@@ -741,14 +743,14 @@ export function AdminStructuredUploadPage(): ReactElement {
 
   return (
     <div className="w-full">
-      <div className="flex items-start justify-between gap-4 mb-6">
+      <Stack direction="row" align="start" justify="between">
         <Text as="h2" style="header" size="medium">
           Structured upload
         </Text>
         {history.length > 0 ? (
           <HistoryMenu history={history} onSelect={applyHistoryEntry} />
         ) : null}
-      </div>
+      </Stack>
 
       {catalogsLoading ? <p className="text-muted">Loading catalogs…</p> : null}
       {catalogsError ? (
@@ -758,7 +760,7 @@ export function AdminStructuredUploadPage(): ReactElement {
       ) : null}
 
       {!catalogsLoading && !catalogsError ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start w-full">
+        <Grid columns={{ base: 1, lg: 2 }}>
           <Form
             form={form}
             initialValues={DEFAULTS}
@@ -893,7 +895,7 @@ export function AdminStructuredUploadPage(): ReactElement {
             loading={columnsLoading}
             error={columnsError}
           />
-        </div>
+        </Grid>
       ) : null}
 
       {previewRows && previewCounts ? (

@@ -1,5 +1,5 @@
 import { Fragment, ReactElement } from "react";
-import { CellPrimitive, Column, CommonTable, Link } from "@leda/lib/ui";
+import { CellPrimitive, Column, CommonTable, Link, Stack } from "@leda/lib/ui";
 import type {
   PreviewSelectCrossmatchCandidate,
   PreviewSelectCrossmatchCandidateCountStat,
@@ -111,7 +111,7 @@ export function SelectCrossmatchPreview({
 }): ReactElement {
   const statsRows = foldCandidateCountStats(candidateCountStats, eligibleCount);
   return (
-    <section className="mt-8 w-full min-w-0 space-y-4">
+    <Stack>
       <div>
         <h3 className="font-semibold text-primary mb-1">Preview</h3>
         <p className="text-sm text-muted">
@@ -136,6 +136,6 @@ export function SelectCrossmatchPreview({
           <CommonTable columns={sampleColumns} data={previewTableRows(rows)} />
         </>
       )}
-    </section>
+    </Stack>
   );
 }

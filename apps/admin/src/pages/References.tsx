@@ -6,7 +6,7 @@ import type {
   ReferenceResourceDescriptor,
 } from "../clients/admin";
 import { adminClient } from "../clients";
-import { Card, ErrorPage, Field, Link, Loading } from "@leda/lib/ui";
+import { Card, ErrorPage, Field, Link, Loading, Stack } from "@leda/lib/ui";
 import { useDataFetching } from "@leda/lib/hooks";
 import { formatApiError } from "@leda/lib/tap";
 import { referenceTableKey } from "../components/ui/referenceValues";
@@ -85,14 +85,14 @@ export function ReferencesPage(): ReactElement {
       <p className="text-muted mb-4">
         Choose a reference table to view and edit rows.
       </p>
-      <div className="flex w-full flex-col gap-4">
+      <Stack>
         {data.references.map((reference) => (
           <ReferenceTableCard
             key={referenceTableKey(reference.schema, reference.table)}
             reference={reference}
           />
         ))}
-      </div>
+      </Stack>
     </>
   );
 }

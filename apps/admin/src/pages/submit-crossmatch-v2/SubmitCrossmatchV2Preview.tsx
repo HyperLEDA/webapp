@@ -1,6 +1,13 @@
 import { MouseEvent, ReactElement } from "react";
 import { MdCheck, MdClose, MdMyLocation } from "react-icons/md";
-import { Button, CellPrimitive, Column, CommonTable, Link } from "@leda/lib/ui";
+import {
+  Button,
+  CellPrimitive,
+  Column,
+  CommonTable,
+  Link,
+  Stack,
+} from "@leda/lib/ui";
 import type {
   PreviewSubmitCrossmatchV2Candidate,
   PreviewSubmitCrossmatchV2Row,
@@ -178,7 +185,7 @@ export function SubmitCrossmatchV2Preview({
   const approxExisting = approxCount(existingPercent, approxEligible);
   const approxNew = approxCount(newPercent, approxEligible);
   return (
-    <section className="mt-8 w-full min-w-0 space-y-4">
+    <Stack>
       <div>
         <h3 className="font-semibold text-primary mb-1">Preview</h3>
         <p className="text-sm text-muted">
@@ -198,6 +205,6 @@ export function SubmitCrossmatchV2Preview({
           data={previewTableRows(rows, onLocate)}
         />
       )}
-    </section>
+    </Stack>
   );
 }

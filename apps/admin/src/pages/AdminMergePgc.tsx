@@ -11,6 +11,7 @@ import {
   Button,
   Link,
   Loading,
+  Stack,
   SuggestibleInput,
   Text,
 } from "@leda/lib/ui";
@@ -434,7 +435,7 @@ export function AdminMergePgcPage(): ReactElement {
   }
 
   return (
-    <div className="max-w-5xl flex flex-col gap-6">
+    <Stack>
       <div>
         <Text as="h2" style="header" size="medium" className="mb-6">
           Merge PGC objects
@@ -446,7 +447,7 @@ export function AdminMergePgcPage(): ReactElement {
         </p>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-6">
+      <Stack direction={{ base: "column", md: "row" }}>
         <PgcPicker
           label="Target PGC"
           selection={target}
@@ -467,7 +468,7 @@ export function AdminMergePgcPage(): ReactElement {
           }}
           disabled={merging}
         />
-      </div>
+      </Stack>
 
       {samePgc ? (
         <p className="text-danger text-sm" role="alert">
@@ -485,7 +486,7 @@ export function AdminMergePgcPage(): ReactElement {
         />
       ) : null}
 
-      <div className="flex flex-col gap-2 items-start">
+      <Stack align="start">
         <Button
           type="button"
           disabled={!canMerge}
@@ -503,7 +504,7 @@ export function AdminMergePgcPage(): ReactElement {
             {mergeSuccess}
           </p>
         ) : null}
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   );
 }

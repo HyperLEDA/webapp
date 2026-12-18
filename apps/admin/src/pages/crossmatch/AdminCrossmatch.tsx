@@ -14,6 +14,7 @@ import {
   DecimalInput,
   Form,
   formControlClassName,
+  Grid,
   Loading,
   Text,
   type FormPrefillSchema,
@@ -276,7 +277,7 @@ export function AdminCrossmatchPage(): ReactElement {
         Crossmatch
       </Text>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
+      <Grid columns={{ base: 1, lg: 2 }}>
         <Form
           form={form}
           initialValues={DEFAULTS}
@@ -395,7 +396,7 @@ export function AdminCrossmatchPage(): ReactElement {
             selectedRecordId={selectedRecordId}
           />
         </div>
-      </div>
+      </Grid>
 
       {previewTotalCount !== null &&
       previewEligibleCount !== null &&

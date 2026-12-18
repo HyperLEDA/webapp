@@ -1,6 +1,13 @@
 import { ReactElement, MouseEvent } from "react";
 import { MdMyLocation } from "react-icons/md";
-import { Button, CellPrimitive, Column, CommonTable, Link } from "@leda/lib/ui";
+import {
+  Button,
+  CellPrimitive,
+  Column,
+  CommonTable,
+  Link,
+  Stack,
+} from "@leda/lib/ui";
 import type {
   PreviewCrossmatchRow,
   PreviewCrossmatchStat,
@@ -167,7 +174,7 @@ export function CrossmatchPreview({
   const pending = statistics.filter((stat) => stat.triage === "pending");
   const resolved = statistics.filter((stat) => stat.triage === "resolved");
   return (
-    <section className="mt-8 w-full min-w-0 space-y-6">
+    <Stack>
       <div>
         <h3 className="font-semibold text-primary mb-1">Preview results</h3>
         <p className="text-sm text-muted">
@@ -192,6 +199,6 @@ export function CrossmatchPreview({
         sampleCount={sampleCount}
         onLocate={onLocate}
       />
-    </section>
+    </Stack>
   );
 }

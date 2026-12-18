@@ -26,6 +26,7 @@ import {
   ErrorPage,
   Link,
   Loading,
+  Stack,
 } from "@leda/lib/ui";
 import {
   Accordion,
@@ -162,9 +163,9 @@ function ResolutionSelector({
 
   if (!showResolveControls) {
     return (
-      <div className="space-y-4">
+      <Stack>
         {candidates.length > 0 && (
-          <div className="space-y-3">
+          <Stack>
             <h3 className="text-sm font-semibold">Candidates</h3>
             {candidates.map((candidate) => (
               <div
@@ -179,7 +180,7 @@ function ResolutionSelector({
                 {renderCandidateSummary(candidate)}
               </div>
             ))}
-          </div>
+          </Stack>
         )}
 
         {markedNew && (
@@ -187,13 +188,13 @@ function ResolutionSelector({
             {getResource("crossmatch.action.mark_new").Title}
           </p>
         )}
-      </div>
+      </Stack>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3">
+    <Stack>
+      <Stack>
         <h3 className="text-sm font-semibold">Resolution</h3>
         <label
           className={classNames(
@@ -306,8 +307,8 @@ function ResolutionSelector({
         >
           {resolving !== null ? "Saving…" : "Save resolution"}
         </Button>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   );
 }
 
@@ -449,8 +450,8 @@ function RecordCrossmatchDetails({
     OriginalDataFields | undefined;
 
   return (
-    <div className="space-y-6 rounded-lg">
-      <div className="flex items-start gap-6">
+    <Stack>
+      <Stack direction="row" align="start">
         {icrs && (
           <SkyViewer
             ra={icrs.ra}
@@ -460,72 +461,74 @@ function RecordCrossmatchDetails({
             additionalSources={candidateSources}
           />
         )}
-        <div className="flex-1 min-w-0 space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold mb-2 flex items-center justify-between gap-3">
-              <span className="min-w-0">{objectName}</span>
-              <Badge type={triageBadgeType} className="shrink-0">
-                {triageBadgeLabel}
-              </Badge>
-            </h2>
-            <p className="flex items-center gap-2">
-              Record ID:{" "}
-              <CopyButton textToCopy={record.id}>
-                <span className="font-mono">{record.id}</span>
-              </CopyButton>
-            </p>
-            <p>
-              Table:{" "}
-              <Link
-                href={adminTableUrl(tableName).href}
-                external={adminTableUrl(tableName).external}
-              >
-                {tableName}
-              </Link>
-            </p>
-            {assignedPgcLink !== null ? (
+        <div className="flex-1 min-w-0">
+          <Stack>
+            <div>
+              <h2 className="text-2xl font-bold mb-2 flex items-center justify-between gap-3">
+                <span className="min-w-0">{objectName}</span>
+                <Badge type={triageBadgeType} className="shrink-0">
+                  {triageBadgeLabel}
+                </Badge>
+              </h2>
+              <p className="flex items-center gap-2">
+                Record ID:{" "}
+                <CopyButton textToCopy={record.id}>
+                  <span className="font-mono">{record.id}</span>
+                </CopyButton>
+              </p>
               <p>
-                PGC:{" "}
+                Table:{" "}
                 <Link
-                  href={assignedPgcLink.href}
-                  external={assignedPgcLink.external}
+                  href={adminTableUrl(tableName).href}
+                  external={adminTableUrl(tableName).external}
                 >
-                  {assignedPgc}
+                  {tableName}
                 </Link>
               </p>
-            ) : (
-              <p>
-                {candidates.length === 1
-                  ? "1 candidate"
-                  : `${candidates.length} candidates`}
-              </p>
-            )}
-          </div>
-          <div className="rounded-lg border border-border bg-surface p-4">
-            <h3 className="text-sm font-semibold mb-3">Object</h3>
-            <ObjectSummary
-              catalogs={{
-                coordinates: icrs
-                  ? {
-                      equatorial: {
-                        ra: icrs.ra,
-                        dec: icrs.dec,
-                        e_ra: icrs.ra_error,
-                        e_dec: icrs.dec_error,
-                      },
-                    }
-                  : null,
-                redshift: redshift
-                  ? { z: redshift.z, e_z: redshift.z_error }
-                  : null,
-                nature: record.catalogs.nature,
-              }}
-              schema={schema}
-              name={objectName}
-            />
-          </div>
+              {assignedPgcLink !== null ? (
+                <p>
+                  PGC:{" "}
+                  <Link
+                    href={assignedPgcLink.href}
+                    external={assignedPgcLink.external}
+                  >
+                    {assignedPgc}
+                  </Link>
+                </p>
+              ) : (
+                <p>
+                  {candidates.length === 1
+                    ? "1 candidate"
+                    : `${candidates.length} candidates`}
+                </p>
+              )}
+            </div>
+            <div className="rounded-lg border border-border bg-surface p-4">
+              <h3 className="text-sm font-semibold mb-3">Object</h3>
+              <ObjectSummary
+                catalogs={{
+                  coordinates: icrs
+                    ? {
+                        equatorial: {
+                          ra: icrs.ra,
+                          dec: icrs.dec,
+                          e_ra: icrs.ra_error,
+                          e_dec: icrs.dec_error,
+                        },
+                      }
+                    : null,
+                  redshift: redshift
+                    ? { z: redshift.z, e_z: redshift.z_error }
+                    : null,
+                  nature: record.catalogs.nature,
+                }}
+                schema={schema}
+                name={objectName}
+              />
+            </div>
+          </Stack>
         </div>
-      </div>
+      </Stack>
 
       {assignedPgc === null && (
         <>
@@ -558,7 +561,7 @@ function RecordCrossmatchDetails({
           <OriginalData data={originalDataFields} />
         </Accordion>
       )}
-    </div>
+    </Stack>
   );
 }
 
