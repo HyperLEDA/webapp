@@ -88,6 +88,10 @@ const ALADIN_SURVEYS = [
     survey: "CDS/P/DSS2/color",
   },
   {
+    label: "GALEX",
+    survey: "CDS/P/GALEXGR6/AIS/color",
+  },
+  {
     label: "2MASS",
     survey: "CDS/P/2MASS/color",
   },
