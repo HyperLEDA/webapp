@@ -1,10 +1,12 @@
-import { FormEvent, ReactElement, useEffect, useState } from "react";
+import { ReactElement, useEffect, useState } from "react";
 import { calculateDistance } from "@leda/lib/clients/backend";
 import { backendClient } from "@leda/lib/clients";
 import { formatApiError, formatCaughtError } from "@leda/lib/tap";
 import {
   Button,
   CommonTable,
+  Form,
+  formControlClassName,
   Quantity,
   QuantityWithError,
   Stack,
@@ -15,8 +17,17 @@ import {
   parseCoordinateQuery,
 } from "../lib/astronomy/parseCoordinateQuery";
 
-const inputClassName =
-  "w-full bg-surface-2 border border-border rounded px-3 py-2 text-primary placeholder:text-muted";
+type DistanceFormValues = {
+  coordinates: string;
+  redshift: string;
+  redshiftError: string;
+};
+
+const DEFAULTS: DistanceFormValues = {
+  coordinates: "",
+  redshift: "",
+  redshiftError: "",
+};
 
 type DistanceSolution = {
   distance_mpc: number;
@@ -32,29 +43,25 @@ function modulusUncertainty(distanceMpc: number, eDistanceMpc: number): number {
 }
 
 export function DistanceCalculatorPage(): ReactElement {
-  const [coordinatesInput, setCoordinatesInput] = useState("");
-  const [redshiftInput, setRedshiftInput] = useState("");
-  const [redshiftErrorInput, setRedshiftErrorInput] = useState("");
+  const [form] = Form.useForm(DEFAULTS);
+  const values = Form.useWatch(form);
   const [calculating, setCalculating] = useState(false);
   const [calculateError, setCalculateError] = useState<string | null>(null);
   const [solutions, setSolutions] = useState<DistanceSolution[] | null>(null);
 
   const coordinateHint = formatCoordinateInspectSummary(
-    inspectCoordinateQuery(coordinatesInput),
+    inspectCoordinateQuery(values.coordinates),
   );
 
   useEffect(() => {
     document.title = "Distance calculator | LEDA";
   }, []);
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ): Promise<void> {
-    event.preventDefault();
+  async function handleFinish(current: DistanceFormValues): Promise<void> {
     setCalculateError(null);
     setSolutions(null);
 
-    const coordinateQuery = parseCoordinateQuery(coordinatesInput);
+    const coordinateQuery = parseCoordinateQuery(current.coordinates);
     if (!coordinateQuery) {
       setCalculateError(
         'Enter valid J2000 equatorial coordinates (e.g. J123049.42+122328.0, 12h 30m 49.42s +12d 23m 28.0", or 171.145 +12.674).',
@@ -69,14 +76,14 @@ export function DistanceCalculatorPage(): ReactElement {
       return;
     }
 
-    const redshift = Number(redshiftInput);
+    const redshift = Number(current.redshift);
     if (!Number.isFinite(redshift)) {
       setCalculateError("Enter a heliocentric redshift z.");
       return;
     }
 
     const redshiftError =
-      redshiftErrorInput.trim() === "" ? 0 : Number(redshiftErrorInput);
+      current.redshiftError.trim() === "" ? 0 : Number(current.redshiftError);
     if (!Number.isFinite(redshiftError) || redshiftError < 0) {
       setCalculateError("Enter a non-negative redshift uncertainty e_z.");
       return;
@@ -151,71 +158,57 @@ export function DistanceCalculatorPage(): ReactElement {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit}>
-        <Stack gap="md">
-          <div>
-            <label htmlFor="coordinates" className="block mb-1 text-subtle">
-              Coordinates (J2000)
-            </label>
+      <Form
+        form={form}
+        initialValues={DEFAULTS}
+        busy={calculating}
+        error={calculateError}
+        onValuesChange={() => {
+          setCalculateError(null);
+        }}
+        onFinish={(current) => {
+          void handleFinish(current);
+        }}
+      >
+        <div>
+          <Form.Item name="coordinates" label="Coordinates (J2000)">
             <input
-              id="coordinates"
               type="text"
               required
-              value={coordinatesInput}
-              onChange={(event) => setCoordinatesInput(event.target.value)}
               placeholder="171.145 +12.674"
-              className={inputClassName}
-              disabled={calculating}
+              className={formControlClassName}
             />
-            {coordinateHint ? (
-              <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
-            ) : null}
-          </div>
+          </Form.Item>
+          {coordinateHint ? (
+            <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
+          ) : null}
+        </div>
 
-          <div>
-            <label htmlFor="redshift" className="block mb-1 text-subtle">
-              Heliocentric redshift z
-            </label>
-            <input
-              id="redshift"
-              type="text"
-              inputMode="decimal"
-              required
-              value={redshiftInput}
-              onChange={(event) => setRedshiftInput(event.target.value)}
-              placeholder="0.00382"
-              className={inputClassName}
-              disabled={calculating}
-            />
-          </div>
+        <Form.Item name="redshift" label="Heliocentric redshift z">
+          <input
+            type="text"
+            inputMode="decimal"
+            required
+            placeholder="0.00382"
+            className={formControlClassName}
+          />
+        </Form.Item>
 
-          <div>
-            <label htmlFor="redshift-error" className="block mb-1 text-subtle">
-              Redshift uncertainty e_z
-            </label>
-            <input
-              id="redshift-error"
-              type="text"
-              inputMode="decimal"
-              value={redshiftErrorInput}
-              onChange={(event) => setRedshiftErrorInput(event.target.value)}
-              placeholder="0"
-              className={inputClassName}
-              disabled={calculating}
-            />
-          </div>
+        <Form.Item name="redshiftError" label="Redshift uncertainty e_z">
+          <input
+            type="text"
+            inputMode="decimal"
+            placeholder="0"
+            className={formControlClassName}
+          />
+        </Form.Item>
 
+        <Form.Actions>
           <Button type="submit" disabled={calculating}>
             {calculating ? "Calculating…" : "Calculate"}
           </Button>
-
-          {calculateError ? (
-            <p className="text-danger text-sm" role="alert">
-              {calculateError}
-            </p>
-          ) : null}
-        </Stack>
-      </form>
+        </Form.Actions>
+      </Form>
 
       {solutions ? (
         <Stack gap="md">

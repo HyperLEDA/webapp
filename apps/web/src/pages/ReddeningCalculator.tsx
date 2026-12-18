@@ -1,4 +1,4 @@
-import { FormEvent, ReactElement, useEffect, useState } from "react";
+import { ReactElement, useEffect, useState } from "react";
 import {
   calculateReddening,
   listReddeningReferences,
@@ -7,32 +7,46 @@ import {
 } from "@leda/lib/clients/backend";
 import { backendClient } from "@leda/lib/clients";
 import { formatApiError, formatCaughtError } from "@leda/lib/tap";
-import { Button, CommonTable, Loading, Stack } from "@leda/lib/ui";
+import {
+  Button,
+  CommonTable,
+  Form,
+  formControlClassName,
+  Loading,
+  Stack,
+} from "@leda/lib/ui";
 import {
   formatCoordinateInspectSummary,
   inspectCoordinateQuery,
   parseCoordinateQuery,
 } from "../lib/astronomy/parseCoordinateQuery";
 
-const inputClassName =
-  "w-full bg-surface-2 border border-border rounded px-3 py-2 text-primary placeholder:text-muted";
+type ReddeningFormValues = {
+  photsys: string;
+  coordinates: string;
+};
+
+const DEFAULTS: ReddeningFormValues = {
+  photsys: "",
+  coordinates: "",
+};
 
 function formatNumber(value: number): string {
   return value.toLocaleString(undefined, { maximumFractionDigits: 6 });
 }
 
 export function ReddeningCalculatorPage(): ReactElement {
+  const [form] = Form.useForm(DEFAULTS);
+  const values = Form.useWatch(form);
   const [systems, setSystems] = useState<ReddeningPhotometricSystem[]>([]);
   const [systemsLoading, setSystemsLoading] = useState(true);
   const [systemsError, setSystemsError] = useState<string | null>(null);
-  const [photsys, setPhotsys] = useState("");
-  const [coordinatesInput, setCoordinatesInput] = useState("");
   const [calculating, setCalculating] = useState(false);
   const [calculateError, setCalculateError] = useState<string | null>(null);
   const [result, setResult] = useState<ReddeningAtPosition | null>(null);
 
   const coordinateHint = formatCoordinateInspectSummary(
-    inspectCoordinateQuery(coordinatesInput),
+    inspectCoordinateQuery(values.coordinates),
   );
 
   useEffect(() => {
@@ -64,7 +78,7 @@ export function ReddeningCalculatorPage(): ReactElement {
 
         setSystems(nextSystems);
         if (nextSystems.length > 0) {
-          setPhotsys(nextSystems[0].id);
+          form.setFieldValue("photsys", nextSystems[0].id);
         }
       } catch (err) {
         if (!cancelled) {
@@ -82,15 +96,12 @@ export function ReddeningCalculatorPage(): ReactElement {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [form]);
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ): Promise<void> {
-    event.preventDefault();
+  async function handleFinish(current: ReddeningFormValues): Promise<void> {
     setCalculateError(null);
 
-    const coordinateQuery = parseCoordinateQuery(coordinatesInput);
+    const coordinateQuery = parseCoordinateQuery(current.coordinates);
     if (!coordinateQuery) {
       setCalculateError(
         'Enter valid J2000 equatorial coordinates (e.g. J123049.42+122328.0, 12h 30m 49.42s +12d 23m 28.0", or 189.0866 +25.9875).',
@@ -105,7 +116,7 @@ export function ReddeningCalculatorPage(): ReactElement {
       return;
     }
 
-    if (!photsys) {
+    if (!current.photsys) {
       setCalculateError("Select a photometric system.");
       return;
     }
@@ -119,7 +130,7 @@ export function ReddeningCalculatorPage(): ReactElement {
       const response = await calculateReddening({
         client: backendClient,
         body: {
-          photsys,
+          photsys: current.photsys,
           coordinates: [{ ra, dec }],
         },
       });
@@ -163,57 +174,48 @@ export function ReddeningCalculatorPage(): ReactElement {
           No photometric systems are available for reddening calculation.
         </p>
       ) : (
-        <form onSubmit={handleSubmit}>
-          <Stack gap="md">
-            <div>
-              <label htmlFor="photsys" className="block mb-1 text-subtle">
-                Photometric system
-              </label>
-              <select
-                id="photsys"
-                value={photsys}
-                onChange={(event) => setPhotsys(event.target.value)}
-                className={inputClassName}
-                disabled={calculating}
-              >
-                {systems.map((system) => (
-                  <option key={system.id} value={system.id}>
-                    {system.description}
-                  </option>
-                ))}
-              </select>
-            </div>
+        <Form
+          form={form}
+          initialValues={DEFAULTS}
+          busy={calculating}
+          error={calculateError}
+          onValuesChange={() => {
+            setCalculateError(null);
+          }}
+          onFinish={(current) => {
+            void handleFinish(current);
+          }}
+        >
+          <Form.Item name="photsys" label="Photometric system">
+            <select className={formControlClassName}>
+              {systems.map((system) => (
+                <option key={system.id} value={system.id}>
+                  {system.description}
+                </option>
+              ))}
+            </select>
+          </Form.Item>
 
-            <div>
-              <label htmlFor="coordinates" className="block mb-1 text-subtle">
-                Coordinates (J2000)
-              </label>
+          <div>
+            <Form.Item name="coordinates" label="Coordinates (J2000)">
               <input
-                id="coordinates"
                 type="text"
                 required
-                value={coordinatesInput}
-                onChange={(event) => setCoordinatesInput(event.target.value)}
                 placeholder="189.0866 +25.9875"
-                className={inputClassName}
-                disabled={calculating}
+                className={formControlClassName}
               />
-              {coordinateHint ? (
-                <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
-              ) : null}
-            </div>
+            </Form.Item>
+            {coordinateHint ? (
+              <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
+            ) : null}
+          </div>
 
+          <Form.Actions>
             <Button type="submit" disabled={calculating}>
               {calculating ? "Calculating…" : "Calculate"}
             </Button>
-
-            {calculateError ? (
-              <p className="text-danger text-sm" role="alert">
-                {calculateError}
-              </p>
-            ) : null}
-          </Stack>
-        </form>
+          </Form.Actions>
+        </Form>
       )}
 
       {result ? (
