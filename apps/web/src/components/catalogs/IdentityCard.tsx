@@ -2,7 +2,7 @@ import { ReactElement } from "react";
 import { MdOpenInNew } from "react-icons/md";
 import { Catalogs, Schema } from "@leda/lib/clients/backend";
 import {
-  CollapsibleCell,
+  Collapsible,
   Hint,
   Link,
   Quantity,
@@ -83,11 +83,7 @@ export function IdentityCard({
       {catalogs.additional_designations &&
         catalogs.additional_designations.length > 0 && (
           <Field label="Also known as">
-            <CollapsibleCell
-              resetKey={`${pgc}:${catalogs.additional_designations.length}`}
-              collapsedMaxHeightClassName="max-h-24"
-              contentClassName="text-base"
-            >
+            <Collapsible maxHeight={96} className="text-base">
               <ul className="list-none grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
                 {catalogs.additional_designations.map((d, i) => (
                   <li key={i} className="flex items-center gap-2 min-w-0">
@@ -106,7 +102,7 @@ export function IdentityCard({
                   </li>
                 ))}
               </ul>
-            </CollapsibleCell>
+            </Collapsible>
           </Field>
         )}
       {redshift !== null && redshift !== undefined && (

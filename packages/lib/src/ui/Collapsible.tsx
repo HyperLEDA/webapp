@@ -3,35 +3,27 @@ import {
   MouseEvent,
   ReactElement,
   ReactNode,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { MdKeyboardArrowDown } from "react-icons/md";
 
-interface CollapsibleCellProps {
+interface CollapsibleProps {
   children: ReactNode;
-  resetKey: string;
-  collapsedMaxHeightClassName?: string;
-  contentClassName?: string;
+  maxHeight: number;
+  className?: string;
 }
 
-export function CollapsibleCell({
+export function Collapsible({
   children,
-  resetKey,
-  collapsedMaxHeightClassName = "max-h-[6.25rem]",
-  contentClassName = "text-sm break-words whitespace-pre-wrap",
-}: CollapsibleCellProps): ReactElement {
+  maxHeight,
+  className,
+}: CollapsibleProps): ReactElement {
   const contentRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [isCollapsible, setIsCollapsible] = useState(false);
-
-  useEffect(() => {
-    setExpanded(false);
-    setIsCollapsible(false);
-  }, [resetKey]);
 
   useLayoutEffect(() => {
     const element = contentRef.current;
@@ -46,14 +38,16 @@ export function CollapsibleCell({
       }
       const overflowing = current.scrollHeight > current.clientHeight + 1;
       setIsOverflowing(overflowing);
-      setIsCollapsible(overflowing);
+      if (overflowing) {
+        setIsCollapsible(true);
+      }
     }
 
     updateOverflow();
     const observer = new ResizeObserver(updateOverflow);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [children, expanded, resetKey]);
+  }, [children, expanded, maxHeight]);
 
   function handleExpand(event: MouseEvent<HTMLButtonElement>): void {
     event.stopPropagation();
@@ -78,10 +72,10 @@ export function CollapsibleCell({
         onFocusCapture={handleFocusIn}
         className={classNames(
           "min-w-0",
-          contentClassName,
-          !expanded && collapsedMaxHeightClassName,
+          className,
           !expanded && "overflow-hidden",
         )}
+        style={expanded ? undefined : { maxHeight }}
       >
         {children}
       </div>
@@ -93,7 +87,7 @@ export function CollapsibleCell({
           />
           <button
             type="button"
-            aria-label="Expand cell"
+            aria-label="Expand"
             className="absolute bottom-0 left-1/2 z-10 -translate-x-1/2 rounded-full border border-border bg-surface-2 p-0.5 text-muted hover:text-primary cursor-pointer"
             onClick={handleExpand}
           >
@@ -105,7 +99,7 @@ export function CollapsibleCell({
         <div className="mt-1 flex justify-center">
           <button
             type="button"
-            aria-label="Collapse cell"
+            aria-label="Collapse"
             className="flex rounded-full border border-border bg-surface-2 p-0.5 text-muted hover:text-primary cursor-pointer"
             onClick={handleCollapse}
           >

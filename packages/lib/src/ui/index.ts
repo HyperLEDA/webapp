@@ -29,7 +29,7 @@ export {
   type EffectiveTheme,
 } from "./useTheme";
 export { Card, Field, type CardAction } from "./Card";
-export { CollapsibleCell } from "./CollapsibleCell";
+export { Collapsible } from "./Collapsible";
 export {
   CommonTable,
   type Column,
