@@ -2,6 +2,7 @@ import { ReactElement, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   ErrorPage,
+  Grid,
   Loading,
   type SkySource,
   type SkyViewFrame,
@@ -94,43 +95,33 @@ function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-6 gap-5 rounded-lg">
-      <SkyViewCard
-        catalogs={catalogs}
-        additionalSources={neighbors}
-        onViewChange={handleViewChange}
-        className="lg:col-span-2"
-      />
-      <IdentityCard
-        pgc={object.pgc}
-        catalogs={catalogs}
-        schema={schema}
-        className="lg:col-span-4"
-      />
-      <NotesCard catalogs={catalogs} className="lg:col-span-6" />
-      <AstrometryCard
-        catalogs={catalogs}
-        schema={schema}
-        pgc={object.pgc}
-        className="lg:col-span-3"
-      />
-      <KinematicsCard
-        catalogs={catalogs}
-        schema={schema}
-        pgc={object.pgc}
-        className="lg:col-span-3"
-      />
-      <PhotometryCard
-        catalogs={catalogs}
-        pgc={object.pgc}
-        className="lg:col-span-6"
-      />
-      <GeometryCard
-        catalogs={catalogs}
-        pgc={object.pgc}
-        className="lg:col-span-6"
-      />
-    </div>
+    <Grid columns={{ base: 1, lg: 6 }} gap="lg">
+      <Grid.Item span={{ lg: 2 }}>
+        <SkyViewCard
+          catalogs={catalogs}
+          additionalSources={neighbors}
+          onViewChange={handleViewChange}
+        />
+      </Grid.Item>
+      <Grid.Item span={{ lg: 4 }}>
+        <IdentityCard pgc={object.pgc} catalogs={catalogs} schema={schema} />
+      </Grid.Item>
+      <Grid.Item span={{ lg: 6 }}>
+        <NotesCard catalogs={catalogs} />
+      </Grid.Item>
+      <Grid.Item span={{ lg: 3 }}>
+        <AstrometryCard catalogs={catalogs} schema={schema} pgc={object.pgc} />
+      </Grid.Item>
+      <Grid.Item span={{ lg: 3 }}>
+        <KinematicsCard catalogs={catalogs} schema={schema} pgc={object.pgc} />
+      </Grid.Item>
+      <Grid.Item span={{ lg: 6 }}>
+        <PhotometryCard catalogs={catalogs} pgc={object.pgc} />
+      </Grid.Item>
+      <Grid.Item span={{ lg: 6 }}>
+        <GeometryCard catalogs={catalogs} pgc={object.pgc} />
+      </Grid.Item>
+    </Grid>
   );
 }
 

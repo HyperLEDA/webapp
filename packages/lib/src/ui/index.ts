@@ -1,4 +1,7 @@
 export { Layout } from "./Layout";
+export { Stack } from "./Stack";
+export { Grid } from "./Grid";
+export type { Space, Breakpoint, Responsive } from "./spacing";
 export { NavRail, NavButton, NavItem } from "./NavRail";
 export { AppTooltip } from "./AppTooltip";
 export { Button } from "./Button";
