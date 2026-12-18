@@ -24,7 +24,6 @@ export function CatalogCard({
   children,
   actions,
   originalDataSql,
-  anchorId,
   className,
   variant = "fields",
 }: {
@@ -32,7 +31,6 @@ export function CatalogCard({
   children: ReactNode;
   actions?: CardAction[];
   originalDataSql?: string;
-  anchorId?: string;
   className?: string;
   variant?: "fields" | "block";
 }): ReactElement {
@@ -112,7 +110,6 @@ export function CatalogCard({
       actions={actions}
       headerControls={headerControls}
       afterChildren={afterChildren}
-      anchorId={anchorId}
       className={className}
       variant={variant}
     >

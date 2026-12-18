@@ -55,13 +55,11 @@ export function KinematicsCard({
   catalogs,
   schema,
   pgc,
-  anchorId,
   className,
 }: {
   catalogs: Catalogs;
   schema: Schema;
   pgc: number;
-  anchorId?: string;
   className?: string;
 }): ReactElement {
   const redshift = catalogs.redshift;
@@ -80,7 +78,6 @@ export function KinematicsCard({
     <CatalogCard
       title="Redshift"
       originalDataSql={hasRedshift ? redshiftSqlQuery(pgc) : undefined}
-      anchorId={anchorId}
       className={className}
     >
       {!hasData && <CatalogNoData />}

@@ -39,13 +39,11 @@ export function AstrometryCard({
   catalogs,
   schema,
   pgc,
-  anchorId,
   className,
 }: {
   catalogs: Catalogs;
   schema: Schema;
   pgc: number;
-  anchorId?: string;
   className?: string;
 }): ReactElement {
   const coordinates = catalogs.coordinates;
@@ -88,7 +86,6 @@ export function AstrometryCard({
       title="Astrometry"
       actions={hasData ? actions : undefined}
       originalDataSql={hasData ? equatorialSqlQuery(pgc) : undefined}
-      anchorId={anchorId}
       className={className}
     >
       {!hasData && <CatalogNoData />}

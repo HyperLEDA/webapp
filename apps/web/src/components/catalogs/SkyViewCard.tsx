@@ -1,6 +1,12 @@
+import classNames from "classnames";
 import { ReactElement } from "react";
 import { Catalogs, Geometry } from "@leda/lib/clients/backend";
-import { SkyViewer, type SkyEllipse } from "@leda/lib/ui";
+import {
+  SkyViewer,
+  type SkyEllipse,
+  type SkySource,
+  type SkyViewFrame,
+} from "@leda/lib/ui";
 import { CatalogCard, CatalogNoData } from "./CatalogCard";
 
 const ARCSEC_PER_DEG = 3600;
@@ -83,11 +89,13 @@ function fovForGeometry(geometry: Geometry | null | undefined): number {
 
 export function SkyViewCard({
   catalogs,
-  anchorId,
+  additionalSources,
+  onViewChange,
   className,
 }: {
   catalogs: Catalogs;
-  anchorId?: string;
+  additionalSources?: SkySource[];
+  onViewChange?: (view: SkyViewFrame) => void;
   className?: string;
 }): ReactElement {
   const coordinates = catalogs.coordinates;
@@ -104,8 +112,10 @@ export function SkyViewCard({
     <CatalogCard
       title="Sky view"
       variant="block"
-      anchorId={anchorId}
-      className={className}
+      className={classNames(
+        "@container lg:flex lg:h-full lg:min-h-0 lg:flex-col",
+        className,
+      )}
     >
       {hasCoordinates && ra !== undefined && dec !== undefined ? (
         <SkyViewer
@@ -114,7 +124,10 @@ export function SkyViewCard({
           fov={fov}
           ellipses={ellipses}
           legend
-          className="w-full aspect-square"
+          showSourceLabels={false}
+          additionalSources={additionalSources}
+          onViewChange={onViewChange}
+          className="w-full aspect-square lg:aspect-auto lg:min-h-[100cqw] lg:flex-1"
         />
       ) : (
         <CatalogNoData />

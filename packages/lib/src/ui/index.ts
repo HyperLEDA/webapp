@@ -8,6 +8,7 @@ export {
   SkyViewer,
   type SkyEllipse,
   type SkySource,
+  type SkyViewFrame,
   type SkyViewerHandle,
 } from "./skyviewer";
 export {
@@ -28,6 +29,7 @@ export {
   type EffectiveTheme,
 } from "./useTheme";
 export { Card, Field, type CardAction } from "./Card";
+export { Collapsible } from "./Collapsible";
 export {
   CommonTable,
   type Column,

@@ -1,9 +1,16 @@
 import { ReactElement } from "react";
 import { MdOpenInNew } from "react-icons/md";
 import { Catalogs, Schema } from "@leda/lib/clients/backend";
-import { Hint, Link, Quantity, QuantityWithError } from "@leda/lib/ui";
+import {
+  Collapsible,
+  Hint,
+  Link,
+  Quantity,
+  QuantityWithError,
+} from "@leda/lib/ui";
 import hubbleSequence from "../../lib/astronomy/hubbleSequence.json";
 import {
+  bibcodeMarkdownSelect,
   CatalogCard,
   CatalogCardAction,
   Field,
@@ -17,17 +24,33 @@ function morphologyHint(t: number): string {
   return `${stage.design}: ${stage.description}`;
 }
 
+function distanceSqlQuery(pgc: number): string {
+  return `SELECT
+  r.pgc
+, m.id AS method
+, d.modulus
+, d.em_modulus
+, d.ep_modulus
+, c.scatter
+, ${bibcodeMarkdownSelect()}
+FROM distance.data AS d
+  JOIN distance.calibrations AS c ON d.calib_id = c.id
+  JOIN distance.methods AS m ON c.method_id = m.id
+  JOIN layer0.records AS r ON d.record_id = r.id
+  JOIN layer0.tables AS t ON r.table_id = t.id
+  JOIN common.bib AS bib ON t.bib = bib.id
+WHERE r.pgc = ${pgc}`;
+}
+
 export function IdentityCard({
   pgc,
   catalogs,
   schema,
-  anchorId,
   className,
 }: {
   pgc: number;
   catalogs: Catalogs;
   schema: Schema;
-  anchorId?: string;
   className?: string;
 }): ReactElement {
   const name = catalogs.designation?.name || `PGC ${pgc}`;
@@ -35,6 +58,8 @@ export function IdentityCard({
   const morphology = catalogs.morphology;
   const heliocentric = catalogs.corrected_cz?.heliocentric;
   const heliocentricUnits = schema.units.corrected_cz.heliocentric;
+  const distance = catalogs.distance;
+  const distanceUnit = schema.units.distance.d;
   const ohpMirrorUrl = `http://atlas.obs-hp.fr/hyperleda/ledacat.cgi?o=%23${pgc}`;
   const identityActions: CatalogCardAction[] = [
     {
@@ -48,7 +73,7 @@ export function IdentityCard({
     <CatalogCard
       title={name}
       actions={identityActions}
-      anchorId={anchorId}
+      originalDataSql={distance ? distanceSqlQuery(pgc) : undefined}
       className={className}
     >
       <Field label="PGC">{pgc}</Field>
@@ -58,24 +83,26 @@ export function IdentityCard({
       {catalogs.additional_designations &&
         catalogs.additional_designations.length > 0 && (
           <Field label="Also known as">
-            <ul className="list-none grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
-              {catalogs.additional_designations.map((d, i) => (
-                <li key={i} className="flex items-center gap-2 min-w-0">
-                  <span>{d.name}</span>
-                  <Hint
-                    hintContent={
-                      <span>
-                        <Link href={getSourceLink(d.source.bibcode)} external>
-                          {d.source.bibcode}
-                        </Link>
-                        {`. ${d.source.title}. ${d.source.authors.join(", ")}. ${d.source.year}`}
-                      </span>
-                    }
-                    className="gap-1"
-                  />
-                </li>
-              ))}
-            </ul>
+            <Collapsible maxHeight={96} className="text-base">
+              <ul className="list-none grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
+                {catalogs.additional_designations.map((d, i) => (
+                  <li key={i} className="flex items-center gap-2 min-w-0">
+                    <span>{d.name}</span>
+                    <Hint
+                      hintContent={
+                        <span>
+                          <Link href={getSourceLink(d.source.bibcode)} external>
+                            {d.source.bibcode}
+                          </Link>
+                          {`. ${d.source.title}. ${d.source.authors.join(", ")}. ${d.source.year}`}
+                        </span>
+                      }
+                      className="gap-1"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Collapsible>
           </Field>
         )}
       {redshift !== null && redshift !== undefined && (
@@ -96,6 +123,22 @@ export function IdentityCard({
               unit={heliocentricUnits.v}
             />
           </QuantityWithError>
+        </Field>
+      )}
+      {distance && (
+        <Field label="Distance">
+          <div className="flex flex-col">
+            <QuantityWithError
+              error={distance.e_d}
+              unit={distanceUnit}
+              decimalPlaces={2}
+            >
+              <Quantity value={distance.d.toFixed(2)} unit={distanceUnit} />
+            </QuantityWithError>
+            <span className="text-xs text-muted">
+              {distance.method} · {distance.indicator}
+            </span>
+          </div>
         </Field>
       )}
       {morphology !== null && morphology !== undefined && (

@@ -2,7 +2,7 @@ import React, { ReactElement, ReactNode, useState } from "react";
 import classNames from "classnames";
 import type { IconType } from "react-icons";
 import { MdMoreVert, MdSettings } from "react-icons/md";
-import { CollapsibleCell } from "./CollapsibleCell";
+import { Collapsible } from "./Collapsible";
 import { Hint } from "./Hint";
 import { Loading } from "./Loading";
 
@@ -28,17 +28,6 @@ function columnWidthClassName(width: ColumnWidth = "auto"): string | undefined {
     return "w-px whitespace-nowrap text-center";
   }
   return undefined;
-}
-
-function cellResetKey(
-  value: CellPrimitive,
-  rowIndex: number,
-  columnSlug: string,
-): string {
-  if (React.isValidElement(value)) {
-    return `${rowIndex}:${columnSlug}`;
-  }
-  return `${rowIndex}:${columnSlug}:${String(value)}`;
 }
 
 function columnLabel(column: Column): string {
@@ -127,6 +116,12 @@ export function CommonTable({
     hiddenSlugs(columns, defaultVisibleColumns),
   );
   const [selected, setSelected] = useState<Set<number>>(() => new Set());
+  const [dataEpoch, setDataEpoch] = useState(0);
+  const [prevData, setPrevData] = useState(data);
+  if (data !== prevData) {
+    setPrevData(data);
+    setDataEpoch((epoch) => epoch + 1);
+  }
   const hidden = controlled
     ? hiddenSlugs(columns, visibleColumnsProp)
     : hiddenState;
@@ -193,15 +188,14 @@ export function CommonTable({
     return <span className="whitespace-pre-wrap">{String(value)}</span>;
   }
 
-  function renderCell(
-    value: CellPrimitive,
-    column: Column,
-    rowIndex: number,
-  ): ReactNode {
+  function renderCell(value: CellPrimitive, column: Column): ReactNode {
     return (
-      <CollapsibleCell resetKey={cellResetKey(value, rowIndex, column.slug)}>
+      <Collapsible
+        maxHeight={100}
+        className="text-sm break-words whitespace-pre-wrap"
+      >
         {cellContent(value, column)}
-      </CollapsibleCell>
+      </Collapsible>
     );
   }
 
@@ -317,7 +311,7 @@ export function CommonTable({
               </tr>
             </thead>
 
-            <tbody className="[&>tr:last-child>td]:border-b-0">
+            <tbody key={dataEpoch} className="[&>tr:last-child>td]:border-b-0">
               {data.map((row, rowIndex) => (
                 <tr
                   key={rowIndex}
@@ -352,7 +346,7 @@ export function CommonTable({
                           columnWidthClassName(column.width),
                         )}
                       >
-                        {renderCell(cellValue, column, rowIndex)}
+                        {renderCell(cellValue, column)}
                       </td>
                     );
                   })}
