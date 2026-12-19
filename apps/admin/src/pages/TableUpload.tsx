@@ -34,6 +34,18 @@ import {
 } from "../upload/registry";
 import { PREVIEW_ROW_LIMIT, uploadTable } from "../upload/upload";
 import type { ParseResult } from "../upload/types";
+import { VizierConfigFields } from "../upload/vizier/ConfigFields";
+import {
+  DEFAULT_VIZIER_ENDPOINT,
+  listVizierTables,
+  parseVizier,
+  vizierCatalogId,
+  vizierTableId,
+  vizierTableTooLarge,
+  VIZIER_ROW_LIMIT,
+  type VizierConfig,
+  type VizierTableInfo,
+} from "../upload/vizier/parser";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const BIBCODE_PATTERN = /^([0-9]{4}[A-Za-z0-9&.]{5}[A-Za-z0-9.]{9}[A-Z.])$/;
@@ -43,13 +55,24 @@ const TABLE_TYPES: { value: DataType; label: string }[] = [
   { value: "compilation", label: "Compilation" },
 ];
 
+const SOURCE_KINDS = [
+  { value: "file", label: "File" },
+  { value: "vizier", label: "VizieR" },
+] as const;
+
+type SourceKind = (typeof SOURCE_KINDS)[number]["value"];
+
 const FILE_ACCEPT = FILE_TYPES.flatMap((type) => type.extensions).join(",");
 
 interface TableUploadDraft {
+  sourceKind: SourceKind;
   fileTypeId: string;
   separator: string;
   skipLines: number;
   hduIndex: number;
+  vizierEndpoint: string;
+  vizierCatalog: string;
+  vizierTable: string;
   tableName: string;
   tableType: DataType;
   description: string;
@@ -57,10 +80,14 @@ interface TableUploadDraft {
 }
 
 const DEFAULTS: TableUploadDraft = {
+  sourceKind: "file",
   fileTypeId: "",
   separator: ",",
   skipLines: 0,
   hduIndex: 1,
+  vizierEndpoint: DEFAULT_VIZIER_ENDPOINT,
+  vizierCatalog: "",
+  vizierTable: "",
   tableName: "",
   tableType: "regular",
   description: "",
@@ -70,6 +97,12 @@ const DEFAULTS: TableUploadDraft = {
 interface BibSuggestion {
   code: string;
   title: string;
+}
+
+interface AutoMetadata {
+  tableName: string;
+  description: string;
+  bibcode: string;
 }
 
 function bibSuggestion(item: ReferenceRowItem): BibSuggestion | null {
@@ -86,6 +119,10 @@ function isFileTypeId(value: string): value is FileTypeId {
   return FILE_TYPES.some((type) => type.id === value);
 }
 
+function isSourceKind(value: string): value is SourceKind {
+  return SOURCE_KINDS.some((kind) => kind.value === value);
+}
+
 function csvConfigFromDraft(draft: TableUploadDraft): CsvConfig {
   return {
     separator: draft.separator,
@@ -97,6 +134,18 @@ function fitsConfigFromDraft(draft: TableUploadDraft): FitsConfig {
   return {
     hduIndex: Math.max(0, Math.floor(draft.hduIndex) || 0),
   };
+}
+
+function vizierConfigFromDraft(draft: TableUploadDraft): VizierConfig {
+  return {
+    catalogName: draft.vizierCatalog,
+    tableName: draft.vizierTable,
+    endpoint: draft.vizierEndpoint,
+  };
+}
+
+function tooLargeMessage(): string {
+  return `VizieR table has more than ${VIZIER_ROW_LIMIT} rows; use the uploader for large tables`;
 }
 
 function BibcodeInput({
@@ -202,6 +251,11 @@ function BibcodeInput({
 export function TableUploadPage(): ReactElement {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const autoMetadata = useRef<AutoMetadata>({
+    tableName: "",
+    description: "",
+    bibcode: "",
+  });
   const [form] = Form.useForm<TableUploadDraft>(DEFAULTS);
   const values = Form.useWatch(form);
   const [file, setFile] = useState<File | null>(null);
@@ -211,18 +265,28 @@ export function TableUploadPage(): ReactElement {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [vizierTables, setVizierTables] = useState<VizierTableInfo[]>([]);
 
+  const sourceKind = isSourceKind(values.sourceKind)
+    ? values.sourceKind
+    : "file";
   const hasFile = file !== null;
   const fileTypeId = isFileTypeId(values.fileTypeId) ? values.fileTypeId : "";
+  const vizierReady = vizierTableId(vizierConfigFromDraft(values)) !== "";
+  const sourceReady = sourceKind === "file" ? hasFile : vizierReady;
   const typeReady =
-    fileTypeId === "csv" ? values.separator !== "" : fileTypeId === "fits";
+    sourceKind === "vizier"
+      ? vizierReady
+      : fileTypeId === "csv"
+        ? values.separator !== ""
+        : fileTypeId === "fits";
   const bibcodeValue = values.bibcode.trim();
   const bibcodeError =
     bibcodeValue !== "" && !BIBCODE_PATTERN.test(bibcodeValue)
       ? "Invalid bibcode"
       : null;
   const canSubmit =
-    hasFile &&
+    sourceReady &&
     typeReady &&
     values.tableName.trim() !== "" &&
     values.description.trim() !== "" &&
@@ -238,17 +302,79 @@ export function TableUploadPage(): ReactElement {
   }, []);
 
   useEffect(() => {
-    if (!file || fileTypeId === "") {
-      setPreview(null);
-      setParsing(false);
-      setParseError(null);
+    if (sourceKind !== "vizier") {
+      setVizierTables([]);
       return;
     }
 
-    if (fileTypeId === "csv" && values.separator === "") {
+    const catalogId = vizierCatalogId({
+      catalogName: values.vizierCatalog,
+      tableName: values.vizierTable,
+    });
+    if (catalogId === "") {
+      setVizierTables([]);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void listVizierTables(catalogId, values.vizierEndpoint)
+        .then((tables) => {
+          if (cancelled) {
+            return;
+          }
+          setVizierTables(tables);
+          const selected = values.vizierTable.trim();
+          if (tables.length === 1 && selected === "") {
+            form.setFieldValue("vizierTable", tables[0].name);
+            return;
+          }
+          if (
+            selected !== "" &&
+            tables.length > 0 &&
+            !tables.some((table) => table.name === selected)
+          ) {
+            form.setFieldValue("vizierTable", "");
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setVizierTables([]);
+          }
+        });
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [
+    form,
+    sourceKind,
+    values.vizierCatalog,
+    values.vizierEndpoint,
+    values.vizierTable,
+  ]);
+
+  useEffect(() => {
+    if (sourceKind === "file") {
+      if (!file || fileTypeId === "") {
+        setPreview(null);
+        setParsing(false);
+        setParseError(null);
+        return;
+      }
+
+      if (fileTypeId === "csv" && values.separator === "") {
+        setPreview(null);
+        setParsing(false);
+        setParseError("Separator is empty");
+        return;
+      }
+    } else if (!vizierReady) {
       setPreview(null);
       setParsing(false);
-      setParseError("Separator is empty");
+      setParseError(null);
       return;
     }
 
@@ -257,45 +383,117 @@ export function TableUploadPage(): ReactElement {
     setParseError(null);
 
     const draft = form.getFieldsValue();
-    const pending =
-      fileTypeId === "csv"
-        ? CSV_FILE_TYPE.parse(file, csvConfigFromDraft(draft), {
-            truncate: PREVIEW_ROW_LIMIT,
-          })
-        : FITS_FILE_TYPE.parse(file, fitsConfigFromDraft(draft), {
-            truncate: PREVIEW_ROW_LIMIT,
-          });
+    const delay = sourceKind === "vizier" ? SEARCH_DEBOUNCE_MS : 0;
+    const timer = setTimeout(() => {
+      if (sourceKind === "vizier") {
+        void parseVizier(vizierConfigFromDraft(draft), {
+          truncate: PREVIEW_ROW_LIMIT,
+        })
+          .then((result) => {
+            if (cancelled) {
+              return;
+            }
+            const selected = vizierTables.find(
+              (table) => table.name === result.tableName,
+            );
+            if (vizierTableTooLarge(selected?.nrows ?? result.nrows)) {
+              setPreview(null);
+              setParseError(tooLargeMessage());
+              return;
+            }
 
-    void pending
-      .then((result) => {
-        if (cancelled) {
-          return;
-        }
-        setPreview(result);
-      })
-      .catch((cause: unknown) => {
-        if (cancelled) {
-          return;
-        }
-        setPreview(null);
-        setParseError(formatCaughtError(cause));
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setParsing(false);
-        }
-      });
+            const current = form.getFieldsValue();
+            const nextAuto: AutoMetadata = {
+              tableName: tableNameFromFilename(
+                result.tableName || result.catalogName,
+              ),
+              description: result.description,
+              bibcode: result.bibcode,
+            };
+            form.setFieldsValue({
+              tableName:
+                current.tableName.trim() === "" ||
+                current.tableName === autoMetadata.current.tableName
+                  ? nextAuto.tableName
+                  : current.tableName,
+              description:
+                current.description.trim() === "" ||
+                current.description === autoMetadata.current.description
+                  ? nextAuto.description
+                  : current.description,
+              bibcode:
+                current.bibcode.trim() === "" ||
+                current.bibcode === autoMetadata.current.bibcode
+                  ? nextAuto.bibcode
+                  : current.bibcode,
+            });
+            autoMetadata.current = nextAuto;
+            setPreview(result);
+          })
+          .catch((cause) => {
+            if (cancelled) {
+              return;
+            }
+            setPreview(null);
+            setParseError(formatCaughtError(cause));
+          })
+          .finally(() => {
+            if (!cancelled) {
+              setParsing(false);
+            }
+          });
+        return;
+      }
+
+      const pending =
+        fileTypeId === "csv" && file
+          ? CSV_FILE_TYPE.parse(file, csvConfigFromDraft(draft), {
+              truncate: PREVIEW_ROW_LIMIT,
+            })
+          : file
+            ? FITS_FILE_TYPE.parse(file, fitsConfigFromDraft(draft), {
+                truncate: PREVIEW_ROW_LIMIT,
+              })
+            : Promise.reject(new Error("No file selected"));
+
+      void pending
+        .then((result) => {
+          if (cancelled) {
+            return;
+          }
+          setPreview(result);
+        })
+        .catch((cause) => {
+          if (cancelled) {
+            return;
+          }
+          setPreview(null);
+          setParseError(formatCaughtError(cause));
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setParsing(false);
+          }
+        });
+    }, delay);
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [
     file,
     fileTypeId,
     form,
+    sourceKind,
     values.separator,
     values.skipLines,
     values.hduIndex,
+    values.vizierCatalog,
+    values.vizierEndpoint,
+    values.vizierTable,
+    vizierReady,
+    vizierTables,
   ]);
 
   function chooseFile(next: File): void {
@@ -310,6 +508,11 @@ export function TableUploadPage(): ReactElement {
       hduIndex: fitsConfig.hduIndex,
       tableName: tableNameFromFilename(next.name),
     });
+    autoMetadata.current = {
+      tableName: tableNameFromFilename(next.name),
+      description: "",
+      bibcode: "",
+    };
     setError(null);
     setProgress(null);
   }
@@ -346,12 +549,52 @@ export function TableUploadPage(): ReactElement {
     form.setFieldValue("hduIndex", matched.defaultConfig(file.name).hduIndex);
   }
 
-  async function handleFinish(current: TableUploadDraft): Promise<void> {
-    if (!file || !canSubmit) {
+  function selectSource(next: string): void {
+    if (!isSourceKind(next)) {
       return;
     }
+    form.setFieldsValue({
+      sourceKind: next,
+      tableName: "",
+      description: "",
+      bibcode: "",
+    });
+    autoMetadata.current = {
+      tableName: "",
+      description: "",
+      bibcode: "",
+    };
+    setPreview(null);
+    setParseError(null);
+    setError(null);
+    setProgress(null);
+  }
+
+  async function parseForUpload(
+    current: TableUploadDraft,
+  ): Promise<ParseResult> {
+    if (current.sourceKind === "vizier") {
+      const parsed = await parseVizier(vizierConfigFromDraft(current));
+      if (parsed.truncated || parsed.rows.length > VIZIER_ROW_LIMIT) {
+        throw new Error(tooLargeMessage());
+      }
+      return parsed;
+    }
+    if (!file) {
+      throw new Error("No file selected");
+    }
     const nextType = isFileTypeId(current.fileTypeId) ? current.fileTypeId : "";
-    if (nextType === "") {
+    if (nextType === "csv") {
+      return CSV_FILE_TYPE.parse(file, csvConfigFromDraft(current));
+    }
+    if (nextType === "fits") {
+      return FITS_FILE_TYPE.parse(file, fitsConfigFromDraft(current));
+    }
+    throw new Error("Unknown file type");
+  }
+
+  async function handleFinish(current: TableUploadDraft): Promise<void> {
+    if (!canSubmit) {
       return;
     }
 
@@ -360,10 +603,7 @@ export function TableUploadPage(): ReactElement {
     setProgress(null);
 
     try {
-      const parsed =
-        nextType === "csv"
-          ? await CSV_FILE_TYPE.parse(file, csvConfigFromDraft(current))
-          : await FITS_FILE_TYPE.parse(file, fitsConfigFromDraft(current));
+      const parsed = await parseForUpload(current);
       const columns =
         parsed.columnDescriptions ?? inferColumns(parsed.columns, parsed.rows);
       await uploadTable({
@@ -409,60 +649,79 @@ export function TableUploadPage(): ReactElement {
       >
         <Stack direction={{ base: "column", lg: "row" }}>
           <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
-            <Form.Item label="File">
-              <div className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    type="button"
-                    hoverText="Choose file"
-                    className="w-8 h-8 p-0 justify-center"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <MdUpload className="w-5 h-5" />
-                  </Button>
-                  {file ? (
-                    <Button type="button" transparent onClick={clearFile}>
-                      Clear
-                    </Button>
-                  ) : null}
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept={FILE_ACCEPT}
-                    className="hidden"
-                    onChange={(event) => {
-                      const next = event.target.files?.[0];
-                      if (next) {
-                        chooseFile(next);
-                      }
-                    }}
-                  />
-                </div>
-                {file ? <span className="text-sm">{file.name}</span> : null}
-              </div>
-            </Form.Item>
-
-            <Form.Item name="fileTypeId" label="File type">
+            <Form.Item name="sourceKind" label="Source">
               <select
                 className={formControlClassName}
-                disabled={!hasFile}
-                onChange={(event) => selectFileType(event.target.value)}
+                onChange={(event) => selectSource(event.target.value)}
               >
-                <option value="">Unknown</option>
-                {FILE_TYPES.map((type) => (
-                  <option key={type.id} value={type.id}>
-                    {type.label}
+                {SOURCE_KINDS.map((kind) => (
+                  <option key={kind.value} value={kind.value}>
+                    {kind.label}
                   </option>
                 ))}
               </select>
             </Form.Item>
 
-            {fileTypeId === "csv" ? (
-              <CsvConfigFields disabled={!hasFile || uploading} />
-            ) : null}
-            {fileTypeId === "fits" ? (
-              <FitsConfigFields disabled={!hasFile || uploading} />
-            ) : null}
+            {sourceKind === "file" ? (
+              <>
+                <Form.Item label="File">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        hoverText="Choose file"
+                        className="w-8 h-8 p-0 justify-center"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        <MdUpload className="w-5 h-5" />
+                      </Button>
+                      {file ? (
+                        <Button type="button" transparent onClick={clearFile}>
+                          Clear
+                        </Button>
+                      ) : null}
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept={FILE_ACCEPT}
+                        className="hidden"
+                        onChange={(event) => {
+                          const next = event.target.files?.[0];
+                          if (next) {
+                            chooseFile(next);
+                          }
+                        }}
+                      />
+                    </div>
+                    {file ? <span className="text-sm">{file.name}</span> : null}
+                  </div>
+                </Form.Item>
+
+                <Form.Item name="fileTypeId" label="File type">
+                  <select
+                    className={formControlClassName}
+                    disabled={!hasFile}
+                    onChange={(event) => selectFileType(event.target.value)}
+                  >
+                    <option value="">Unknown</option>
+                    {FILE_TYPES.map((type) => (
+                      <option key={type.id} value={type.id}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </select>
+                </Form.Item>
+
+                {fileTypeId === "csv" ? (
+                  <CsvConfigFields disabled={!hasFile || uploading} />
+                ) : null}
+                {fileTypeId === "fits" ? (
+                  <FitsConfigFields disabled={!hasFile || uploading} />
+                ) : null}
+              </>
+            ) : (
+              <VizierConfigFields disabled={uploading} tables={vizierTables} />
+            )}
           </section>
 
           <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
@@ -470,12 +729,15 @@ export function TableUploadPage(): ReactElement {
               <Form.Item name="tableName" label="Table name">
                 <input
                   className={formControlClassName}
-                  disabled={!hasFile}
+                  disabled={!sourceReady}
                   placeholder="sdss_dr12"
                 />
               </Form.Item>
               <Form.Item name="tableType" label="Table type">
-                <select className={formControlClassName} disabled={!hasFile}>
+                <select
+                  className={formControlClassName}
+                  disabled={!sourceReady}
+                >
                   {TABLE_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>
                       {type.label}
@@ -488,11 +750,11 @@ export function TableUploadPage(): ReactElement {
               <textarea
                 className={formControlClassName}
                 rows={3}
-                disabled={!hasFile}
+                disabled={!sourceReady}
               />
             </Form.Item>
             <Form.Item name="bibcode" label="Bibcode" error={bibcodeError}>
-              <BibcodeInput disabled={!hasFile} />
+              <BibcodeInput disabled={!sourceReady} />
             </Form.Item>
           </section>
         </Stack>
