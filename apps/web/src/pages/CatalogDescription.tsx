@@ -18,6 +18,21 @@ function exampleRowsQuery(table: string): string {
   return `SELECT TOP 25 * FROM ${table}`;
 }
 
+function CatalogHeaderControls({ table }: { table: string }): ReactElement {
+  return (
+    <div className="flex items-center gap-1">
+      <TapTableName table={table} />
+      <RouterLink
+        to={`/sql?q=${encodeURIComponent(exampleRowsQuery(table))}`}
+        className="inline-flex items-center gap-1.5 bg-surface-2 border-2 border-border text-primary rounded px-1.5 py-0.5 text-sm hover:opacity-80 transition-opacity"
+      >
+        Example rows
+        <MdNorthEast size={14} />
+      </RouterLink>
+    </div>
+  );
+}
+
 function renderMarkdownCell(value: CellPrimitive): ReactNode {
   if (React.isValidElement(value)) {
     return value;
@@ -71,18 +86,7 @@ export function CatalogDescriptionPage(): ReactElement {
       <Card
         title={catalog.title}
         variant="block"
-        headerControls={
-          <Stack direction="row" align="center">
-            <TapTableName table={catalog.table} />
-            <RouterLink
-              to={`/sql?q=${encodeURIComponent(exampleRowsQuery(catalog.table))}`}
-              className="inline-flex items-center gap-1.5 bg-surface-2 border-2 border-border text-primary rounded px-1.5 py-0.5 text-sm hover:opacity-80 transition-opacity"
-            >
-              Example rows
-              <MdNorthEast size={14} />
-            </RouterLink>
-          </Stack>
-        }
+        headerControls={<CatalogHeaderControls table={catalog.table} />}
       >
         <Markdown blocks>{catalog.markdown}</Markdown>
       </Card>

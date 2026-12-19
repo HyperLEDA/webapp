@@ -1,8 +1,20 @@
 import { ReactElement, useEffect } from "react";
 import { config } from "@leda/lib/config";
 import { Card, Link, Markdown, Stack } from "@leda/lib/ui";
-import { catalogs, descriptionDoc } from "./docs";
+import { catalogs, descriptionDoc, type Catalog } from "./docs";
 import { TapTableName } from "./TapTableName";
+
+function CatalogOverviewItem({ entry }: { entry: Catalog }): ReactElement {
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-1">
+        <Link href={`/overview/${entry.catalog}`}>{entry.title}</Link>
+        <TapTableName table={entry.table} />
+      </div>
+      <p className="text-sm text-muted mt-0.5">{entry.description}</p>
+    </div>
+  );
+}
 
 export function OverviewPage(): ReactElement {
   useEffect(() => {
@@ -20,13 +32,7 @@ export function OverviewPage(): ReactElement {
       <Card variant="block">
         <Stack>
           {catalogs.map((entry) => (
-            <div key={entry.catalog}>
-              <Stack direction="row" align="start" justify="between">
-                <Link href={`/overview/${entry.catalog}`}>{entry.title}</Link>
-                <TapTableName table={entry.table} />
-              </Stack>
-              <p className="text-sm text-muted mt-0.5">{entry.description}</p>
-            </div>
+            <CatalogOverviewItem key={entry.catalog} entry={entry} />
           ))}
         </Stack>
       </Card>

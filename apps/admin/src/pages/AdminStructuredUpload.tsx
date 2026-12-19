@@ -26,7 +26,6 @@ import {
   readFormDraft,
   readFormQueryPrefill,
   readPrefixedQueryParams,
-  Stack,
   Text,
   type FormPrefillSchema,
 } from "@leda/lib/ui";
@@ -743,14 +742,14 @@ export function AdminStructuredUploadPage(): ReactElement {
 
   return (
     <div className="w-full">
-      <Stack direction="row" align="start" justify="between">
+      <div className="flex items-start justify-between gap-1">
         <Text as="h2" style="header" size="medium">
           Structured upload
         </Text>
         {history.length > 0 ? (
           <HistoryMenu history={history} onSelect={applyHistoryEntry} />
         ) : null}
-      </Stack>
+      </div>
 
       {catalogsLoading ? <p className="text-muted">Loading catalogs…</p> : null}
       {catalogsError ? (
