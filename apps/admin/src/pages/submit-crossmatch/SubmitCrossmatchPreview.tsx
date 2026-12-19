@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { CellPrimitive, Column, CommonTable, Link } from "@leda/lib/ui";
+import { CellPrimitive, Column, CommonTable, Link, Stack } from "@leda/lib/ui";
 import type { PreviewSubmitCrossmatchRow } from "../../clients/admin";
 import { publicObjectUrl } from "../../origins";
 import { renderParameterMatches } from "../crossmatch/parameters";
@@ -51,7 +51,7 @@ export function SubmitCrossmatchPreview({
     ? "records matching the row filter"
     : "records in this table";
   return (
-    <section className="mt-8 w-full min-w-0 space-y-4">
+    <Stack>
       <div>
         <h3 className="font-semibold text-primary mb-1">Preview</h3>
         <p className="text-sm text-muted">
@@ -73,6 +73,6 @@ export function SubmitCrossmatchPreview({
       ) : (
         <CommonTable columns={columns} data={previewTableRows(rows)} />
       )}
-    </section>
+    </Stack>
   );
 }

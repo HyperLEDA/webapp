@@ -8,7 +8,6 @@ export type {
   FormInstance,
   FormValuesBag,
 } from "./formInstance";
-export { FormTableSearchField } from "./FormTableSearchField";
 export { parseDecimalInput } from "./parseDecimalInput";
 export {
   buildFormQueryParams,

@@ -1,4 +1,3 @@
-import { Hint } from "@leda/lib/ui";
 import {
   ChangeEvent,
   Children,
@@ -8,6 +7,7 @@ import {
   ReactNode,
   useId,
 } from "react";
+import { Hint } from "../Hint";
 import { useFormBusy } from "./FormBusyContext";
 import {
   FormFieldValue,

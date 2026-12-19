@@ -26,6 +26,7 @@ import {
   CommonTable,
   ErrorPage,
   Field,
+  Grid,
   Hint,
   Link,
   Loading,
@@ -569,6 +570,7 @@ function CatalogProgressCard({
 interface ColumnInfoProps {
   tableName: string;
   table: GetTableResponse;
+  className?: string;
 }
 
 function columnMatchesSearch(
@@ -773,7 +775,11 @@ function ColumnInfo(props: ColumnInfoProps): ReactElement {
     });
 
   return (
-    <Card title="Column information" variant="block">
+    <Card
+      title="Column information"
+      variant="block"
+      className={props.className}
+    >
       <div className="mb-4 max-w-md">
         <TextFilter
           value={query}
@@ -829,32 +835,30 @@ export function TableDetailsPage(): ReactElement {
     nonZeroCatalogEntries(table.progress.catalogs).length > 0;
 
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-1 lg:grid-cols-6 gap-5">
-        <TableMeta
-          tableName={tableName ?? ""}
-          table={table}
-          className="lg:col-span-6"
-        />
-        <TableNote
-          tableName={tableName ?? ""}
-          note={table.note}
-          className="lg:col-span-6"
-        />
+    <Grid columns={{ base: 1, lg: 6 }}>
+      <Grid.Item span={{ lg: 6 }}>
+        <TableMeta tableName={tableName ?? ""} table={table} />
+      </Grid.Item>
+      <Grid.Item span={{ lg: 6 }}>
+        <TableNote tableName={tableName ?? ""} note={table.note} />
+      </Grid.Item>
+      <Grid.Item span={{ lg: hasCatalogProgress ? 3 : 6 }}>
         <TableProgressSummaryCard
           progress={table.progress}
           tableName={tableName ?? ""}
-          className={hasCatalogProgress ? "lg:col-span-3" : "lg:col-span-6"}
         />
-        {hasCatalogProgress ? (
+      </Grid.Item>
+      {hasCatalogProgress ? (
+        <Grid.Item span={{ lg: 3 }}>
           <CatalogProgressCard
             catalogs={table.progress.catalogs}
             totalRecords={table.progress.total_records}
-            className="lg:col-span-3"
           />
-        ) : null}
-      </div>
-      <ColumnInfo tableName={tableName ?? ""} table={table} />
-    </div>
+        </Grid.Item>
+      ) : null}
+      <Grid.Item span={{ lg: 6 }}>
+        <ColumnInfo tableName={tableName ?? ""} table={table} />
+      </Grid.Item>
+    </Grid>
   );
 }

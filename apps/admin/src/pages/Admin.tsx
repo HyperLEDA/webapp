@@ -1,5 +1,5 @@
 import { ReactElement, useEffect } from "react";
-import { Link, Text } from "@leda/lib/ui";
+import { Link, Stack, Text } from "@leda/lib/ui";
 
 const tasks = [
   {
@@ -54,14 +54,14 @@ export function AdminPage(): ReactElement {
       <Text as="h2" style="header" size="medium" className="mb-6">
         Tasks
       </Text>
-      <ul className="flex flex-col gap-4">
+      <Stack>
         {tasks.map((task) => (
-          <li key={task.to}>
+          <div key={task.to}>
             <Link href={task.to}>{task.title}</Link>
             <p className="text-sm text-muted mt-1">{task.description}</p>
-          </li>
+          </div>
         ))}
-      </ul>
+      </Stack>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { ReactElement, useEffect } from "react";
-import { Link } from "@leda/lib/ui";
+import { Link, Stack } from "@leda/lib/ui";
 
 const calculators = [
   {
@@ -22,16 +22,14 @@ export function CalculatorsPage(): ReactElement {
   }, []);
 
   return (
-    <div className="max-w-3xl">
-      <h2 className="text-3xl font-bold mb-4">Calculators</h2>
-      <ul className="flex flex-col gap-4">
-        {calculators.map((calculator) => (
-          <li key={calculator.to}>
-            <Link href={calculator.to}>{calculator.title}</Link>
-            <p className="text-sm text-muted mt-1">{calculator.description}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <Stack>
+      <h2 className="text-3xl font-bold">Calculators</h2>
+      {calculators.map((calculator) => (
+        <div key={calculator.to}>
+          <Link href={calculator.to}>{calculator.title}</Link>
+          <p className="text-sm text-muted mt-1">{calculator.description}</p>
+        </div>
+      ))}
+    </Stack>
   );
 }

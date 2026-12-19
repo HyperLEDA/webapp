@@ -14,20 +14,23 @@ import {
 import { adminClient } from "../clients";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
-import { Button, Loading, Text } from "@leda/lib/ui";
-import { ExpressionEditor } from "../components/ExpressionEditor";
 import {
+  Button,
   clearFormDraft,
   DecimalInput,
   Form,
   formControlClassName,
-  FormTableSearchField,
   getFormSearchParams,
+  Loading,
+  Stack,
   readFormDraft,
   readFormQueryPrefill,
   readPrefixedQueryParams,
+  Text,
   type FormPrefillSchema,
-} from "../components/form";
+} from "@leda/lib/ui";
+import { ExpressionEditor } from "../components/ExpressionEditor";
+import { FormTableSearchField } from "../components/form/FormTableSearchField";
 import { StructuredUploadPreview } from "../components/StructuredUploadPreview";
 import { Accordion, CopyButton } from "../components/ui";
 
@@ -739,7 +742,7 @@ export function AdminStructuredUploadPage(): ReactElement {
 
   return (
     <div className="w-full">
-      <div className="flex items-start justify-between gap-4 mb-6">
+      <div className="flex items-start justify-between gap-1">
         <Text as="h2" style="header" size="medium">
           Structured upload
         </Text>
@@ -756,7 +759,7 @@ export function AdminStructuredUploadPage(): ReactElement {
       ) : null}
 
       {!catalogsLoading && !catalogsError ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start w-full">
+        <Stack direction={{ base: "column", lg: "row" }}>
           <Form
             form={form}
             initialValues={DEFAULTS}
@@ -891,7 +894,7 @@ export function AdminStructuredUploadPage(): ReactElement {
             loading={columnsLoading}
             error={columnsError}
           />
-        </div>
+        </Stack>
       ) : null}
 
       {previewRows && previewCounts ? (

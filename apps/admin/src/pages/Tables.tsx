@@ -19,6 +19,7 @@ import {
   Link,
   Loading,
   Pagination,
+  Stack,
 } from "@leda/lib/ui";
 import { Badge } from "../components/ui";
 import {
@@ -223,15 +224,12 @@ function TablesResults({ data, loading }: TablesResultsProps): ReactElement {
 
   return (
     <div className="relative">
-      <div
-        className={classNames(
-          "flex w-full flex-col gap-4",
-          loading && "opacity-50 pointer-events-none",
-        )}
-      >
-        {tables.map((table) => (
-          <TableListCard key={table.name} table={table} />
-        ))}
+      <div className={classNames(loading && "opacity-50 pointer-events-none")}>
+        <Stack>
+          {tables.map((table) => (
+            <TableListCard key={table.name} table={table} />
+          ))}
+        </Stack>
       </div>
       {loading && (
         <div className="absolute inset-0 flex items-center justify-center bg-app/60">

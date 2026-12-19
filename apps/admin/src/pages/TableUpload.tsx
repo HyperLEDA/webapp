@@ -1,7 +1,13 @@
 import { ReactElement, ReactNode, useEffect, useRef, useState } from "react";
 import { MdKeyboardArrowDown, MdUpload } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
-import { Button, CommonTable, Loading, SuggestibleInput } from "@leda/lib/ui";
+import {
+  Button,
+  CommonTable,
+  Loading,
+  Stack,
+  SuggestibleInput,
+} from "@leda/lib/ui";
 import { formatApiError, formatCaughtError } from "@leda/lib/tap";
 
 import {
@@ -354,7 +360,7 @@ export function TableUploadPage(): ReactElement {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+      <Stack direction={{ base: "column", lg: "row" }}>
         <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
           <label className="flex flex-col gap-1">
             <span className="text-sm font-semibold text-muted">File</span>
@@ -490,7 +496,7 @@ export function TableUploadPage(): ReactElement {
             ) : null}
           </label>
         </section>
-      </div>
+      </Stack>
 
       <section className="rounded-lg border border-border bg-surface p-3 overflow-auto">
         {parsing ? <Loading /> : null}

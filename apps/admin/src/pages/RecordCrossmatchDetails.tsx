@@ -20,12 +20,19 @@ import { publicObjectUrl, adminTableUrl } from "../origins";
 import {
   SkyViewer,
   Button,
+  Card,
   CellPrimitive,
   Column,
   CommonTable,
+  Declination,
   ErrorPage,
+  Field,
   Link,
+  Grid,
   Loading,
+  QuantityWithError,
+  RightAscension,
+  Stack,
 } from "@leda/lib/ui";
 import {
   Accordion,
@@ -162,9 +169,9 @@ function ResolutionSelector({
 
   if (!showResolveControls) {
     return (
-      <div className="space-y-4">
+      <Stack>
         {candidates.length > 0 && (
-          <div className="space-y-3">
+          <Stack>
             <h3 className="text-sm font-semibold">Candidates</h3>
             {candidates.map((candidate) => (
               <div
@@ -179,7 +186,7 @@ function ResolutionSelector({
                 {renderCandidateSummary(candidate)}
               </div>
             ))}
-          </div>
+          </Stack>
         )}
 
         {markedNew && (
@@ -187,13 +194,13 @@ function ResolutionSelector({
             {getResource("crossmatch.action.mark_new").Title}
           </p>
         )}
-      </div>
+      </Stack>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-3">
+    <Stack>
+      <Stack>
         <h3 className="text-sm font-semibold">Resolution</h3>
         <label
           className={classNames(
@@ -306,8 +313,8 @@ function ResolutionSelector({
         >
           {resolving !== null ? "Saving…" : "Save resolution"}
         </Button>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   );
 }
 
@@ -448,117 +455,130 @@ function RecordCrossmatchDetails({
   const originalDataFields = record.original_data as
     OriginalDataFields | undefined;
 
+  const raUnit = schema.units.coordinates.equatorial.ra || "deg";
+  const eRaUnit = schema.units.coordinates.equatorial.e_ra || raUnit;
+  const eDecUnit = schema.units.coordinates.equatorial.e_dec || raUnit;
+
   return (
-    <div className="space-y-6 rounded-lg">
-      <div className="flex items-start gap-6">
-        {icrs && (
-          <SkyViewer
-            ra={icrs.ra}
-            dec={icrs.dec}
-            fov={0.02}
-            className="w-96 h-96 shrink-0"
-            additionalSources={candidateSources}
-          />
-        )}
-        <div className="flex-1 min-w-0 space-y-4">
-          <div>
-            <h2 className="text-2xl font-bold mb-2 flex items-center justify-between gap-3">
-              <span className="min-w-0">{objectName}</span>
-              <Badge type={triageBadgeType} className="shrink-0">
-                {triageBadgeLabel}
-              </Badge>
-            </h2>
-            <p className="flex items-center gap-2">
-              Record ID:{" "}
-              <CopyButton textToCopy={record.id}>
-                <span className="font-mono">{record.id}</span>
-              </CopyButton>
-            </p>
-            <p>
-              Table:{" "}
-              <Link
-                href={adminTableUrl(tableName).href}
-                external={adminTableUrl(tableName).external}
-              >
-                {tableName}
-              </Link>
-            </p>
-            {assignedPgcLink !== null ? (
-              <p>
-                PGC:{" "}
-                <Link
-                  href={assignedPgcLink.href}
-                  external={assignedPgcLink.external}
-                >
-                  {assignedPgc}
-                </Link>
-              </p>
-            ) : (
-              <p>
-                {candidates.length === 1
-                  ? "1 candidate"
-                  : `${candidates.length} candidates`}
-              </p>
-            )}
-          </div>
-          <div className="rounded-lg border border-border bg-surface p-4">
-            <h3 className="text-sm font-semibold mb-3">Object</h3>
-            <ObjectSummary
-              catalogs={{
-                coordinates: icrs
-                  ? {
-                      equatorial: {
-                        ra: icrs.ra,
-                        dec: icrs.dec,
-                        e_ra: icrs.ra_error,
-                        e_dec: icrs.dec_error,
-                      },
-                    }
-                  : null,
-                redshift: redshift
-                  ? { z: redshift.z, e_z: redshift.z_error }
-                  : null,
-                nature: record.catalogs.nature,
-              }}
-              schema={schema}
-              name={objectName}
+    <Grid columns={{ base: 1, lg: 6 }}>
+      {icrs ? (
+        <Grid.Item span={{ lg: 2 }}>
+          <Card
+            title="Sky view"
+            variant="block"
+            className="@container lg:flex lg:h-full lg:min-h-0 lg:flex-col"
+          >
+            <SkyViewer
+              ra={icrs.ra}
+              dec={icrs.dec}
+              fov={0.02}
+              className="w-full aspect-square lg:aspect-auto lg:min-h-[100cqw] lg:flex-1"
+              additionalSources={candidateSources}
             />
-          </div>
-        </div>
-      </div>
-
-      {assignedPgc === null && (
-        <>
-          <ResolutionSelector
-            matchedPgc={candidates.length === 1 ? candidates[0].pgc : null}
-            markedNew={
-              triageStatus !== "unprocessed" && candidates.length === 0
-            }
-            candidates={candidates}
-            schema={schema}
-            showResolveControls={canResolve}
-            resolving={resolving}
-            addingCandidate={addingCandidate}
-            selected={selected}
-            onSelect={setSelected}
-            onSubmit={() => void submitResolution()}
-            onAddCandidate={addCandidate}
-          />
-
-          {resolveError && (
-            <p className="text-danger text-sm" role="alert">
-              {resolveError}
-            </p>
+          </Card>
+        </Grid.Item>
+      ) : null}
+      <Grid.Item span={{ lg: icrs ? 4 : 6 }}>
+        <Card
+          title={objectName}
+          className="h-full"
+          headerControls={
+            <Badge type={triageBadgeType}>{triageBadgeLabel}</Badge>
+          }
+        >
+          <Field label="Record ID">
+            <CopyButton textToCopy={record.id}>
+              <span className="font-mono">{record.id}</span>
+            </CopyButton>
+          </Field>
+          <Field label="Table">
+            <Link
+              href={adminTableUrl(tableName).href}
+              external={adminTableUrl(tableName).external}
+            >
+              {tableName}
+            </Link>
+          </Field>
+          {assignedPgcLink !== null ? (
+            <Field label="PGC">
+              <Link
+                href={assignedPgcLink.href}
+                external={assignedPgcLink.external}
+              >
+                {assignedPgc}
+              </Link>
+            </Field>
+          ) : (
+            <Field label="Candidates">
+              {candidates.length === 1
+                ? "1 candidate"
+                : `${candidates.length} candidates`}
+            </Field>
           )}
-        </>
-      )}
+          {record.catalogs.nature?.type_name ? (
+            <Field label="Nature">{record.catalogs.nature.type_name}</Field>
+          ) : null}
+          {icrs ? (
+            <>
+              <Field label="RA">
+                <QuantityWithError error={icrs.ra_error} unit={eRaUnit}>
+                  <RightAscension value={icrs.ra} />
+                </QuantityWithError>
+              </Field>
+              <Field label="Dec">
+                <QuantityWithError error={icrs.dec_error} unit={eDecUnit}>
+                  <Declination value={icrs.dec} />
+                </QuantityWithError>
+              </Field>
+            </>
+          ) : null}
+          {redshift ? (
+            <Field label="Redshift">
+              <QuantityWithError error={redshift.z_error} decimalPlaces={5}>
+                {redshift.z.toFixed(5)}
+              </QuantityWithError>
+            </Field>
+          ) : null}
+        </Card>
+      </Grid.Item>
 
-      {originalDataFields && (
-        <Accordion title="Original Data">
-          <OriginalData data={originalDataFields} />
-        </Accordion>
-      )}
-    </div>
+      {assignedPgc === null ? (
+        <Grid.Item span={{ lg: 6 }}>
+          <div>
+            <ResolutionSelector
+              matchedPgc={candidates.length === 1 ? candidates[0].pgc : null}
+              markedNew={
+                triageStatus !== "unprocessed" && candidates.length === 0
+              }
+              candidates={candidates}
+              schema={schema}
+              showResolveControls={canResolve}
+              resolving={resolving}
+              addingCandidate={addingCandidate}
+              selected={selected}
+              onSelect={setSelected}
+              onSubmit={() => void submitResolution()}
+              onAddCandidate={addCandidate}
+            />
+            {resolveError ? (
+              <p className="text-danger text-sm" role="alert">
+                {resolveError}
+              </p>
+            ) : null}
+          </div>
+        </Grid.Item>
+      ) : null}
+
+      {originalDataFields ? (
+        <Grid.Item span={{ lg: 6 }}>
+          <div>
+            <Accordion title="Original Data">
+              <OriginalData data={originalDataFields} />
+            </Accordion>
+          </div>
+        </Grid.Item>
+      ) : null}
+    </Grid>
   );
 }
 

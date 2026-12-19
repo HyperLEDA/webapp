@@ -8,6 +8,7 @@ import {
   ErrorPage,
   Link,
   Markdown,
+  Stack,
   type Column,
 } from "@leda/lib/ui";
 import { getCatalog } from "./docs";
@@ -15,6 +16,21 @@ import { TapTableName } from "./TapTableName";
 
 function exampleRowsQuery(table: string): string {
   return `SELECT TOP 25 * FROM ${table}`;
+}
+
+function CatalogHeaderControls({ table }: { table: string }): ReactElement {
+  return (
+    <div className="flex items-center gap-1">
+      <TapTableName table={table} />
+      <RouterLink
+        to={`/sql?q=${encodeURIComponent(exampleRowsQuery(table))}`}
+        className="inline-flex items-center gap-1.5 bg-surface-2 border-2 border-border text-primary rounded px-1.5 py-0.5 text-sm hover:opacity-80 transition-opacity"
+      >
+        Example rows
+        <MdNorthEast size={14} />
+      </RouterLink>
+    </div>
+  );
 }
 
 function renderMarkdownCell(value: CellPrimitive): ReactNode {
@@ -66,22 +82,11 @@ export function CatalogDescriptionPage(): ReactElement {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <Stack>
       <Card
         title={catalog.title}
         variant="block"
-        headerControls={
-          <div className="flex items-center gap-2">
-            <TapTableName table={catalog.table} />
-            <RouterLink
-              to={`/sql?q=${encodeURIComponent(exampleRowsQuery(catalog.table))}`}
-              className="inline-flex items-center gap-1.5 bg-surface-2 border-2 border-border text-primary rounded px-1.5 py-0.5 text-sm hover:opacity-80 transition-opacity"
-            >
-              Example rows
-              <MdNorthEast size={14} />
-            </RouterLink>
-          </div>
-        }
+        headerControls={<CatalogHeaderControls table={catalog.table} />}
       >
         <Markdown blocks>{catalog.markdown}</Markdown>
       </Card>
@@ -94,6 +99,6 @@ export function CatalogDescriptionPage(): ReactElement {
           UCD: column.ucd ? `\`${column.ucd}\`` : "",
         }))}
       />
-    </div>
+    </Stack>
   );
 }

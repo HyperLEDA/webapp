@@ -8,16 +8,19 @@ import {
 } from "../../clients/admin";
 import { adminClient } from "../../clients";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
-import { Button, Loading, Text } from "@leda/lib/ui";
-import { sameEnvTasksOrigin } from "@leda/lib/origins";
 import {
+  Button,
   clearFormDraft,
   DecimalInput,
   Form,
   formControlClassName,
-  FormTableSearchField,
+  Loading,
+  Stack,
+  Text,
   type FormPrefillSchema,
-} from "../../components/form";
+} from "@leda/lib/ui";
+import { sameEnvTasksOrigin } from "@leda/lib/origins";
+import { FormTableSearchField } from "../../components/form/FormTableSearchField";
 import { Accordion } from "../../components/ui";
 import { CrossmatchPreview } from "./CrossmatchPreview";
 import {
@@ -274,7 +277,7 @@ export function AdminCrossmatchPage(): ReactElement {
         Crossmatch
       </Text>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 w-full">
+      <Stack direction={{ base: "column", lg: "row" }}>
         <Form
           form={form}
           initialValues={DEFAULTS}
@@ -393,7 +396,7 @@ export function AdminCrossmatchPage(): ReactElement {
             selectedRecordId={selectedRecordId}
           />
         </div>
-      </div>
+      </Stack>
 
       {previewTotalCount !== null &&
       previewEligibleCount !== null &&

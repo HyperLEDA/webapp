@@ -1,6 +1,6 @@
+import { Form } from "@leda/lib/ui";
 import { ReactElement } from "react";
 import { TableSearchInput } from "../TableSearchInput";
-import { FormItem } from "./FormItem";
 
 export function FormTableSearchField({
   name = "tableName",
@@ -10,8 +10,8 @@ export function FormTableSearchField({
   label: string;
 }): ReactElement {
   return (
-    <FormItem name={name} label={label}>
+    <Form.Item name={name} label={label}>
       <TableSearchInput value="" onChange={() => undefined} />
-    </FormItem>
+    </Form.Item>
   );
 }
