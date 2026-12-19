@@ -1,9 +1,11 @@
 import { ReactElement, ReactNode, useEffect, useRef, useState } from "react";
-import { MdKeyboardArrowDown, MdUpload } from "react-icons/md";
+import { MdUpload } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import {
   Button,
   CommonTable,
+  Form,
+  formControlClassName,
   Loading,
   Stack,
   SuggestibleInput,
@@ -34,11 +36,6 @@ import { PREVIEW_ROW_LIMIT, uploadTable } from "../upload/upload";
 import type { ParseResult } from "../upload/types";
 
 const SEARCH_DEBOUNCE_MS = 300;
-const controlClassName =
-  "bg-surface-2 border border-border rounded px-2 py-1 text-primary w-full min-w-0 text-sm";
-const selectClassName =
-  "bg-surface-2 border border-border rounded pl-2 pr-8 py-1 text-primary w-full min-w-0 text-sm appearance-none";
-
 const BIBCODE_PATTERN = /^([0-9]{4}[A-Za-z0-9&.]{5}[A-Za-z0-9.]{9}[A-Z.])$/;
 
 const TABLE_TYPES: { value: DataType; label: string }[] = [
@@ -47,6 +44,28 @@ const TABLE_TYPES: { value: DataType; label: string }[] = [
 ];
 
 const FILE_ACCEPT = FILE_TYPES.flatMap((type) => type.extensions).join(",");
+
+interface TableUploadDraft {
+  fileTypeId: string;
+  separator: string;
+  skipLines: number;
+  hduIndex: number;
+  tableName: string;
+  tableType: DataType;
+  description: string;
+  bibcode: string;
+}
+
+const DEFAULTS: TableUploadDraft = {
+  fileTypeId: "",
+  separator: ",",
+  skipLines: 0,
+  hduIndex: 1,
+  tableName: "",
+  tableType: "regular",
+  description: "",
+  bibcode: "",
+};
 
 interface BibSuggestion {
   code: string;
@@ -63,19 +82,33 @@ function bibSuggestion(item: ReferenceRowItem): BibSuggestion | null {
   return { code, title: formatReferenceValue(item.row.title).trim() };
 }
 
-function selectTableType(value: string): DataType | null {
-  const match = TABLE_TYPES.find((type) => type.value === value);
-  return match ? match.value : null;
+function isFileTypeId(value: string): value is FileTypeId {
+  return FILE_TYPES.some((type) => type.id === value);
+}
+
+function csvConfigFromDraft(draft: TableUploadDraft): CsvConfig {
+  return {
+    separator: draft.separator,
+    skipLines: Math.max(0, Math.floor(draft.skipLines) || 0),
+  };
+}
+
+function fitsConfigFromDraft(draft: TableUploadDraft): FitsConfig {
+  return {
+    hduIndex: Math.max(0, Math.floor(draft.hduIndex) || 0),
+  };
 }
 
 function BibcodeInput({
-  value,
-  disabled,
+  id,
+  value = "",
+  disabled = false,
   onChange,
 }: {
-  value: string;
-  disabled: boolean;
-  onChange: (value: string) => void;
+  id?: string;
+  value?: string;
+  disabled?: boolean;
+  onChange?: (value: string) => void;
 }): ReactElement {
   const [suggestions, setSuggestions] = useState<BibSuggestion[]>([]);
   const requestId = useRef(0);
@@ -138,7 +171,7 @@ function BibcodeInput({
         type="button"
         className="w-full px-3 py-2 text-left text-sm hover:bg-surface-2"
         onMouseDown={(event) => event.preventDefault()}
-        onClick={() => onChange(item.code)}
+        onClick={() => onChange?.(item.code)}
       >
         <div>{item.code}</div>
         {item.title ? (
@@ -150,11 +183,12 @@ function BibcodeInput({
 
   return (
     <SuggestibleInput
+      id={id}
       value={value}
       disabled={disabled}
       placeholder="Select or enter bibcode…"
       onChange={(next) => {
-        onChange(next);
+        onChange?.(next);
         schedule(next);
       }}
       onFocus={() => {
@@ -168,17 +202,9 @@ function BibcodeInput({
 export function TableUploadPage(): ReactElement {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [form] = Form.useForm<TableUploadDraft>(DEFAULTS);
+  const values = Form.useWatch(form);
   const [file, setFile] = useState<File | null>(null);
-  const [fileTypeId, setFileTypeId] = useState<FileTypeId | "">("");
-  const [csvConfig, setCsvConfig] = useState<CsvConfig>({
-    separator: ",",
-    skipLines: 0,
-  });
-  const [fitsConfig, setFitsConfig] = useState<FitsConfig>({ hduIndex: 1 });
-  const [tableName, setTableName] = useState("");
-  const [tableType, setTableType] = useState<DataType>("regular");
-  const [description, setDescription] = useState("");
-  const [bibcode, setBibcode] = useState("");
   const [preview, setPreview] = useState<ParseResult | null>(null);
   const [parsing, setParsing] = useState(false);
   const [parseError, setParseError] = useState<string | null>(null);
@@ -187,9 +213,10 @@ export function TableUploadPage(): ReactElement {
   const [error, setError] = useState<string | null>(null);
 
   const hasFile = file !== null;
+  const fileTypeId = isFileTypeId(values.fileTypeId) ? values.fileTypeId : "";
   const typeReady =
-    fileTypeId === "csv" ? csvConfig.separator !== "" : fileTypeId === "fits";
-  const bibcodeValue = bibcode.trim();
+    fileTypeId === "csv" ? values.separator !== "" : fileTypeId === "fits";
+  const bibcodeValue = values.bibcode.trim();
   const bibcodeError =
     bibcodeValue !== "" && !BIBCODE_PATTERN.test(bibcodeValue)
       ? "Invalid bibcode"
@@ -197,8 +224,8 @@ export function TableUploadPage(): ReactElement {
   const canSubmit =
     hasFile &&
     typeReady &&
-    tableName.trim() !== "" &&
-    description.trim() !== "" &&
+    values.tableName.trim() !== "" &&
+    values.description.trim() !== "" &&
     bibcodeValue !== "" &&
     bibcodeError === null &&
     preview !== null &&
@@ -218,7 +245,7 @@ export function TableUploadPage(): ReactElement {
       return;
     }
 
-    if (fileTypeId === "csv" && csvConfig.separator === "") {
+    if (fileTypeId === "csv" && values.separator === "") {
       setPreview(null);
       setParsing(false);
       setParseError("Separator is empty");
@@ -229,10 +256,13 @@ export function TableUploadPage(): ReactElement {
     setParsing(true);
     setParseError(null);
 
+    const draft = form.getFieldsValue();
     const pending =
       fileTypeId === "csv"
-        ? CSV_FILE_TYPE.parse(file, csvConfig, { truncate: PREVIEW_ROW_LIMIT })
-        : FITS_FILE_TYPE.parse(file, fitsConfig, {
+        ? CSV_FILE_TYPE.parse(file, csvConfigFromDraft(draft), {
+            truncate: PREVIEW_ROW_LIMIT,
+          })
+        : FITS_FILE_TYPE.parse(file, fitsConfigFromDraft(draft), {
             truncate: PREVIEW_ROW_LIMIT,
           });
 
@@ -259,26 +289,34 @@ export function TableUploadPage(): ReactElement {
     return () => {
       cancelled = true;
     };
-  }, [file, fileTypeId, csvConfig, fitsConfig]);
+  }, [
+    file,
+    fileTypeId,
+    form,
+    values.separator,
+    values.skipLines,
+    values.hduIndex,
+  ]);
 
   function chooseFile(next: File): void {
     const matched = matchFileType(next.name);
+    const csvConfig = CSV_FILE_TYPE.defaultConfig(next.name);
+    const fitsConfig = FITS_FILE_TYPE.defaultConfig(next.name);
     setFile(next);
-    setFileTypeId(matched?.id ?? "");
-    if (matched?.id === "csv") {
-      setCsvConfig(matched.defaultConfig(next.name));
-    }
-    if (matched?.id === "fits") {
-      setFitsConfig(matched.defaultConfig(next.name));
-    }
-    setTableName(tableNameFromFilename(next.name));
+    form.setFieldsValue({
+      fileTypeId: matched?.id ?? "",
+      separator: csvConfig.separator,
+      skipLines: csvConfig.skipLines,
+      hduIndex: fitsConfig.hduIndex,
+      tableName: tableNameFromFilename(next.name),
+    });
     setError(null);
     setProgress(null);
   }
 
   function clearFile(): void {
     setFile(null);
-    setFileTypeId("");
+    form.setFieldValue("fileTypeId", "");
     setPreview(null);
     setParseError(null);
     setError(null);
@@ -290,24 +328,30 @@ export function TableUploadPage(): ReactElement {
 
   function selectFileType(next: string): void {
     if (!file) {
-      setFileTypeId("");
+      form.setFieldValue("fileTypeId", "");
       return;
     }
     const matched = FILE_TYPES.find((type) => type.id === next);
     if (!matched) {
-      setFileTypeId("");
       return;
     }
-    setFileTypeId(matched.id);
     if (matched.id === "csv") {
-      setCsvConfig(matched.defaultConfig(file.name));
+      const config = matched.defaultConfig(file.name);
+      form.setFieldsValue({
+        separator: config.separator,
+        skipLines: config.skipLines,
+      });
       return;
     }
-    setFitsConfig(matched.defaultConfig(file.name));
+    form.setFieldValue("hduIndex", matched.defaultConfig(file.name).hduIndex);
   }
 
-  async function submit(): Promise<void> {
-    if (!file || fileTypeId === "" || !canSubmit) {
+  async function handleFinish(current: TableUploadDraft): Promise<void> {
+    if (!file || !canSubmit) {
+      return;
+    }
+    const nextType = isFileTypeId(current.fileTypeId) ? current.fileTypeId : "";
+    if (nextType === "") {
       return;
     }
 
@@ -317,23 +361,23 @@ export function TableUploadPage(): ReactElement {
 
     try {
       const parsed =
-        fileTypeId === "csv"
-          ? await CSV_FILE_TYPE.parse(file, csvConfig)
-          : await FITS_FILE_TYPE.parse(file, fitsConfig);
+        nextType === "csv"
+          ? await CSV_FILE_TYPE.parse(file, csvConfigFromDraft(current))
+          : await FITS_FILE_TYPE.parse(file, fitsConfigFromDraft(current));
       const columns =
         parsed.columnDescriptions ?? inferColumns(parsed.columns, parsed.rows);
       await uploadTable({
-        tableName: tableName.trim(),
-        description: description.trim(),
-        bibcode: bibcode.trim(),
-        datatype: tableType,
+        tableName: current.tableName.trim(),
+        description: current.description.trim(),
+        bibcode: current.bibcode.trim(),
+        datatype: current.tableType,
         columns,
         rows: parsed.rows,
         onProgress: (completed, total) => {
           setProgress(`Uploading batch ${completed} of ${total}`);
         },
       });
-      void navigate(`/table/${encodeURIComponent(tableName.trim())}`);
+      void navigate(`/table/${encodeURIComponent(current.tableName.trim())}`);
     } catch (cause) {
       setError(formatCaughtError(cause));
     } finally {
@@ -347,59 +391,60 @@ export function TableUploadPage(): ReactElement {
         <Button type="button" onClick={() => void navigate("/tables")}>
           Back
         </Button>
-        <div className="flex-1" />
-        <Button disabled={!canSubmit} onClick={() => void submit()}>
-          {uploading ? "Saving…" : "Save"}
-        </Button>
       </div>
 
       {progress ? <p className="text-sm text-muted mb-3">{progress}</p> : null}
-      {error ? (
-        <p className="text-sm text-danger mb-3" role="alert">
-          {error}
-        </p>
-      ) : null}
 
-      <Stack direction={{ base: "column", lg: "row" }}>
-        <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
-          <label className="flex flex-col gap-1">
-            <span className="text-sm font-semibold text-muted">File</span>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                hoverText="Choose file"
-                className="w-8 h-8 p-0 justify-center"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <MdUpload className="w-5 h-5" />
-              </Button>
-              {file ? (
-                <Button type="button" transparent onClick={clearFile}>
-                  Clear
-                </Button>
-              ) : null}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept={FILE_ACCEPT}
-                className="hidden"
-                onChange={(event) => {
-                  const next = event.target.files?.[0];
-                  if (next) {
-                    chooseFile(next);
-                  }
-                }}
-              />
-            </div>
-            {file ? <span className="text-sm">{file.name}</span> : null}
-          </label>
+      <Form
+        form={form}
+        initialValues={DEFAULTS}
+        busy={uploading}
+        error={error}
+        onValuesChange={() => {
+          setError(null);
+        }}
+        onFinish={(current) => {
+          void handleFinish(current);
+        }}
+      >
+        <Stack direction={{ base: "column", lg: "row" }}>
+          <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
+            <Form.Item label="File">
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    hoverText="Choose file"
+                    className="w-8 h-8 p-0 justify-center"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <MdUpload className="w-5 h-5" />
+                  </Button>
+                  {file ? (
+                    <Button type="button" transparent onClick={clearFile}>
+                      Clear
+                    </Button>
+                  ) : null}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept={FILE_ACCEPT}
+                    className="hidden"
+                    onChange={(event) => {
+                      const next = event.target.files?.[0];
+                      if (next) {
+                        chooseFile(next);
+                      }
+                    }}
+                  />
+                </div>
+                {file ? <span className="text-sm">{file.name}</span> : null}
+              </div>
+            </Form.Item>
 
-          <label className="flex flex-col gap-1">
-            <span className="text-sm font-semibold text-muted">File type</span>
-            <div className="relative">
+            <Form.Item name="fileTypeId" label="File type">
               <select
-                className={selectClassName}
-                value={fileTypeId}
+                className={formControlClassName}
                 disabled={!hasFile}
                 onChange={(event) => selectFileType(event.target.value)}
               >
@@ -410,95 +455,56 @@ export function TableUploadPage(): ReactElement {
                   </option>
                 ))}
               </select>
-              <MdKeyboardArrowDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-            </div>
-          </label>
+            </Form.Item>
 
-          {fileTypeId === "csv" ? (
-            <CsvConfigFields
-              config={csvConfig}
-              disabled={!hasFile || uploading}
-              onChange={setCsvConfig}
-            />
-          ) : null}
-          {fileTypeId === "fits" ? (
-            <FitsConfigFields
-              config={fitsConfig}
-              disabled={!hasFile || uploading}
-              onChange={setFitsConfig}
-            />
-          ) : null}
-        </section>
+            {fileTypeId === "csv" ? (
+              <CsvConfigFields disabled={!hasFile || uploading} />
+            ) : null}
+            {fileTypeId === "fits" ? (
+              <FitsConfigFields disabled={!hasFile || uploading} />
+            ) : null}
+          </section>
 
-        <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
-          <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1 min-w-0">
-              <span className="text-sm font-semibold text-muted">
-                Table name
-              </span>
-              <input
-                className={controlClassName}
-                value={tableName}
-                disabled={!hasFile || uploading}
-                placeholder="sdss_dr12"
-                onChange={(event) => setTableName(event.target.value)}
-              />
-            </label>
-            <label className="flex flex-col gap-1 min-w-0">
-              <span className="text-sm font-semibold text-muted">
-                Table type
-              </span>
-              <div className="relative">
-                <select
-                  className={selectClassName}
-                  value={tableType}
-                  disabled={!hasFile || uploading}
-                  onChange={(event) => {
-                    const next = selectTableType(event.target.value);
-                    if (next) {
-                      setTableType(next);
-                    }
-                  }}
-                >
+          <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
+            <div className="grid grid-cols-2 gap-3">
+              <Form.Item name="tableName" label="Table name">
+                <input
+                  className={formControlClassName}
+                  disabled={!hasFile}
+                  placeholder="sdss_dr12"
+                />
+              </Form.Item>
+              <Form.Item name="tableType" label="Table type">
+                <select className={formControlClassName} disabled={!hasFile}>
                   {TABLE_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>
                       {type.label}
                     </option>
                   ))}
                 </select>
-                <MdKeyboardArrowDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-              </div>
-            </label>
-          </div>
-          <label className="flex flex-col gap-1">
-            <span className="text-sm font-semibold text-muted">
-              Description
-            </span>
-            <textarea
-              className={controlClassName}
-              rows={3}
-              value={description}
-              disabled={!hasFile || uploading}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className="text-sm font-semibold text-muted">Bibcode</span>
-            <BibcodeInput
-              value={bibcode}
-              disabled={!hasFile || uploading}
-              onChange={setBibcode}
-            />
-            {bibcodeError ? (
-              <p className="text-sm text-danger" role="alert">
-                {bibcodeError}
-              </p>
-            ) : null}
-          </label>
-        </section>
-      </Stack>
+              </Form.Item>
+            </div>
+            <Form.Item name="description" label="Description">
+              <textarea
+                className={formControlClassName}
+                rows={3}
+                disabled={!hasFile}
+              />
+            </Form.Item>
+            <Form.Item name="bibcode" label="Bibcode" error={bibcodeError}>
+              <BibcodeInput disabled={!hasFile} />
+            </Form.Item>
+          </section>
+        </Stack>
 
-      <section className="rounded-lg border border-border bg-surface p-3 overflow-auto">
+        <Form.Actions>
+          <Button type="submit" disabled={!canSubmit}>
+            {uploading ? "Saving…" : "Save"}
+          </Button>
+        </Form.Actions>
+      </Form>
+
+      <section className="rounded-lg border border-border bg-surface p-3 overflow-auto mt-4">
         {parsing ? <Loading /> : null}
         {!parsing && parseError ? (
           <p className="text-sm text-danger" role="alert">

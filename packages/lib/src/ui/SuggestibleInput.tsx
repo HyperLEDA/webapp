@@ -16,6 +16,7 @@ interface DropdownPosition {
 }
 
 interface SuggestibleInputProps {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
   getSuggestions: (value: string) => ReactNode[];
@@ -29,6 +30,7 @@ interface SuggestibleInputProps {
 }
 
 export function SuggestibleInput({
+  id,
   value,
   onChange,
   getSuggestions,
@@ -80,6 +82,7 @@ export function SuggestibleInput({
     <div className="relative w-full min-w-0">
       <input
         ref={inputRef}
+        id={id}
         type="text"
         value={value}
         disabled={disabled}
