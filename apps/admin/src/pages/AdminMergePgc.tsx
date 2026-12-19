@@ -1,5 +1,4 @@
 import { ReactElement, ReactNode, useEffect, useRef, useState } from "react";
-import classNames from "classnames";
 import { mergePgcs } from "../clients/admin";
 import { querySimple } from "@leda/lib/clients/backend";
 import { PgcObject, Schema } from "@leda/lib/clients/backend";
@@ -10,7 +9,6 @@ import { publicObjectUrl } from "../origins";
 import {
   SkyViewer,
   Button,
-  Grid,
   Link,
   Loading,
   Stack,
@@ -141,7 +139,6 @@ interface PgcPickerProps {
   selection: PgcSelection | null;
   onSelect: (selection: PgcSelection | null) => void;
   disabled?: boolean;
-  className?: string;
 }
 
 function ObjectNameLink({
@@ -164,7 +161,6 @@ function PgcPicker({
   selection,
   onSelect,
   disabled,
-  className,
 }: PgcPickerProps): ReactElement {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -302,7 +298,7 @@ function PgcPicker({
   }
 
   return (
-    <div className={classNames("flex flex-col gap-3 min-w-0", className)}>
+    <div className="flex flex-col gap-3 min-w-0">
       <h2 className="text-lg font-semibold">{label}</h2>
       <SuggestibleInput
         value={query}
@@ -451,32 +447,28 @@ export function AdminMergePgcPage(): ReactElement {
         </p>
       </div>
 
-      <Grid columns={{ base: 1, md: 2 }}>
-        <Grid.Item>
-          <PgcPicker
-            label="Target PGC"
-            selection={target}
-            onSelect={(selection) => {
-              setTarget(selection);
-              setMergeError(null);
-              setMergeSuccess(null);
-            }}
-            disabled={merging}
-          />
-        </Grid.Item>
-        <Grid.Item>
-          <PgcPicker
-            label="Source PGC"
-            selection={source}
-            onSelect={(selection) => {
-              setSource(selection);
-              setMergeError(null);
-              setMergeSuccess(null);
-            }}
-            disabled={merging}
-          />
-        </Grid.Item>
-      </Grid>
+      <Stack direction={{ base: "column", md: "row" }}>
+        <PgcPicker
+          label="Target PGC"
+          selection={target}
+          onSelect={(selection) => {
+            setTarget(selection);
+            setMergeError(null);
+            setMergeSuccess(null);
+          }}
+          disabled={merging}
+        />
+        <PgcPicker
+          label="Source PGC"
+          selection={source}
+          onSelect={(selection) => {
+            setSource(selection);
+            setMergeError(null);
+            setMergeSuccess(null);
+          }}
+          disabled={merging}
+        />
+      </Stack>
 
       {samePgc ? (
         <p className="text-danger text-sm" role="alert">

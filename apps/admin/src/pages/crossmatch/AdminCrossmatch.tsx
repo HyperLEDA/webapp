@@ -14,8 +14,8 @@ import {
   DecimalInput,
   Form,
   formControlClassName,
-  Grid,
   Loading,
+  Stack,
   Text,
   type FormPrefillSchema,
 } from "@leda/lib/ui";
@@ -277,7 +277,7 @@ export function AdminCrossmatchPage(): ReactElement {
         Crossmatch
       </Text>
 
-      <Grid columns={{ base: 1, lg: 2 }}>
+      <Stack direction={{ base: "column", lg: "row" }}>
         <Form
           form={form}
           initialValues={DEFAULTS}
@@ -396,7 +396,7 @@ export function AdminCrossmatchPage(): ReactElement {
             selectedRecordId={selectedRecordId}
           />
         </div>
-      </Grid>
+      </Stack>
 
       {previewTotalCount !== null &&
       previewEligibleCount !== null &&

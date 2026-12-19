@@ -4,8 +4,8 @@ import { useNavigate } from "react-router-dom";
 import {
   Button,
   CommonTable,
-  Grid,
   Loading,
+  Stack,
   SuggestibleInput,
 } from "@leda/lib/ui";
 import { formatApiError, formatCaughtError } from "@leda/lib/tap";
@@ -360,7 +360,7 @@ export function TableUploadPage(): ReactElement {
         </p>
       ) : null}
 
-      <Grid columns={{ base: 1, lg: 2 }}>
+      <Stack direction={{ base: "column", lg: "row" }}>
         <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
           <label className="flex flex-col gap-1">
             <span className="text-sm font-semibold text-muted">File</span>
@@ -496,7 +496,7 @@ export function TableUploadPage(): ReactElement {
             ) : null}
           </label>
         </section>
-      </Grid>
+      </Stack>
 
       <section className="rounded-lg border border-border bg-surface p-3 overflow-auto">
         {parsing ? <Loading /> : null}

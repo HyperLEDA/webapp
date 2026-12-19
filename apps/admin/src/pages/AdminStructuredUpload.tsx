@@ -21,8 +21,8 @@ import {
   Form,
   formControlClassName,
   getFormSearchParams,
-  Grid,
   Loading,
+  Stack,
   readFormDraft,
   readFormQueryPrefill,
   readPrefixedQueryParams,
@@ -759,7 +759,7 @@ export function AdminStructuredUploadPage(): ReactElement {
       ) : null}
 
       {!catalogsLoading && !catalogsError ? (
-        <Grid columns={{ base: 1, lg: 2 }}>
+        <Stack direction={{ base: "column", lg: "row" }}>
           <Form
             form={form}
             initialValues={DEFAULTS}
@@ -894,7 +894,7 @@ export function AdminStructuredUploadPage(): ReactElement {
             loading={columnsLoading}
             error={columnsError}
           />
-        </Grid>
+        </Stack>
       ) : null}
 
       {previewRows && previewCounts ? (

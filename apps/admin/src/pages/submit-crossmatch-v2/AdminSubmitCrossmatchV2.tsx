@@ -15,9 +15,9 @@ import {
   Form,
   formControlClassName,
   formInlineControlClassName,
-  Grid,
   Hint,
   Loading,
+  Stack,
   Text,
   useFormBusy,
   type FormPrefillSchema,
@@ -537,7 +537,7 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
       <Text as="h2" style="header" size="medium" className="mb-6">
         Submit crossmatch v2
       </Text>
-      <Grid columns={{ base: 1, lg: 2 }}>
+      <Stack direction={{ base: "column", lg: "row" }}>
         <Form
           form={form}
           initialValues={DEFAULTS}
@@ -621,7 +621,7 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
             showSearchRadius={values.useRadius}
           />
         </div>
-      </Grid>
+      </Stack>
       {previewRows &&
       previewSampleCount !== null &&
       previewTotalCount !== null &&
