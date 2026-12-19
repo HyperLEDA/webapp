@@ -132,6 +132,12 @@ function FormRoot<T extends object>({
       return;
     }
     initializedRef.current = true;
+    // The page already applied URL/draft values to this instance before mount.
+    if (persist?.load === false) {
+      previousValuesRef.current = formProp.getFieldsValue();
+      skipChangeRef.current = true;
+      return;
+    }
     const start = resolveStartValues(initialValues, persist);
     formProp.replaceValues(start);
     previousValuesRef.current = start;
