@@ -142,7 +142,7 @@ function GridRoot({
   return (
     <div
       className={classNames(
-        "grid gap-4",
+        "grid gap-2",
         columns && columnCountClasses(columns),
       )}
     >

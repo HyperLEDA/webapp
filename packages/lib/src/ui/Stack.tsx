@@ -73,7 +73,7 @@ export function Stack({
   return (
     <div
       className={classNames(
-        "flex gap-4",
+        "flex gap-1",
         directionClasses(direction),
         align && alignClassName[align],
         justify && justifyClassName[justify],

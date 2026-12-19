@@ -31,7 +31,6 @@ import {
   Link,
   Loading,
   Markdown,
-  Stack,
   type TableAction,
 } from "@leda/lib/ui";
 import { Badge, CopyButton, EditableField } from "../components/ui";
@@ -571,6 +570,7 @@ function CatalogProgressCard({
 interface ColumnInfoProps {
   tableName: string;
   table: GetTableResponse;
+  className?: string;
 }
 
 function columnMatchesSearch(
@@ -775,7 +775,11 @@ function ColumnInfo(props: ColumnInfoProps): ReactElement {
     });
 
   return (
-    <Card title="Column information" variant="block">
+    <Card
+      title="Column information"
+      variant="block"
+      className={props.className}
+    >
       <div className="mb-4 max-w-md">
         <TextFilter
           value={query}
@@ -831,30 +835,30 @@ export function TableDetailsPage(): ReactElement {
     nonZeroCatalogEntries(table.progress.catalogs).length > 0;
 
   return (
-    <Stack>
-      <Grid columns={{ base: 1, lg: 6 }}>
-        <Grid.Item span={{ lg: 6 }}>
-          <TableMeta tableName={tableName ?? ""} table={table} />
-        </Grid.Item>
-        <Grid.Item span={{ lg: 6 }}>
-          <TableNote tableName={tableName ?? ""} note={table.note} />
-        </Grid.Item>
-        <Grid.Item span={{ lg: hasCatalogProgress ? 3 : 6 }}>
-          <TableProgressSummaryCard
-            progress={table.progress}
-            tableName={tableName ?? ""}
+    <Grid columns={{ base: 1, lg: 6 }}>
+      <Grid.Item span={{ lg: 6 }}>
+        <TableMeta tableName={tableName ?? ""} table={table} />
+      </Grid.Item>
+      <Grid.Item span={{ lg: 6 }}>
+        <TableNote tableName={tableName ?? ""} note={table.note} />
+      </Grid.Item>
+      <Grid.Item span={{ lg: hasCatalogProgress ? 3 : 6 }}>
+        <TableProgressSummaryCard
+          progress={table.progress}
+          tableName={tableName ?? ""}
+        />
+      </Grid.Item>
+      {hasCatalogProgress ? (
+        <Grid.Item span={{ lg: 3 }}>
+          <CatalogProgressCard
+            catalogs={table.progress.catalogs}
+            totalRecords={table.progress.total_records}
           />
         </Grid.Item>
-        {hasCatalogProgress ? (
-          <Grid.Item span={{ lg: 3 }}>
-            <CatalogProgressCard
-              catalogs={table.progress.catalogs}
-              totalRecords={table.progress.total_records}
-            />
-          </Grid.Item>
-        ) : null}
-      </Grid>
-      <ColumnInfo tableName={tableName ?? ""} table={table} />
-    </Stack>
+      ) : null}
+      <Grid.Item span={{ lg: 6 }}>
+        <ColumnInfo tableName={tableName ?? ""} table={table} />
+      </Grid.Item>
+    </Grid>
   );
 }
