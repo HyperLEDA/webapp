@@ -19,6 +19,7 @@ import {
   type FormPrefillSchema,
 } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
+import { PgcColumnInput } from "../../components/PgcColumnInput";
 import { FormTableSearchField } from "../../components/form/FormTableSearchField";
 import { Accordion } from "../../components/ui";
 import { CrossmatchPreview } from "./CrossmatchPreview";
@@ -312,7 +313,11 @@ export function AdminCrossmatchPage(): ReactElement {
             </Form.Item>
             {values.includePgc ? (
               <Form.Item name="pgcColumn" label="PGC column">
-                <Input required placeholder="Raw-table PGC column" />
+                <PgcColumnInput
+                  tableName={values.tableName}
+                  required
+                  placeholder="Raw-table PGC column"
+                />
               </Form.Item>
             ) : null}
             <Form.Item

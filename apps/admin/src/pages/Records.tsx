@@ -28,6 +28,7 @@ import {
   type SkyViewerHandle,
 } from "@leda/lib/ui";
 import { Badge } from "../components/ui";
+import { PgcLookupInput, resolvePgcQuery } from "../components/PgcLookupInput";
 import {
   DropdownFilter,
   NumberFilter,
@@ -516,10 +517,14 @@ function AssignPgcDialog({
   const [submitting, setSubmitting] = useState(false);
 
   async function submit(): Promise<void> {
-    const pgc = createNewPgc ? null : parsePgc(pgcText);
-    if (!createNewPgc && pgc === null) {
-      setError("PGC must be an integer.");
-      return;
+    let pgc: number | null = null;
+    if (!createNewPgc) {
+      try {
+        pgc = await resolvePgcQuery(pgcText);
+      } catch (resolveError) {
+        setError(formatCaughtError(resolveError));
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -564,15 +569,13 @@ function AssignPgcDialog({
         <label htmlFor="assign-pgc" className="mb-1 block text-sm text-subtle">
           PGC
         </label>
-        <input
+        <PgcLookupInput
           id="assign-pgc"
-          type="number"
           required={!createNewPgc}
           autoFocus={!createNewPgc}
           value={pgcText}
           disabled={submitting || createNewPgc}
-          onChange={(event) => setPgcText(event.target.value)}
-          className="w-full rounded border border-border bg-surface px-3 py-2 text-primary disabled:opacity-50"
+          onChange={setPgcText}
         />
         <label className="mt-3 flex items-center gap-2 text-sm text-primary">
           <input

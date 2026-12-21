@@ -34,6 +34,7 @@ import {
   RightAscension,
   Stack,
 } from "@leda/lib/ui";
+import { PgcLookupInput, resolvePgcQuery } from "../components/PgcLookupInput";
 import {
   Accordion,
   Badge,
@@ -132,9 +133,11 @@ function ResolutionSelector({
   const busy = resolving !== null || addingCandidate;
 
   async function submitNewCandidate(): Promise<void> {
-    const pgc = Number.parseInt(pgcInput.trim(), 10);
-    if (!Number.isFinite(pgc) || pgc <= 0) {
-      setAddCandidateError("Enter a valid PGC number");
+    let pgc = 0;
+    try {
+      pgc = await resolvePgcQuery(pgcInput);
+    } catch (err) {
+      setAddCandidateError(formatCaughtError(err));
       return;
     }
 
@@ -272,15 +275,12 @@ function ResolutionSelector({
 
         {showAddCandidate && (
           <div className="rounded-lg border border-border bg-surface px-4 py-2">
-            <input
-              type="text"
-              inputMode="numeric"
-              placeholder="PGC number"
+            <PgcLookupInput
               value={pgcInput}
               disabled={busy}
               autoFocus
-              onChange={(event) => {
-                setPgcInput(event.target.value);
+              onChange={(value) => {
+                setPgcInput(value);
                 setAddCandidateError(null);
               }}
               onKeyDown={(event) => {
@@ -295,7 +295,6 @@ function ResolutionSelector({
                   setAddCandidateError(null);
                 }
               }}
-              className="bg-surface-2 border border-border rounded px-3 py-2 text-sm text-primary placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent w-full"
             />
           </div>
         )}

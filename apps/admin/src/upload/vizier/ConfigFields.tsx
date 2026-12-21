@@ -1,52 +1,67 @@
-import { ReactElement } from "react";
-import { Form, Input } from "@leda/lib/ui";
+import { ChangeEvent, ReactElement } from "react";
+import { Form, Input, type InputSuggestion } from "@leda/lib/ui";
 
-import { VIZIER_ENDPOINTS, type VizierTableInfo } from "./parser";
+import { listVizierTables, VIZIER_ENDPOINTS } from "./parser";
 
-function VizierTableSelect({
+function VizierTableInput({
   id,
   value = "",
   disabled = false,
-  tables,
+  catalog,
+  endpoint,
   onChange,
 }: {
   id?: string;
   value?: string;
   disabled?: boolean;
-  tables: VizierTableInfo[];
-  onChange?: (value: string) => void;
+  catalog: string;
+  endpoint: string;
+  onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 }): ReactElement {
-  const options = tables.some((table) => table.name === value)
-    ? tables
-    : value === ""
-      ? tables
-      : [{ name: value, nrows: null }, ...tables];
+  async function getSuggestions(query: string): Promise<InputSuggestion[]> {
+    if (catalog.trim() === "") {
+      return [{ label: "Enter a catalog first" }];
+    }
+
+    const tables = await listVizierTables(catalog, endpoint);
+    const needle = query.trim().toLowerCase();
+    const matches = tables.filter(
+      (table) => needle === "" || table.name.toLowerCase().includes(needle),
+    );
+    if (matches.length === 0) {
+      return [{ label: "No matching tables" }];
+    }
+    return matches.map((table) => ({
+      value: table.name,
+      label: table.name,
+      description: table.nrows === null ? null : `${table.nrows} rows`,
+    }));
+  }
 
   return (
     <Input
-      kind="select"
+      key={`${endpoint}:${catalog.trim()}`}
       id={id}
-      disabled={disabled}
       value={value}
-      onChange={(event) => onChange?.(event.target.value)}
-    >
-      <option value="">Select table</option>
-      {options.map((table) => (
-        <option key={table.name} value={table.name}>
-          {table.nrows === null ? table.name : `${table.name} (${table.nrows})`}
-        </option>
-      ))}
-    </Input>
+      disabled={disabled}
+      placeholder="J/AJ/167/31/table1"
+      onChange={onChange}
+      getSuggestions={getSuggestions}
+    />
   );
 }
 
 export function VizierConfigFields({
   disabled = false,
-  tables,
 }: {
   disabled?: boolean;
-  tables: VizierTableInfo[];
 }): ReactElement {
+  const form = Form.useFormInstance<{
+    vizierCatalog: string;
+    vizierEndpoint: string;
+  }>();
+  const values = Form.useWatch(form);
+
   return (
     <>
       <Form.Item name="vizierEndpoint" label="Endpoint">
@@ -62,11 +77,11 @@ export function VizierConfigFields({
         <Input disabled={disabled} placeholder="J/AJ/167/31" />
       </Form.Item>
       <Form.Item name="vizierTable" label="Table">
-        {tables.length > 0 ? (
-          <VizierTableSelect disabled={disabled} tables={tables} />
-        ) : (
-          <Input disabled={disabled} placeholder="J/AJ/167/31/table1" />
-        )}
+        <VizierTableInput
+          catalog={values.vizierCatalog}
+          endpoint={values.vizierEndpoint}
+          disabled={disabled}
+        />
       </Form.Item>
     </>
   );

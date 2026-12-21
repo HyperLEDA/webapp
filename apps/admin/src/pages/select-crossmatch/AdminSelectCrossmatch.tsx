@@ -19,6 +19,7 @@ import {
   type FormPrefillSchema,
 } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
+import { PgcColumnInput } from "../../components/PgcColumnInput";
 import { FormTableSearchField } from "../../components/form/FormTableSearchField";
 import { Accordion } from "../../components/ui";
 import { SelectCrossmatchPreview } from "./SelectCrossmatchPreview";
@@ -147,7 +148,8 @@ function ChannelFields(): ReactElement {
           }}
         />
         <span>the claimed PGC in column</span>
-        <Input
+        <PgcColumnInput
+          tableName={values.tableName}
           value={values.pgcColumn}
           disabled={busy || !values.usePgc}
           placeholder="pgc"

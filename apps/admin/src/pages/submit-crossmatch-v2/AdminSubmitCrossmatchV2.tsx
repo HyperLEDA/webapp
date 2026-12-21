@@ -21,6 +21,7 @@ import {
   type FormPrefillSchema,
 } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
+import { PgcColumnInput } from "../../components/PgcColumnInput";
 import { FormTableSearchField } from "../../components/form/FormTableSearchField";
 import { Accordion } from "../../components/ui";
 import {
@@ -254,7 +255,8 @@ function MatchRuleFields(): ReactElement {
           }}
         />
         <span>it matches the claimed PGC in column</span>
-        <Input
+        <PgcColumnInput
+          tableName={values.tableName}
           value={values.pgcColumn}
           disabled={busy || !values.useClaimedPgc}
           placeholder="pgc"

@@ -678,10 +678,7 @@ export function TableUploadPage(): ReactElement {
                   ) : null}
                 </>
               ) : (
-                <VizierConfigFields
-                  disabled={uploading}
-                  tables={vizierTables}
-                />
+                <VizierConfigFields disabled={uploading} />
               )}
             </section>
 
