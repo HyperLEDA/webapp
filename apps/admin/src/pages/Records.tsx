@@ -29,6 +29,7 @@ import {
 } from "@leda/lib/ui";
 import { Badge } from "../components/ui";
 import { PgcLookupInput, resolvePgcQuery } from "../components/PgcLookupInput";
+import { getTableSuggestions } from "../components/TableSearchInput";
 import {
   DropdownFilter,
   NumberFilter,
@@ -427,6 +428,7 @@ function RecordsFilters({
         placeholder="Any"
         onEnter={applyFilters}
         defaultValue=""
+        getSuggestions={getTableSuggestions}
       />
       <TextFilter
         title="Record ID"
