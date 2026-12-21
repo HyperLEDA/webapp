@@ -224,50 +224,52 @@ export function AdminSubmitCrossmatchManualPage(): ReactElement {
           void handleFinish(current);
         }}
       >
-        <FormTableSearchField label="Table" />
-        <Form.Item name="rowFilter" label="Only consider records where">
-          <input
-            className={formControlClassName}
-            placeholder="mag < 15 AND survey = 'SDSS'"
-          />
-        </Form.Item>
-        <Accordion title="Advanced settings">
-          <Form.Item
-            name="batchSize"
-            label="Batch size"
-            hint="How many records are loaded in memory at once"
-          >
-            <DecimalInput inputMode="numeric" min={1} max={10_000} required />
+        <div className="space-y-5">
+          <FormTableSearchField label="Table" />
+          <Form.Item name="rowFilter" label="Only consider records where">
+            <input
+              className={formControlClassName}
+              placeholder="mag < 15 AND survey = 'SDSS'"
+            />
           </Form.Item>
-        </Accordion>
-        <Form.Actions>
-          <Button
-            type="button"
-            disabled={busy || !values.tableName.trim()}
-            onClick={() => {
-              void handlePreview();
-            }}
-          >
-            {previewing ? (
-              <Loading inline message="Loading preview..." />
-            ) : (
-              <>
-                <MdVisibility className="w-4 h-4 mr-1" />
-                Preview
-              </>
-            )}
-          </Button>
-          <Button type="submit" disabled={busy || !values.tableName.trim()}>
-            {submitting ? (
-              "Starting…"
-            ) : (
-              <>
-                <MdPlayArrow className="w-4 h-4 mr-1" />
-                Start submit
-              </>
-            )}
-          </Button>
-        </Form.Actions>
+          <Accordion title="Advanced settings">
+            <Form.Item
+              name="batchSize"
+              label="Batch size"
+              hint="How many records are loaded in memory at once"
+            >
+              <DecimalInput inputMode="numeric" min={1} max={10_000} required />
+            </Form.Item>
+          </Accordion>
+          <Form.Actions>
+            <Button
+              type="button"
+              disabled={busy || !values.tableName.trim()}
+              onClick={() => {
+                void handlePreview();
+              }}
+            >
+              {previewing ? (
+                <Loading inline message="Loading preview..." />
+              ) : (
+                <>
+                  <MdVisibility className="w-4 h-4 mr-1" />
+                  Preview
+                </>
+              )}
+            </Button>
+            <Button type="submit" disabled={busy || !values.tableName.trim()}>
+              {submitting ? (
+                "Starting…"
+              ) : (
+                <>
+                  <MdPlayArrow className="w-4 h-4 mr-1" />
+                  Start submit
+                </>
+              )}
+            </Button>
+          </Form.Actions>
+        </div>
       </Form>
       {previewRows &&
       previewSampleCount !== null &&

@@ -1,4 +1,3 @@
-import classNames from "classnames";
 import {
   FormEvent,
   ReactElement,
@@ -53,7 +52,6 @@ interface FormProps<T extends object> {
   children: ReactNode;
   busy?: boolean;
   error?: string | null;
-  className?: string;
   persist?: FormPersistConfig<T>;
   onValuesChange?: (changed: Partial<T>, all: T) => void;
   onFinish: (values: T) => void;
@@ -101,7 +99,6 @@ function FormRoot<T extends object>({
   children,
   busy = false,
   error = null,
-  className,
   persist,
   onValuesChange,
   onFinish,
@@ -217,10 +214,7 @@ function FormRoot<T extends object>({
   return (
     <FormInstanceContext.Provider value={form.store}>
       <FormBusyContext.Provider value={busy}>
-        <form
-          onSubmit={handleSubmit}
-          className={classNames("space-y-5 min-w-0 w-full", className)}
-        >
+        <form onSubmit={handleSubmit}>
           {children}
           {error ? (
             <p className="text-danger" role="alert">

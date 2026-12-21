@@ -170,44 +170,46 @@ export function DistanceCalculatorPage(): ReactElement {
           void handleFinish(current);
         }}
       >
-        <div>
-          <Form.Item name="coordinates" label="Coordinates (J2000)">
+        <div className="space-y-5">
+          <div>
+            <Form.Item name="coordinates" label="Coordinates (J2000)">
+              <input
+                type="text"
+                required
+                placeholder="171.145 +12.674"
+                className={formControlClassName}
+              />
+            </Form.Item>
+            {coordinateHint ? (
+              <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
+            ) : null}
+          </div>
+
+          <Form.Item name="redshift" label="Heliocentric redshift z">
             <input
               type="text"
+              inputMode="decimal"
               required
-              placeholder="171.145 +12.674"
+              placeholder="0.00382"
               className={formControlClassName}
             />
           </Form.Item>
-          {coordinateHint ? (
-            <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
-          ) : null}
+
+          <Form.Item name="redshiftError" label="Redshift uncertainty e_z">
+            <input
+              type="text"
+              inputMode="decimal"
+              placeholder="0"
+              className={formControlClassName}
+            />
+          </Form.Item>
+
+          <Form.Actions>
+            <Button type="submit" disabled={calculating}>
+              {calculating ? "Calculating…" : "Calculate"}
+            </Button>
+          </Form.Actions>
         </div>
-
-        <Form.Item name="redshift" label="Heliocentric redshift z">
-          <input
-            type="text"
-            inputMode="decimal"
-            required
-            placeholder="0.00382"
-            className={formControlClassName}
-          />
-        </Form.Item>
-
-        <Form.Item name="redshiftError" label="Redshift uncertainty e_z">
-          <input
-            type="text"
-            inputMode="decimal"
-            placeholder="0"
-            className={formControlClassName}
-          />
-        </Form.Item>
-
-        <Form.Actions>
-          <Button type="submit" disabled={calculating}>
-            {calculating ? "Calculating…" : "Calculate"}
-          </Button>
-        </Form.Actions>
       </Form>
 
       {solutions ? (

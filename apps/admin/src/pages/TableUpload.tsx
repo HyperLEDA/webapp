@@ -647,123 +647,130 @@ export function TableUploadPage(): ReactElement {
           void handleFinish(current);
         }}
       >
-        <Stack direction={{ base: "column", lg: "row" }}>
-          <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
-            <Form.Item name="sourceKind" label="Source">
-              <select
-                className={formControlClassName}
-                onChange={(event) => selectSource(event.target.value)}
-              >
-                {SOURCE_KINDS.map((kind) => (
-                  <option key={kind.value} value={kind.value}>
-                    {kind.label}
-                  </option>
-                ))}
-              </select>
-            </Form.Item>
+        <div className="space-y-5">
+          <Stack direction={{ base: "column", lg: "row" }}>
+            <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
+              <Form.Item name="sourceKind" label="Source">
+                <select
+                  className={formControlClassName}
+                  onChange={(event) => selectSource(event.target.value)}
+                >
+                  {SOURCE_KINDS.map((kind) => (
+                    <option key={kind.value} value={kind.value}>
+                      {kind.label}
+                    </option>
+                  ))}
+                </select>
+              </Form.Item>
 
-            {sourceKind === "file" ? (
-              <>
-                <Form.Item label="File">
-                  <div className="flex flex-col gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        type="button"
-                        hoverText="Choose file"
-                        className="w-8 h-8 p-0 justify-center"
-                        onClick={() => fileInputRef.current?.click()}
-                      >
-                        <MdUpload className="w-5 h-5" />
-                      </Button>
-                      {file ? (
-                        <Button type="button" transparent onClick={clearFile}>
-                          Clear
+              {sourceKind === "file" ? (
+                <>
+                  <Form.Item label="File">
+                    <div className="flex flex-col gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          type="button"
+                          hoverText="Choose file"
+                          className="w-8 h-8 p-0 justify-center"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <MdUpload className="w-5 h-5" />
                         </Button>
+                        {file ? (
+                          <Button type="button" transparent onClick={clearFile}>
+                            Clear
+                          </Button>
+                        ) : null}
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept={FILE_ACCEPT}
+                          className="hidden"
+                          onChange={(event) => {
+                            const next = event.target.files?.[0];
+                            if (next) {
+                              chooseFile(next);
+                            }
+                          }}
+                        />
+                      </div>
+                      {file ? (
+                        <span className="text-sm">{file.name}</span>
                       ) : null}
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept={FILE_ACCEPT}
-                        className="hidden"
-                        onChange={(event) => {
-                          const next = event.target.files?.[0];
-                          if (next) {
-                            chooseFile(next);
-                          }
-                        }}
-                      />
                     </div>
-                    {file ? <span className="text-sm">{file.name}</span> : null}
-                  </div>
-                </Form.Item>
+                  </Form.Item>
 
-                <Form.Item name="fileTypeId" label="File type">
+                  <Form.Item name="fileTypeId" label="File type">
+                    <select
+                      className={formControlClassName}
+                      disabled={!hasFile}
+                      onChange={(event) => selectFileType(event.target.value)}
+                    >
+                      <option value="">Unknown</option>
+                      {FILE_TYPES.map((type) => (
+                        <option key={type.id} value={type.id}>
+                          {type.label}
+                        </option>
+                      ))}
+                    </select>
+                  </Form.Item>
+
+                  {fileTypeId === "csv" ? (
+                    <CsvConfigFields disabled={!hasFile || uploading} />
+                  ) : null}
+                  {fileTypeId === "fits" ? (
+                    <FitsConfigFields disabled={!hasFile || uploading} />
+                  ) : null}
+                </>
+              ) : (
+                <VizierConfigFields
+                  disabled={uploading}
+                  tables={vizierTables}
+                />
+              )}
+            </section>
+
+            <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
+              <div className="grid grid-cols-2 gap-3">
+                <Form.Item name="tableName" label="Table name">
+                  <input
+                    className={formControlClassName}
+                    disabled={!sourceReady}
+                    placeholder="sdss_dr12"
+                  />
+                </Form.Item>
+                <Form.Item name="tableType" label="Table type">
                   <select
                     className={formControlClassName}
-                    disabled={!hasFile}
-                    onChange={(event) => selectFileType(event.target.value)}
+                    disabled={!sourceReady}
                   >
-                    <option value="">Unknown</option>
-                    {FILE_TYPES.map((type) => (
-                      <option key={type.id} value={type.id}>
+                    {TABLE_TYPES.map((type) => (
+                      <option key={type.value} value={type.value}>
                         {type.label}
                       </option>
                     ))}
                   </select>
                 </Form.Item>
-
-                {fileTypeId === "csv" ? (
-                  <CsvConfigFields disabled={!hasFile || uploading} />
-                ) : null}
-                {fileTypeId === "fits" ? (
-                  <FitsConfigFields disabled={!hasFile || uploading} />
-                ) : null}
-              </>
-            ) : (
-              <VizierConfigFields disabled={uploading} tables={vizierTables} />
-            )}
-          </section>
-
-          <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
-            <div className="grid grid-cols-2 gap-3">
-              <Form.Item name="tableName" label="Table name">
-                <input
+              </div>
+              <Form.Item name="description" label="Description">
+                <textarea
                   className={formControlClassName}
+                  rows={3}
                   disabled={!sourceReady}
-                  placeholder="sdss_dr12"
                 />
               </Form.Item>
-              <Form.Item name="tableType" label="Table type">
-                <select
-                  className={formControlClassName}
-                  disabled={!sourceReady}
-                >
-                  {TABLE_TYPES.map((type) => (
-                    <option key={type.value} value={type.value}>
-                      {type.label}
-                    </option>
-                  ))}
-                </select>
+              <Form.Item name="bibcode" label="Bibcode" error={bibcodeError}>
+                <BibcodeInput disabled={!sourceReady} />
               </Form.Item>
-            </div>
-            <Form.Item name="description" label="Description">
-              <textarea
-                className={formControlClassName}
-                rows={3}
-                disabled={!sourceReady}
-              />
-            </Form.Item>
-            <Form.Item name="bibcode" label="Bibcode" error={bibcodeError}>
-              <BibcodeInput disabled={!sourceReady} />
-            </Form.Item>
-          </section>
-        </Stack>
+            </section>
+          </Stack>
 
-        <Form.Actions>
-          <Button type="submit" disabled={!canSubmit}>
-            {uploading ? "Saving…" : "Save"}
-          </Button>
-        </Form.Actions>
+          <Form.Actions>
+            <Button type="submit" disabled={!canSubmit}>
+              {uploading ? "Saving…" : "Save"}
+            </Button>
+          </Form.Actions>
+        </div>
       </Form>
 
       <section className="rounded-lg border border-border bg-surface p-3 overflow-auto mt-4">

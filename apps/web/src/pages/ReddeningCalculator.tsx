@@ -186,35 +186,37 @@ export function ReddeningCalculatorPage(): ReactElement {
             void handleFinish(current);
           }}
         >
-          <Form.Item name="photsys" label="Photometric system">
-            <select className={formControlClassName}>
-              {systems.map((system) => (
-                <option key={system.id} value={system.id}>
-                  {system.description}
-                </option>
-              ))}
-            </select>
-          </Form.Item>
-
-          <div>
-            <Form.Item name="coordinates" label="Coordinates (J2000)">
-              <input
-                type="text"
-                required
-                placeholder="189.0866 +25.9875"
-                className={formControlClassName}
-              />
+          <div className="space-y-5">
+            <Form.Item name="photsys" label="Photometric system">
+              <select className={formControlClassName}>
+                {systems.map((system) => (
+                  <option key={system.id} value={system.id}>
+                    {system.description}
+                  </option>
+                ))}
+              </select>
             </Form.Item>
-            {coordinateHint ? (
-              <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
-            ) : null}
-          </div>
 
-          <Form.Actions>
-            <Button type="submit" disabled={calculating}>
-              {calculating ? "Calculating…" : "Calculate"}
-            </Button>
-          </Form.Actions>
+            <div>
+              <Form.Item name="coordinates" label="Coordinates (J2000)">
+                <input
+                  type="text"
+                  required
+                  placeholder="189.0866 +25.9875"
+                  className={formControlClassName}
+                />
+              </Form.Item>
+              {coordinateHint ? (
+                <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
+              ) : null}
+            </div>
+
+            <Form.Actions>
+              <Button type="submit" disabled={calculating}>
+                {calculating ? "Calculating…" : "Calculate"}
+              </Button>
+            </Form.Actions>
+          </div>
         </Form>
       )}
 

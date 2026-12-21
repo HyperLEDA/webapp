@@ -556,62 +556,69 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
             void handleFinish(current);
           }}
         >
-          <FormTableSearchField label="Table" />
-          <Form.Item name="rowFilter" label="Only consider records where">
-            <input
-              className={formControlClassName}
-              placeholder="mag < 15 AND survey = 'SDSS'"
-            />
-          </Form.Item>
-          <hr className="border-border" />
-          <Form.Item label="What counts as a match?">
-            <MatchRuleFields />
-          </Form.Item>
-          <hr className="border-border" />
-          <Form.Item label="Which records to submit?">
-            <AcceptModeFields />
-          </Form.Item>
-          <hr className="border-border" />
-          <Form.Item label="Summary">
-            <p className="text-sm text-primary">{summaryText}</p>
-          </Form.Item>
-          <Accordion title="Advanced settings">
-            <Form.Item
-              name="batchSize"
-              label="Batch size"
-              hint="How many records are loaded in memory at once"
-            >
-              <DecimalInput inputMode="numeric" min={1} max={10_000} required />
+          <div className="space-y-5">
+            <FormTableSearchField label="Table" />
+            <Form.Item name="rowFilter" label="Only consider records where">
+              <input
+                className={formControlClassName}
+                placeholder="mag < 15 AND survey = 'SDSS'"
+              />
             </Form.Item>
-          </Accordion>
-          <Form.Actions>
-            <Button
-              type="button"
-              disabled={busy || !values.tableName.trim()}
-              onClick={() => {
-                void handlePreview();
-              }}
-            >
-              {previewing ? (
-                <Loading inline message="Loading preview..." />
-              ) : (
-                <>
-                  <MdVisibility className="w-4 h-4 mr-1" />
-                  Preview
-                </>
-              )}
-            </Button>
-            <Button type="submit" disabled={busy || !values.tableName.trim()}>
-              {submitting ? (
-                "Starting…"
-              ) : (
-                <>
-                  <MdPlayArrow className="w-4 h-4 mr-1" />
-                  Start submit
-                </>
-              )}
-            </Button>
-          </Form.Actions>
+            <hr className="border-border" />
+            <Form.Item label="What counts as a match?">
+              <MatchRuleFields />
+            </Form.Item>
+            <hr className="border-border" />
+            <Form.Item label="Which records to submit?">
+              <AcceptModeFields />
+            </Form.Item>
+            <hr className="border-border" />
+            <Form.Item label="Summary">
+              <p className="text-sm text-primary">{summaryText}</p>
+            </Form.Item>
+            <Accordion title="Advanced settings">
+              <Form.Item
+                name="batchSize"
+                label="Batch size"
+                hint="How many records are loaded in memory at once"
+              >
+                <DecimalInput
+                  inputMode="numeric"
+                  min={1}
+                  max={10_000}
+                  required
+                />
+              </Form.Item>
+            </Accordion>
+            <Form.Actions>
+              <Button
+                type="button"
+                disabled={busy || !values.tableName.trim()}
+                onClick={() => {
+                  void handlePreview();
+                }}
+              >
+                {previewing ? (
+                  <Loading inline message="Loading preview..." />
+                ) : (
+                  <>
+                    <MdVisibility className="w-4 h-4 mr-1" />
+                    Preview
+                  </>
+                )}
+              </Button>
+              <Button type="submit" disabled={busy || !values.tableName.trim()}>
+                {submitting ? (
+                  "Starting…"
+                ) : (
+                  <>
+                    <MdPlayArrow className="w-4 h-4 mr-1" />
+                    Start submit
+                  </>
+                )}
+              </Button>
+            </Form.Actions>
+          </div>
         </Form>
         <div className="h-full min-h-0 min-w-0">
           <CrossmatchSkyPanel
