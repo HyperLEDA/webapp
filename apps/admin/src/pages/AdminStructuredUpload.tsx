@@ -17,10 +17,9 @@ import { sameEnvTasksOrigin } from "@leda/lib/origins";
 import {
   Button,
   clearFormDraft,
-  DecimalInput,
   Form,
-  formControlClassName,
   getFormSearchParams,
+  Input,
   Loading,
   Stack,
   readFormDraft,
@@ -782,110 +781,110 @@ export function AdminStructuredUploadPage(): ReactElement {
               void handleFinish(current);
             }}
           >
-            <Form.Item name="catalog" label="Catalog">
-              <select
-                className={formControlClassName}
-                onChange={(event) => {
-                  const next = catalogs.find(
-                    (item) => item.catalog === event.target.value,
-                  );
-                  form.setFieldValue(
-                    "expressions",
-                    emptyExpressionsForCatalog(next),
-                  );
-                  clearPreview();
-                }}
-              >
-                <option value="">Select a catalog…</option>
-                {catalogs.map((item) => (
-                  <option key={item.catalog} value={item.catalog}>
-                    {item.title}
-                  </option>
-                ))}
-              </select>
-            </Form.Item>
-            <FormTableSearchField label="Table name" />
-            <Form.Item name="rowFilter" label="Row filter">
-              <input
-                className={formControlClassName}
-                placeholder="mag < 15 AND survey = 'SDSS'"
-              />
-            </Form.Item>
-            {schema ? (
-              <>
-                <p className="text-sm text-muted">{schema.description}</p>
-                {schema.fields.map((field) => {
-                  const required = field.required !== false;
-                  return (
-                    <Form.Item
-                      key={field.name}
-                      label={field.name}
-                      hint={fieldHint(field)}
-                      optional={!required}
-                      error={previewErrors.get(field.name) ?? null}
-                    >
-                      <ExpressionEditor
-                        ariaLabel={field.name}
-                        value={values.expressions[field.name] ?? ""}
-                        disabled={busy}
-                        onChange={(value) => {
-                          form.setFieldValue("expressions", {
-                            ...values.expressions,
-                            [field.name]: value,
-                          });
-                          setPreviewErrors((current) => {
-                            const next = new Map(current);
-                            next.delete(field.name);
-                            return next;
-                          });
-                        }}
+            <div className="space-y-5">
+              <Form.Item name="catalog" label="Catalog">
+                <Input
+                  kind="select"
+                  onChange={(event) => {
+                    const next = catalogs.find(
+                      (item) => item.catalog === event.target.value,
+                    );
+                    form.setFieldValue(
+                      "expressions",
+                      emptyExpressionsForCatalog(next),
+                    );
+                    clearPreview();
+                  }}
+                >
+                  <option value="">Select a catalog…</option>
+                  {catalogs.map((item) => (
+                    <option key={item.catalog} value={item.catalog}>
+                      {item.title}
+                    </option>
+                  ))}
+                </Input>
+              </Form.Item>
+              <FormTableSearchField label="Table name" />
+              <Form.Item name="rowFilter" label="Row filter">
+                <Input placeholder="mag < 15 AND survey = 'SDSS'" />
+              </Form.Item>
+              {schema ? (
+                <>
+                  <p className="text-sm text-muted">{schema.description}</p>
+                  {schema.fields.map((field) => {
+                    const required = field.required !== false;
+                    return (
+                      <Form.Item
+                        key={field.name}
+                        label={field.name}
+                        hint={fieldHint(field)}
+                        optional={!required}
+                        error={previewErrors.get(field.name) ?? null}
+                      >
+                        <ExpressionEditor
+                          ariaLabel={field.name}
+                          value={values.expressions[field.name] ?? ""}
+                          disabled={busy}
+                          onChange={(value) => {
+                            form.setFieldValue("expressions", {
+                              ...values.expressions,
+                              [field.name]: value,
+                            });
+                            setPreviewErrors((current) => {
+                              const next = new Map(current);
+                              next.delete(field.name);
+                              return next;
+                            });
+                          }}
+                        />
+                      </Form.Item>
+                    );
+                  })}
+                  <Accordion title="Advanced settings">
+                    <Form.Item name="batchSize" label="Batch size">
+                      <Input
+                        kind="decimal"
+                        inputMode="numeric"
+                        min={1}
+                        max={500_000}
+                        required
                       />
                     </Form.Item>
-                  );
-                })}
-                <Accordion title="Advanced settings">
-                  <Form.Item name="batchSize" label="Batch size">
-                    <DecimalInput
-                      inputMode="numeric"
-                      min={1}
-                      max={500_000}
-                      required
-                    />
-                  </Form.Item>
-                </Accordion>
-              </>
-            ) : null}
-            <Form.Actions>
-              <Button
-                type="button"
-                disabled={busy || !values.catalog || !values.tableName.trim()}
-                onClick={() => {
-                  void handlePreview();
-                }}
-              >
-                {previewing ? (
-                  <Loading inline message="Loading preview..." />
-                ) : (
-                  <>
-                    <MdVisibility className="w-4 h-4 mr-1" />
-                    Preview a batch
-                  </>
-                )}
-              </Button>
-              <Button
-                type="submit"
-                disabled={busy || !values.catalog || !values.tableName.trim()}
-              >
-                {submitting ? (
-                  "Starting…"
-                ) : (
-                  <>
-                    <MdPlayArrow className="w-4 h-4 mr-1" />
-                    Start
-                  </>
-                )}
-              </Button>
-            </Form.Actions>
+                  </Accordion>
+                </>
+              ) : null}
+              <Form.Actions>
+                <Button
+                  type="button"
+                  disabled={busy || !values.catalog || !values.tableName.trim()}
+                  onClick={() => {
+                    void handlePreview();
+                  }}
+                >
+                  {previewing ? (
+                    <Loading inline message="Loading preview..." />
+                  ) : (
+                    <>
+                      <MdVisibility className="w-4 h-4 mr-1" />
+                      Preview a batch
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={busy || !values.catalog || !values.tableName.trim()}
+                >
+                  {submitting ? (
+                    "Starting…"
+                  ) : (
+                    <>
+                      <MdPlayArrow className="w-4 h-4 mr-1" />
+                      Start
+                    </>
+                  )}
+                </Button>
+              </Form.Actions>
+            </div>
           </Form>
 
           <TableColumnsPanel

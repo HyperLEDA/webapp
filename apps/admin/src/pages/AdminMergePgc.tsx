@@ -1,4 +1,4 @@
-import { ReactElement, ReactNode, useEffect, useRef, useState } from "react";
+import { ReactElement, useEffect, useRef, useState } from "react";
 import { mergePgcs } from "../clients/admin";
 import { querySimple } from "@leda/lib/clients/backend";
 import { PgcObject, Schema } from "@leda/lib/clients/backend";
@@ -10,10 +10,10 @@ import {
   SkyViewer,
   Button,
   Link,
-  Loading,
   Stack,
-  SuggestibleInput,
+  Input,
   Text,
+  type InputSuggestion,
 } from "@leda/lib/ui";
 import { ObjectSummary } from "../components/ui";
 
@@ -179,7 +179,17 @@ function PgcPicker({
     [],
   );
 
+  function cancelPendingSearch(): void {
+    requestIdRef.current += 1;
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+    setLoading(false);
+  }
+
   function selectResult(result: PgcSelection): void {
+    cancelPendingSearch();
     onSelect(result);
     setQuery("");
     setNameResults([]);
@@ -256,54 +266,69 @@ function PgcPicker({
     setQuery(value);
     setError(null);
     setNameResults([]);
-    scheduleSearch(value);
+    if (!value.trim() || isPgcNumberInput(value)) {
+      scheduleSearch(value);
+      return;
+    }
+    cancelPendingSearch();
   }
 
   function clearSelection(): void {
-    requestIdRef.current += 1;
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-      debounceRef.current = null;
-    }
+    cancelPendingSearch();
     onSelect(null);
     setError(null);
     setQuery("");
     setNameResults([]);
-    setLoading(false);
   }
 
-  function getSuggestions(value: string): ReactNode[] {
-    if (!value.trim()) {
+  async function getSuggestions(value: string): Promise<InputSuggestion[]> {
+    const trimmed = value.trim();
+    if (!trimmed || isPgcNumberInput(trimmed)) {
       return [];
     }
-    if (loading) {
-      return [<Loading key="loading" inline className="w-full px-3 py-4" />];
-    }
-    if (isPgcNumberInput(value)) {
+
+    const requestId = requestIdRef.current + 1;
+    requestIdRef.current = requestId;
+    const { objects, schema } = await fetchByName(
+      trimmed,
+      NAME_SUGGESTION_LIMIT,
+    );
+    if (requestId !== requestIdRef.current) {
       return [];
     }
-    return nameResults.map((suggestion) => (
-      <button
-        key={suggestion.object.pgc}
-        type="button"
-        disabled={disabled}
-        className="w-full text-left px-3 py-2 text-sm cursor-pointer hover:bg-surface-2 focus:bg-surface-2 focus:outline-none"
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() => selectResult(suggestion)}
-      >
-        <span className="font-medium">{objectLabel(suggestion.object)}</span>
-        <span className="text-muted ml-2">PGC {suggestion.object.pgc}</span>
-      </button>
-    ));
+
+    const next = objects
+      .filter((object) => Object.keys(object.catalogs).length > 0)
+      .slice(0, NAME_SUGGESTION_LIMIT)
+      .map((object) => ({ object, schema }));
+    setNameResults(next);
+    if (next.length === 0) {
+      setError(`No objects found for "${trimmed}"`);
+    }
+    return next.map((suggestion) => ({
+      value: String(suggestion.object.pgc),
+      label: objectLabel(suggestion.object),
+      description: `PGC ${suggestion.object.pgc}`,
+    }));
   }
 
   return (
     <div className="flex flex-col gap-3 min-w-0">
       <h2 className="text-lg font-semibold">{label}</h2>
-      <SuggestibleInput
+      <Input
         value={query}
-        onChange={handleQueryChange}
+        onChange={(event) => {
+          handleQueryChange(event.target.value);
+        }}
         getSuggestions={getSuggestions}
+        onSuggestionSelect={(suggestion) => {
+          const match = nameResults.find(
+            (item) => String(item.object.pgc) === suggestion.value,
+          );
+          if (match) {
+            selectResult(match);
+          }
+        }}
         placeholder="PGC number or name"
         disabled={disabled}
         onKeyDown={(event) => {

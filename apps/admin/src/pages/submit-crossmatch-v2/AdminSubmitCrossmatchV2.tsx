@@ -11,11 +11,9 @@ import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import {
   Button,
   clearFormDraft,
-  DecimalInput,
   Form,
-  formControlClassName,
-  formInlineControlClassName,
   Hint,
+  Input,
   Loading,
   Stack,
   Text,
@@ -23,6 +21,7 @@ import {
   type FormPrefillSchema,
 } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
+import { ColumnSearchInput } from "../../components/ColumnSearchInput";
 import { FormTableSearchField } from "../../components/form/FormTableSearchField";
 import { Accordion } from "../../components/ui";
 import {
@@ -186,8 +185,8 @@ function MatchRuleFields(): ReactElement {
       <div className="flex flex-wrap items-center gap-3 text-subtle">
         <span>A candidate is a match if</span>
         <label className="inline-flex items-center gap-1">
-          <input
-            type="radio"
+          <Input
+            kind="radio"
             name="rules_mode"
             checked={values.rulesMode === "or"}
             disabled={busy}
@@ -198,8 +197,8 @@ function MatchRuleFields(): ReactElement {
           any
         </label>
         <label className="inline-flex items-center gap-1">
-          <input
-            type="radio"
+          <Input
+            kind="radio"
             name="rules_mode"
             checked={values.rulesMode === "and"}
             disabled={busy}
@@ -212,17 +211,17 @@ function MatchRuleFields(): ReactElement {
         <span>of the following is true:</span>
       </div>
       <label className="flex items-center gap-2 text-subtle">
-        <input
-          type="checkbox"
+        <Input
+          kind="checkbox"
           checked={values.useRadius}
           disabled={busy}
           onChange={(event) => {
             form.setFieldValue("useRadius", event.target.checked);
           }}
-          className="rounded border-border"
         />
         <span>it is within</span>
-        <DecimalInput
+        <Input
+          kind="decimal"
           value={values.radiusArcsec}
           disabled={busy || !values.useRadius}
           onChange={(next) => {
@@ -230,73 +229,73 @@ function MatchRuleFields(): ReactElement {
           }}
           min={0.001}
           step="any"
-          className={`${formInlineControlClassName} w-20`}
+          appearance="inline"
+          className="w-20"
         />
         <span>arcsec</span>
       </label>
       <label className="flex items-center gap-2 text-subtle">
-        <input
-          type="checkbox"
+        <Input
+          kind="checkbox"
           checked={values.useName}
           disabled={busy}
           onChange={(event) => {
             form.setFieldValue("useName", event.target.checked);
           }}
-          className="rounded border-border"
         />
         it has a matching name
       </label>
       <label className="flex items-center gap-2 text-subtle">
-        <input
-          type="checkbox"
+        <Input
+          kind="checkbox"
           checked={values.useClaimedPgc}
           disabled={busy}
           onChange={(event) => {
             form.setFieldValue("useClaimedPgc", event.target.checked);
           }}
-          className="rounded border-border"
         />
         <span>it matches the claimed PGC in column</span>
-        <input
-          type="text"
+        <ColumnSearchInput
+          tableName={values.tableName}
           value={values.pgcColumn}
           disabled={busy || !values.useClaimedPgc}
           placeholder="pgc"
+          appearance="inline"
+          className="w-28"
           onChange={(event) => {
             form.setFieldValue("pgcColumn", event.target.value);
           }}
-          className={`${formInlineControlClassName} w-28`}
         />
       </label>
       <label className="flex items-center gap-2 text-subtle">
-        <input
-          type="checkbox"
+        <Input
+          kind="checkbox"
           checked={values.useRedshift}
           disabled={busy}
           onChange={(event) => {
             form.setFieldValue("useRedshift", event.target.checked);
           }}
-          className="rounded border-border"
         />
         <span>its redshift differs by less than</span>
-        <DecimalInput
+        <Input
+          kind="decimal"
           value={values.redshiftTolerance}
           disabled={busy || !values.useRedshift}
           onChange={(next) => {
             form.setFieldValue("redshiftTolerance", next);
           }}
-          className={`${formInlineControlClassName} w-20`}
+          appearance="inline"
+          className="w-20"
         />
       </label>
       <label className="flex items-center gap-2 text-subtle">
-        <input
-          type="checkbox"
+        <Input
+          kind="checkbox"
           checked={values.useNature}
           disabled={busy}
           onChange={(event) => {
             form.setFieldValue("useNature", event.target.checked);
           }}
-          className="rounded border-border"
         />
         it has a compatible object type
       </label>
@@ -311,8 +310,8 @@ function AcceptModeFields(): ReactElement {
   return (
     <div className="space-y-2">
       <label className="flex items-center gap-2 text-subtle">
-        <input
-          type="radio"
+        <Input
+          kind="radio"
           name="accept_mode"
           checked={acceptMode === "no_candidates"}
           disabled={busy}
@@ -324,8 +323,8 @@ function AcceptModeFields(): ReactElement {
         <Hint hintContent="mint new PGC" placement="top" />
       </label>
       <label className="flex items-center gap-2 text-subtle">
-        <input
-          type="radio"
+        <Input
+          kind="radio"
           name="accept_mode"
           checked={acceptMode === "exactly_one"}
           disabled={busy}
@@ -337,8 +336,8 @@ function AcceptModeFields(): ReactElement {
         <Hint hintContent="assign that PGC" placement="top" />
       </label>
       <label className="flex items-center gap-2 text-subtle">
-        <input
-          type="radio"
+        <Input
+          kind="radio"
           name="accept_mode"
           checked={acceptMode === "both"}
           disabled={busy}
@@ -556,62 +555,67 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
             void handleFinish(current);
           }}
         >
-          <FormTableSearchField label="Table" />
-          <Form.Item name="rowFilter" label="Only consider records where">
-            <input
-              className={formControlClassName}
-              placeholder="mag < 15 AND survey = 'SDSS'"
-            />
-          </Form.Item>
-          <hr className="border-border" />
-          <Form.Item label="What counts as a match?">
-            <MatchRuleFields />
-          </Form.Item>
-          <hr className="border-border" />
-          <Form.Item label="Which records to submit?">
-            <AcceptModeFields />
-          </Form.Item>
-          <hr className="border-border" />
-          <Form.Item label="Summary">
-            <p className="text-sm text-primary">{summaryText}</p>
-          </Form.Item>
-          <Accordion title="Advanced settings">
-            <Form.Item
-              name="batchSize"
-              label="Batch size"
-              hint="How many records are loaded in memory at once"
-            >
-              <DecimalInput inputMode="numeric" min={1} max={10_000} required />
+          <div className="space-y-5">
+            <FormTableSearchField label="Table" />
+            <Form.Item name="rowFilter" label="Only consider records where">
+              <Input placeholder="mag < 15 AND survey = 'SDSS'" />
             </Form.Item>
-          </Accordion>
-          <Form.Actions>
-            <Button
-              type="button"
-              disabled={busy || !values.tableName.trim()}
-              onClick={() => {
-                void handlePreview();
-              }}
-            >
-              {previewing ? (
-                <Loading inline message="Loading preview..." />
-              ) : (
-                <>
-                  <MdVisibility className="w-4 h-4 mr-1" />
-                  Preview
-                </>
-              )}
-            </Button>
-            <Button type="submit" disabled={busy || !values.tableName.trim()}>
-              {submitting ? (
-                "Starting…"
-              ) : (
-                <>
-                  <MdPlayArrow className="w-4 h-4 mr-1" />
-                  Start submit
-                </>
-              )}
-            </Button>
-          </Form.Actions>
+            <hr className="border-border" />
+            <Form.Item label="What counts as a match?">
+              <MatchRuleFields />
+            </Form.Item>
+            <hr className="border-border" />
+            <Form.Item label="Which records to submit?">
+              <AcceptModeFields />
+            </Form.Item>
+            <hr className="border-border" />
+            <Form.Item label="Summary">
+              <p className="text-sm text-primary">{summaryText}</p>
+            </Form.Item>
+            <Accordion title="Advanced settings">
+              <Form.Item
+                name="batchSize"
+                label="Batch size"
+                hint="How many records are loaded in memory at once"
+              >
+                <Input
+                  kind="decimal"
+                  inputMode="numeric"
+                  min={1}
+                  max={10_000}
+                  required
+                />
+              </Form.Item>
+            </Accordion>
+            <Form.Actions>
+              <Button
+                type="button"
+                disabled={busy || !values.tableName.trim()}
+                onClick={() => {
+                  void handlePreview();
+                }}
+              >
+                {previewing ? (
+                  <Loading inline message="Loading preview..." />
+                ) : (
+                  <>
+                    <MdVisibility className="w-4 h-4 mr-1" />
+                    Preview
+                  </>
+                )}
+              </Button>
+              <Button type="submit" disabled={busy || !values.tableName.trim()}>
+                {submitting ? (
+                  "Starting…"
+                ) : (
+                  <>
+                    <MdPlayArrow className="w-4 h-4 mr-1" />
+                    Start submit
+                  </>
+                )}
+              </Button>
+            </Form.Actions>
+          </div>
         </Form>
         <div className="h-full min-h-0 min-w-0">
           <CrossmatchSkyPanel

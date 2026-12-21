@@ -11,15 +11,15 @@ import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import {
   Button,
   clearFormDraft,
-  DecimalInput,
   Form,
-  formControlClassName,
+  Input,
   Loading,
   Stack,
   Text,
   type FormPrefillSchema,
 } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
+import { ColumnSearchInput } from "../../components/ColumnSearchInput";
 import { FormTableSearchField } from "../../components/form/FormTableSearchField";
 import { Accordion } from "../../components/ui";
 import { CrossmatchPreview } from "./CrossmatchPreview";
@@ -296,97 +296,97 @@ export function AdminCrossmatchPage(): ReactElement {
             void handleFinish(current);
           }}
         >
-          <FormTableSearchField label="Table name" />
-          <Form.Item name="rowFilter" label="Row filter">
-            <input
-              className={formControlClassName}
-              placeholder="mag < 15 AND survey = 'SDSS'"
-            />
-          </Form.Item>
-          <Form.Item name="radius" label="Search radius (arcsec)">
-            <DecimalInput min={0.001} step="any" required />
-          </Form.Item>
-          <Form.Item
-            name="includePgc"
-            label="Use PGC information"
-            valuePropName="checked"
-          >
-            <input type="checkbox" className="rounded border-border" />
-          </Form.Item>
-          {values.includePgc ? (
-            <Form.Item name="pgcColumn" label="PGC column">
-              <input
-                className={formControlClassName}
-                required
-                placeholder="Raw-table PGC column"
-              />
+          <div className="space-y-5">
+            <FormTableSearchField label="Table name" />
+            <Form.Item name="rowFilter" label="Row filter">
+              <Input placeholder="mag < 15 AND survey = 'SDSS'" />
             </Form.Item>
-          ) : null}
-          <Form.Item
-            name="includeRedshift"
-            label="Use redshift information"
-            valuePropName="checked"
-          >
-            <input type="checkbox" className="rounded border-border" />
-          </Form.Item>
-          {values.includeRedshift ? (
+            <Form.Item name="radius" label="Search radius (arcsec)">
+              <Input kind="decimal" min={0.001} step="any" required />
+            </Form.Item>
             <Form.Item
-              name="redshiftTolerance"
-              label="Redshift tolerance"
-              hint="Absolute Δz. How much a record's redshift can deviate from the PGC before it is not considered a match."
+              name="includePgc"
+              label="Use PGC information"
+              valuePropName="checked"
             >
-              <DecimalInput required />
+              <Input kind="checkbox" />
             </Form.Item>
-          ) : null}
-          <Form.Item
-            name="includeNature"
-            label="Use nature information"
-            valuePropName="checked"
-          >
-            <input type="checkbox" className="rounded border-border" />
-          </Form.Item>
-          <Accordion title="Advanced settings">
+            {values.includePgc ? (
+              <Form.Item name="pgcColumn" label="PGC column">
+                <ColumnSearchInput
+                  tableName={values.tableName}
+                  required
+                  placeholder="Raw-table PGC column"
+                />
+              </Form.Item>
+            ) : null}
             <Form.Item
-              name="batchSize"
-              label="Batch size"
-              hint="How many records are loaded in memory at once"
+              name="includeRedshift"
+              label="Use redshift information"
+              valuePropName="checked"
             >
-              <DecimalInput
-                inputMode="numeric"
-                min={1}
-                max={500_000}
-                required
-              />
+              <Input kind="checkbox" />
             </Form.Item>
-          </Accordion>
-          <Form.Actions>
-            <Button
-              type="button"
-              disabled={busy || !values.tableName.trim()}
-              onClick={() => {
-                void handlePreview();
-              }}
+            {values.includeRedshift ? (
+              <Form.Item
+                name="redshiftTolerance"
+                label="Redshift tolerance"
+                hint="Absolute Δz. How much a record's redshift can deviate from the PGC before it is not considered a match."
+              >
+                <Input kind="decimal" required />
+              </Form.Item>
+            ) : null}
+            <Form.Item
+              name="includeNature"
+              label="Use nature information"
+              valuePropName="checked"
             >
-              {previewing ? (
-                <Loading inline message="Loading preview..." />
-              ) : (
-                <>
-                  <MdVisibility className="w-4 h-4 mr-1" />
-                  Preview a batch
-                </>
-              )}
-            </Button>
-            <Button type="submit" disabled={busy || !values.tableName.trim()}>
-              {submitting ? (
-                "Starting…"
-              ) : (
-                <>
-                  <MdPlayArrow className="w-4 h-4 mr-1" />
-                  Start
-                </>
-              )}
-            </Button>
-          </Form.Actions>
+              <Input kind="checkbox" />
+            </Form.Item>
+            <Accordion title="Advanced settings">
+              <Form.Item
+                name="batchSize"
+                label="Batch size"
+                hint="How many records are loaded in memory at once"
+              >
+                <Input
+                  kind="decimal"
+                  inputMode="numeric"
+                  min={1}
+                  max={500_000}
+                  required
+                />
+              </Form.Item>
+            </Accordion>
+            <Form.Actions>
+              <Button
+                type="button"
+                disabled={busy || !values.tableName.trim()}
+                onClick={() => {
+                  void handlePreview();
+                }}
+              >
+                {previewing ? (
+                  <Loading inline message="Loading preview..." />
+                ) : (
+                  <>
+                    <MdVisibility className="w-4 h-4 mr-1" />
+                    Preview a batch
+                  </>
+                )}
+              </Button>
+              <Button type="submit" disabled={busy || !values.tableName.trim()}>
+                {submitting ? (
+                  "Starting…"
+                ) : (
+                  <>
+                    <MdPlayArrow className="w-4 h-4 mr-1" />
+                    Start
+                  </>
+                )}
+              </Button>
+            </Form.Actions>
+          </div>
         </Form>
 
         <div className="h-full min-h-0 min-w-0">

@@ -11,16 +11,15 @@ import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import {
   Button,
   clearFormDraft,
-  DecimalInput,
   Form,
-  formControlClassName,
-  formInlineControlClassName,
+  Input,
   Loading,
   Text,
   useFormBusy,
   type FormPrefillSchema,
 } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
+import { ColumnSearchInput } from "../../components/ColumnSearchInput";
 import { FormTableSearchField } from "../../components/form/FormTableSearchField";
 import { Accordion } from "../../components/ui";
 import { SelectCrossmatchPreview } from "./SelectCrossmatchPreview";
@@ -105,17 +104,17 @@ function ChannelFields(): ReactElement {
   return (
     <div className="space-y-3">
       <label className="flex items-center gap-2 text-subtle">
-        <input
-          type="checkbox"
+        <Input
+          kind="checkbox"
           checked={values.useCoordinates}
           disabled={busy}
           onChange={(event) => {
             form.setFieldValue("useCoordinates", event.target.checked);
           }}
-          className="rounded border-border"
         />
         <span>objects within</span>
-        <DecimalInput
+        <Input
+          kind="decimal"
           value={values.radiusArcsec}
           disabled={busy || !values.useCoordinates}
           onChange={(next) => {
@@ -123,42 +122,42 @@ function ChannelFields(): ReactElement {
           }}
           min={0.001}
           step="any"
-          className={`${formInlineControlClassName} w-20`}
+          appearance="inline"
+          className="w-20"
         />
         <span>arcsec</span>
       </label>
       <label className="flex items-center gap-2 text-subtle">
-        <input
-          type="checkbox"
+        <Input
+          kind="checkbox"
           checked={values.useNames}
           disabled={busy}
           onChange={(event) => {
             form.setFieldValue("useNames", event.target.checked);
           }}
-          className="rounded border-border"
         />
         objects with a matching name
       </label>
       <label className="flex items-center gap-2 text-subtle">
-        <input
-          type="checkbox"
+        <Input
+          kind="checkbox"
           checked={values.usePgc}
           disabled={busy}
           onChange={(event) => {
             form.setFieldValue("usePgc", event.target.checked);
           }}
-          className="rounded border-border"
         />
         <span>the claimed PGC in column</span>
-        <input
-          type="text"
+        <ColumnSearchInput
+          tableName={values.tableName}
           value={values.pgcColumn}
           disabled={busy || !values.usePgc}
           placeholder="pgc"
+          appearance="inline"
+          className="w-28"
           onChange={(event) => {
             form.setFieldValue("pgcColumn", event.target.value);
           }}
-          className={`${formInlineControlClassName} w-28`}
         />
       </label>
     </div>
@@ -344,56 +343,61 @@ export function AdminSelectCrossmatchPage(): ReactElement {
           void handleFinish(current);
         }}
       >
-        <FormTableSearchField label="Table" />
-        <Form.Item name="rowFilter" label="Only consider records where">
-          <input
-            className={formControlClassName}
-            placeholder="mag < 15 AND survey = 'SDSS'"
-          />
-        </Form.Item>
-        <Form.Item label="Select candidates from">
-          <ChannelFields />
-        </Form.Item>
-        <Form.Item label="Summary">
-          <p className="text-sm text-primary">{summaryText}</p>
-        </Form.Item>
-        <Accordion title="Advanced settings">
-          <Form.Item
-            name="batchSize"
-            label="Batch size"
-            hint="How many records are loaded in memory at once"
-          >
-            <DecimalInput inputMode="numeric" min={1} max={500_000} required />
+        <div className="space-y-5">
+          <FormTableSearchField label="Table" />
+          <Form.Item name="rowFilter" label="Only consider records where">
+            <Input placeholder="mag < 15 AND survey = 'SDSS'" />
           </Form.Item>
-        </Accordion>
-        <Form.Actions>
-          <Button
-            type="button"
-            disabled={busy || !values.tableName.trim()}
-            onClick={() => {
-              void handlePreview();
-            }}
-          >
-            {previewing ? (
-              <Loading inline message="Loading preview..." />
-            ) : (
-              <>
-                <MdVisibility className="w-4 h-4 mr-1" />
-                Preview
-              </>
-            )}
-          </Button>
-          <Button type="submit" disabled={busy || !values.tableName.trim()}>
-            {submitting ? (
-              "Starting…"
-            ) : (
-              <>
-                <MdPlayArrow className="w-4 h-4 mr-1" />
-                Start selection
-              </>
-            )}
-          </Button>
-        </Form.Actions>
+          <Form.Item label="Select candidates from">
+            <ChannelFields />
+          </Form.Item>
+          <Form.Item label="Summary">
+            <p className="text-sm text-primary">{summaryText}</p>
+          </Form.Item>
+          <Accordion title="Advanced settings">
+            <Form.Item
+              name="batchSize"
+              label="Batch size"
+              hint="How many records are loaded in memory at once"
+            >
+              <Input
+                kind="decimal"
+                inputMode="numeric"
+                min={1}
+                max={500_000}
+                required
+              />
+            </Form.Item>
+          </Accordion>
+          <Form.Actions>
+            <Button
+              type="button"
+              disabled={busy || !values.tableName.trim()}
+              onClick={() => {
+                void handlePreview();
+              }}
+            >
+              {previewing ? (
+                <Loading inline message="Loading preview..." />
+              ) : (
+                <>
+                  <MdVisibility className="w-4 h-4 mr-1" />
+                  Preview
+                </>
+              )}
+            </Button>
+            <Button type="submit" disabled={busy || !values.tableName.trim()}>
+              {submitting ? (
+                "Starting…"
+              ) : (
+                <>
+                  <MdPlayArrow className="w-4 h-4 mr-1" />
+                  Start selection
+                </>
+              )}
+            </Button>
+          </Form.Actions>
+        </div>
       </Form>
       {previewTotalCount !== null &&
       previewEligibleCount !== null &&

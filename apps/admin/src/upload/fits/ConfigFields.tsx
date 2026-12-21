@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { DecimalInput, Form } from "@leda/lib/ui";
+import { Form, Input } from "@leda/lib/ui";
 
 export function FitsConfigFields({
   disabled = false,
@@ -8,7 +8,7 @@ export function FitsConfigFields({
 }): ReactElement {
   return (
     <Form.Item name="hduIndex" label="HDU index">
-      <DecimalInput inputMode="numeric" min={0} disabled={disabled} />
+      <Input kind="decimal" inputMode="numeric" min={0} disabled={disabled} />
     </Form.Item>
   );
 }

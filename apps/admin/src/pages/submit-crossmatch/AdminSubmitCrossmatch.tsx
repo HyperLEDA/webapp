@@ -10,9 +10,8 @@ import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import {
   Button,
   clearFormDraft,
-  DecimalInput,
   Form,
-  formControlClassName,
+  Input,
   Loading,
   Text,
   useFormBusy,
@@ -130,8 +129,8 @@ function RequireParameterFields(): ReactElement {
           key={name}
           className="inline-flex items-center gap-2 text-subtle"
         >
-          <input
-            type="checkbox"
+          <Input
+            kind="checkbox"
             checked={requireParameters.includes(name)}
             disabled={busy}
             onChange={(event) => {
@@ -145,7 +144,6 @@ function RequireParameterFields(): ReactElement {
                 : requireParameters.filter((item) => item !== name);
               form.setFieldValue("requireParameters", next);
             }}
-            className="rounded border-border"
           />
           {name}
         </label>
@@ -318,69 +316,74 @@ export function AdminSubmitCrossmatchPage(): ReactElement {
           void handleFinish(current);
         }}
       >
-        <FormTableSearchField label="Table name" />
-        <Form.Item name="rowFilter" label="Row filter">
-          <input
-            className={formControlClassName}
-            placeholder="mag < 15 AND survey = 'SDSS'"
-          />
-        </Form.Item>
-        <Form.Item
-          name="includeNew"
-          label="New objects"
-          valuePropName="checked"
-        >
-          <input type="checkbox" className="rounded border-border" />
-        </Form.Item>
-        <Form.Item
-          name="includeExisting"
-          label="Existing matches"
-          valuePropName="checked"
-        >
-          <input type="checkbox" className="rounded border-border" />
-        </Form.Item>
-        {values.includeExisting ? (
-          <Form.Item label="For matches on existing objects, require at least all of these parameters to match:">
-            <RequireParameterFields />
+        <div className="space-y-5">
+          <FormTableSearchField label="Table name" />
+          <Form.Item name="rowFilter" label="Row filter">
+            <Input placeholder="mag < 15 AND survey = 'SDSS'" />
           </Form.Item>
-        ) : null}
-        <Accordion title="Advanced settings">
           <Form.Item
-            name="batchSize"
-            label="Batch size"
-            hint="How many records are loaded in memory at once"
+            name="includeNew"
+            label="New objects"
+            valuePropName="checked"
           >
-            <DecimalInput inputMode="numeric" min={1} max={10_000} required />
+            <Input kind="checkbox" />
           </Form.Item>
-        </Accordion>
-        <Form.Actions>
-          <Button
-            type="button"
-            disabled={busy || !values.tableName.trim()}
-            onClick={() => {
-              void handlePreview();
-            }}
+          <Form.Item
+            name="includeExisting"
+            label="Existing matches"
+            valuePropName="checked"
           >
-            {previewing ? (
-              <Loading inline message="Loading preview..." />
-            ) : (
-              <>
-                <MdVisibility className="w-4 h-4 mr-1" />
-                Preview
-              </>
-            )}
-          </Button>
-          <Button type="submit" disabled={busy || !values.tableName.trim()}>
-            {submitting ? (
-              "Starting…"
-            ) : (
-              <>
-                <MdPlayArrow className="w-4 h-4 mr-1" />
-                Start
-              </>
-            )}
-          </Button>
-        </Form.Actions>
+            <Input kind="checkbox" />
+          </Form.Item>
+          {values.includeExisting ? (
+            <Form.Item label="For matches on existing objects, require at least all of these parameters to match:">
+              <RequireParameterFields />
+            </Form.Item>
+          ) : null}
+          <Accordion title="Advanced settings">
+            <Form.Item
+              name="batchSize"
+              label="Batch size"
+              hint="How many records are loaded in memory at once"
+            >
+              <Input
+                kind="decimal"
+                inputMode="numeric"
+                min={1}
+                max={10_000}
+                required
+              />
+            </Form.Item>
+          </Accordion>
+          <Form.Actions>
+            <Button
+              type="button"
+              disabled={busy || !values.tableName.trim()}
+              onClick={() => {
+                void handlePreview();
+              }}
+            >
+              {previewing ? (
+                <Loading inline message="Loading preview..." />
+              ) : (
+                <>
+                  <MdVisibility className="w-4 h-4 mr-1" />
+                  Preview
+                </>
+              )}
+            </Button>
+            <Button type="submit" disabled={busy || !values.tableName.trim()}>
+              {submitting ? (
+                "Starting…"
+              ) : (
+                <>
+                  <MdPlayArrow className="w-4 h-4 mr-1" />
+                  Start
+                </>
+              )}
+            </Button>
+          </Form.Actions>
+        </div>
       </Form>
       {previewRows &&
       previewSampleCount !== null &&

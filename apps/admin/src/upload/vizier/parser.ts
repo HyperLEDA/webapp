@@ -380,17 +380,33 @@ async function fetchVizier(
   }
 }
 
-export async function listVizierTables(
+const vizierTablesCache = new Map<string, Promise<VizierTableInfo[]>>();
+
+export function listVizierTables(
   catalogName: string,
   endpoint: string = DEFAULT_VIZIER_ENDPOINT,
 ): Promise<VizierTableInfo[]> {
   const catalogId = catalogName.trim();
   if (catalogId === "") {
-    return [];
+    return Promise.resolve([]);
   }
-  return parseVizierCatalogListing(
-    await fetchVizier(endpoint, catalogQuery(catalogId)),
+
+  const key = `${endpoint}\0${catalogId}`;
+  const cached = vizierTablesCache.get(key);
+  if (cached) {
+    return cached;
+  }
+
+  const pending = fetchVizier(endpoint, catalogQuery(catalogId)).then(
+    parseVizierCatalogListing,
   );
+  vizierTablesCache.set(key, pending);
+  pending.catch(() => {
+    if (vizierTablesCache.get(key) === pending) {
+      vizierTablesCache.delete(key);
+    }
+  });
+  return pending;
 }
 
 function tooLargeMessage(): string {

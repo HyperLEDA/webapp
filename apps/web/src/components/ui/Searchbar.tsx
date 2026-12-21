@@ -1,8 +1,7 @@
-import { ReactElement, ReactNode, useState } from "react";
+import { ReactElement, useState } from "react";
 import { Link, NavigateFunction, useNavigate } from "react-router-dom";
 import classNames from "classnames";
-import { Button } from "@leda/lib/ui";
-import { SuggestibleInput } from "@leda/lib/ui";
+import { Button, Input, type InputSuggestion } from "@leda/lib/ui";
 import { useTheme } from "../../hooks/useTheme";
 import { inspectSearchTypes } from "../../lib/search/searchTypes";
 
@@ -44,7 +43,6 @@ export function SearchBar({
   autoFocus,
 }: SearchBarProps): ReactElement {
   const [searchQuery, setSearchQuery] = useState<string>(initialValue);
-  const [focused, setFocused] = useState(false);
   const navigate = useNavigate();
   const { effectiveTheme } = useTheme();
   const onSearchHandler = onSearch ?? searchHandler(navigate);
@@ -56,18 +54,8 @@ export function SearchBar({
     }
   }
 
-  function getSuggestions(value: string): ReactNode[] {
-    if (!focused) {
-      return [];
-    }
-    return searchSuggestionLines(value).map((line, index) => (
-      <div
-        key={`${index}-${line}`}
-        className="px-2 py-2 text-left text-sm text-muted pointer-events-none"
-      >
-        {line}
-      </div>
-    ));
+  function getSuggestions(value: string): InputSuggestion[] {
+    return searchSuggestionLines(value).map((line) => ({ label: line }));
   }
 
   return (
@@ -96,17 +84,17 @@ export function SearchBar({
       >
         <div className="flex items-start w-full">
           <div className="flex-grow min-w-0">
-            <SuggestibleInput
+            <Input
               value={searchQuery}
-              onChange={setSearchQuery}
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
+              }}
               getSuggestions={getSuggestions}
               placeholder="Search for an object..."
               className="h-10 px-2 py-1"
               autoFocus={autoFocus}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
                   handleSubmit();
                 }
               }}
