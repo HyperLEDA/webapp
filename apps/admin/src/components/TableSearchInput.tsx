@@ -6,7 +6,9 @@ import { adminClient } from "../clients";
 
 const TABLE_SEARCH_PAGE_SIZE = 20;
 
-async function getTableSuggestions(query: string): Promise<InputSuggestion[]> {
+export async function getTableSuggestions(
+  query: string,
+): Promise<InputSuggestion[]> {
   const response = await getTableList({
     client: adminClient,
     query: {
