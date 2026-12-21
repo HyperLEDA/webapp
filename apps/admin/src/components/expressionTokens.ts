@@ -288,6 +288,13 @@ export const EXPRESSION_TOKENS: ExpressionToken[] = [
       'ICRS declination in degrees from coordinates in the given frame; frame is a name such as "B1950", "J2000", "fk4", "fk5", "icrs", "galactic", or "supergalactic". Dimensionless inputs are degrees, and equatorial hour units are treated as hourangle',
   },
   {
+    label: "to_heliocentric_cz",
+    insert: 'to_heliocentric_cz(${1:cz}, ${2:ra}, ${3:dec}, "${4:frame}")',
+    kind: "function",
+    detail:
+      'Heliocentric cz in km/s from a velocity in the given rest frame; frame is a name such as "heliocentric", "lsr", "lsrk", "lsrd", "gsr", "local_group", or "cmb". RA/Dec are ICRS; dimensionless cz is km/s',
+  },
+  {
     label: "unit",
     insert: 'unit("${1:name}")',
     kind: "function",
