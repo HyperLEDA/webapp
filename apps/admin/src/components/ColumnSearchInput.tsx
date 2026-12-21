@@ -2,7 +2,7 @@ import { ChangeEvent, ReactElement } from "react";
 import { Input, type InputSuggestion } from "@leda/lib/ui";
 import { loadTableColumns } from "../tableColumns";
 
-export function PgcColumnInput({
+export function ColumnSearchInput({
   id,
   value = "",
   disabled = false,
