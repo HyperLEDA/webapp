@@ -11,9 +11,8 @@ import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import {
   Button,
   clearFormDraft,
-  DecimalInput,
   Form,
-  formControlClassName,
+  Input,
   Loading,
   Stack,
   Text,
@@ -299,28 +298,21 @@ export function AdminCrossmatchPage(): ReactElement {
           <div className="space-y-5">
             <FormTableSearchField label="Table name" />
             <Form.Item name="rowFilter" label="Row filter">
-              <input
-                className={formControlClassName}
-                placeholder="mag < 15 AND survey = 'SDSS'"
-              />
+              <Input placeholder="mag < 15 AND survey = 'SDSS'" />
             </Form.Item>
             <Form.Item name="radius" label="Search radius (arcsec)">
-              <DecimalInput min={0.001} step="any" required />
+              <Input kind="decimal" min={0.001} step="any" required />
             </Form.Item>
             <Form.Item
               name="includePgc"
               label="Use PGC information"
               valuePropName="checked"
             >
-              <input type="checkbox" className="rounded border-border" />
+              <Input kind="checkbox" />
             </Form.Item>
             {values.includePgc ? (
               <Form.Item name="pgcColumn" label="PGC column">
-                <input
-                  className={formControlClassName}
-                  required
-                  placeholder="Raw-table PGC column"
-                />
+                <Input required placeholder="Raw-table PGC column" />
               </Form.Item>
             ) : null}
             <Form.Item
@@ -328,7 +320,7 @@ export function AdminCrossmatchPage(): ReactElement {
               label="Use redshift information"
               valuePropName="checked"
             >
-              <input type="checkbox" className="rounded border-border" />
+              <Input kind="checkbox" />
             </Form.Item>
             {values.includeRedshift ? (
               <Form.Item
@@ -336,7 +328,7 @@ export function AdminCrossmatchPage(): ReactElement {
                 label="Redshift tolerance"
                 hint="Absolute Δz. How much a record's redshift can deviate from the PGC before it is not considered a match."
               >
-                <DecimalInput required />
+                <Input kind="decimal" required />
               </Form.Item>
             ) : null}
             <Form.Item
@@ -344,7 +336,7 @@ export function AdminCrossmatchPage(): ReactElement {
               label="Use nature information"
               valuePropName="checked"
             >
-              <input type="checkbox" className="rounded border-border" />
+              <Input kind="checkbox" />
             </Form.Item>
             <Accordion title="Advanced settings">
               <Form.Item
@@ -352,7 +344,8 @@ export function AdminCrossmatchPage(): ReactElement {
                 label="Batch size"
                 hint="How many records are loaded in memory at once"
               >
-                <DecimalInput
+                <Input
+                  kind="decimal"
                   inputMode="numeric"
                   min={1}
                   max={500_000}

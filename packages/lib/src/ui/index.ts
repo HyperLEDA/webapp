@@ -4,7 +4,8 @@ export { Grid } from "./Grid";
 export type { Breakpoint, Responsive } from "./spacing";
 export {
   Form,
-  DecimalInput,
+  Input,
+  type InputSuggestion,
   formControlClassName,
   formInlineControlClassName,
   clearFormDraft,
@@ -29,7 +30,6 @@ export { NavRail, NavButton, NavItem } from "./NavRail";
 export { AppTooltip } from "./AppTooltip";
 export { Button } from "./Button";
 export { Link } from "./Link";
-export { SuggestibleInput } from "./SuggestibleInput";
 export {
   SkyViewer,
   type SkyEllipse,

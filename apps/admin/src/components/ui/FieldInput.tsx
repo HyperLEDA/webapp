@@ -1,17 +1,9 @@
 import classNames from "classnames";
-import {
-  KeyboardEvent,
-  ReactElement,
-  ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { KeyboardEvent, ReactElement, useRef } from "react";
 import Editor from "@monaco-editor/react";
 import type * as Monaco from "monaco-editor";
-import { SuggestibleInput, useTheme } from "@leda/lib/ui";
+import { Input, useTheme, type InputSuggestion } from "@leda/lib/ui";
 
-const SEARCH_DEBOUNCE_MS = 300;
 const JSON_EDITOR_LIGHT_THEME = "leda-json-light";
 const JSON_EDITOR_DARK_THEME = "leda-json-dark";
 
@@ -229,103 +221,32 @@ function AutocompleteInput({
   onSave,
   onCancel,
 }: AutocompleteInputProps): ReactElement {
-  const [optionsError, setOptionsError] = useState<string | null>(null);
-  const [options, setOptions] = useState<FieldOption[]>([]);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const requestIdRef = useRef(0);
-
-  useEffect(
-    () => () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-      requestIdRef.current += 1;
-    },
-    [],
-  );
-
-  function scheduleOptionsLoad(query: string): void {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = setTimeout(() => {
-      debounceRef.current = null;
-      const requestId = requestIdRef.current + 1;
-      requestIdRef.current = requestId;
-
-      void (async () => {
-        try {
-          const loaded = await loadOptions(query);
-          if (requestId !== requestIdRef.current) {
-            return;
-          }
-          setOptionsError(null);
-          setOptions(loaded);
-        } catch (err) {
-          if (requestId !== requestIdRef.current) {
-            return;
-          }
-          setOptionsError(
-            err instanceof Error ? err.message : "Failed to load options",
-          );
-          setOptions([]);
-        }
-      })();
-    }, SEARCH_DEBOUNCE_MS);
-  }
-
-  function renderSuggestions(query: string): ReactNode[] {
-    const needle = query.trim().toLowerCase();
-    return options
-      .filter((option) => {
-        if (!needle) {
-          return true;
-        }
-        return (
-          option.label.toLowerCase().includes(needle) ||
-          option.value.toLowerCase().includes(needle) ||
-          (option.description ?? "").toLowerCase().includes(needle)
-        );
-      })
-      .map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          className="w-full px-3 py-2 text-left text-sm hover:bg-surface-2"
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => {
-            onChange(option.value);
-            onSave?.();
-          }}
-        >
-          <div>{option.label}</div>
-          {option.description ? (
-            <div className="text-xs text-muted">{option.description}</div>
-          ) : null}
-        </button>
-      ));
+  async function getSuggestions(query: string): Promise<InputSuggestion[]> {
+    const options = await loadOptions(query);
+    return options.map((option) => ({
+      value: option.value,
+      label: option.label,
+      description: option.description,
+    }));
   }
 
   return (
     <div className="min-w-0">
-      <SuggestibleInput
+      <Input
         value={value}
-        onChange={(nextValue) => {
-          onChange(nextValue);
-          scheduleOptionsLoad(nextValue);
+        onChange={(event) => {
+          onChange(event.target.value);
         }}
-        getSuggestions={renderSuggestions}
+        getSuggestions={getSuggestions}
+        onSuggestionSelect={() => {
+          onSave?.();
+        }}
         disabled={disabled}
         autoFocus={autoFocus}
         className={className}
         placeholder={placeholder}
         onKeyDown={(event) => handleSingleLineKeyDown(event, onSave, onCancel)}
-        onFocus={() => scheduleOptionsLoad(value)}
       />
-      {optionsError ? (
-        <p className="mt-1 text-xs text-danger">{optionsError}</p>
-      ) : null}
     </div>
   );
 }

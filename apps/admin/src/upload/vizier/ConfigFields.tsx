@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { Form, formControlClassName } from "@leda/lib/ui";
+import { Form, Input } from "@leda/lib/ui";
 
 import { VIZIER_ENDPOINTS, type VizierTableInfo } from "./parser";
 
@@ -23,9 +23,9 @@ function VizierTableSelect({
       : [{ name: value, nrows: null }, ...tables];
 
   return (
-    <select
+    <Input
+      kind="select"
       id={id}
-      className={formControlClassName}
       disabled={disabled}
       value={value}
       onChange={(event) => onChange?.(event.target.value)}
@@ -36,7 +36,7 @@ function VizierTableSelect({
           {table.nrows === null ? table.name : `${table.name} (${table.nrows})`}
         </option>
       ))}
-    </select>
+    </Input>
   );
 }
 
@@ -50,30 +50,22 @@ export function VizierConfigFields({
   return (
     <>
       <Form.Item name="vizierEndpoint" label="Endpoint">
-        <select className={formControlClassName} disabled={disabled}>
+        <Input kind="select" disabled={disabled}>
           {VIZIER_ENDPOINTS.map((endpoint) => (
             <option key={endpoint.value} value={endpoint.value}>
               {endpoint.label} — {endpoint.value}
             </option>
           ))}
-        </select>
+        </Input>
       </Form.Item>
       <Form.Item name="vizierCatalog" label="Catalog">
-        <input
-          className={formControlClassName}
-          disabled={disabled}
-          placeholder="J/AJ/167/31"
-        />
+        <Input disabled={disabled} placeholder="J/AJ/167/31" />
       </Form.Item>
       <Form.Item name="vizierTable" label="Table">
         {tables.length > 0 ? (
           <VizierTableSelect disabled={disabled} tables={tables} />
         ) : (
-          <input
-            className={formControlClassName}
-            disabled={disabled}
-            placeholder="J/AJ/167/31/table1"
-          />
+          <Input disabled={disabled} placeholder="J/AJ/167/31/table1" />
         )}
       </Form.Item>
     </>

@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { DecimalInput, Form, formControlClassName } from "@leda/lib/ui";
+import { Form, Input } from "@leda/lib/ui";
 
 function unescapeSeparator(value: string): string {
   return value.replace(/\\t/g, "\t").replace(/\\n/g, "\n");
@@ -17,9 +17,8 @@ function SeparatorInput({
   onChange?: (value: string) => void;
 }): ReactElement {
   return (
-    <input
+    <Input
       id={id}
-      className={formControlClassName}
       value={value === "\t" ? "\\t" : value}
       disabled={disabled}
       onChange={(event) => {
@@ -40,7 +39,7 @@ export function CsvConfigFields({
         <SeparatorInput disabled={disabled} />
       </Form.Item>
       <Form.Item name="skipLines" label="Skip lines">
-        <DecimalInput inputMode="numeric" min={0} disabled={disabled} />
+        <Input kind="decimal" inputMode="numeric" min={0} disabled={disabled} />
       </Form.Item>
     </div>
   );

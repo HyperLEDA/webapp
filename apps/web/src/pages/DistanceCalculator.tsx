@@ -6,7 +6,7 @@ import {
   Button,
   CommonTable,
   Form,
-  formControlClassName,
+  Input,
   Quantity,
   QuantityWithError,
   Stack,
@@ -173,12 +173,7 @@ export function DistanceCalculatorPage(): ReactElement {
         <div className="space-y-5">
           <div>
             <Form.Item name="coordinates" label="Coordinates (J2000)">
-              <input
-                type="text"
-                required
-                placeholder="171.145 +12.674"
-                className={formControlClassName}
-              />
+              <Input required placeholder="171.145 +12.674" />
             </Form.Item>
             {coordinateHint ? (
               <p className="mt-1 text-sm text-muted">{coordinateHint}</p>
@@ -186,22 +181,11 @@ export function DistanceCalculatorPage(): ReactElement {
           </div>
 
           <Form.Item name="redshift" label="Heliocentric redshift z">
-            <input
-              type="text"
-              inputMode="decimal"
-              required
-              placeholder="0.00382"
-              className={formControlClassName}
-            />
+            <Input inputMode="decimal" required placeholder="0.00382" />
           </Form.Item>
 
           <Form.Item name="redshiftError" label="Redshift uncertainty e_z">
-            <input
-              type="text"
-              inputMode="decimal"
-              placeholder="0"
-              className={formControlClassName}
-            />
+            <Input inputMode="decimal" placeholder="0" />
           </Form.Item>
 
           <Form.Actions>

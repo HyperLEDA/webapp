@@ -1,14 +1,14 @@
-import { ReactElement, ReactNode, useEffect, useRef, useState } from "react";
+import { ReactElement, useEffect, useRef, useState } from "react";
 import { MdUpload } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import {
   Button,
   CommonTable,
   Form,
-  formControlClassName,
+  Input,
   Loading,
   Stack,
-  SuggestibleInput,
+  type InputSuggestion,
 } from "@leda/lib/ui";
 import { formatApiError, formatCaughtError } from "@leda/lib/tap";
 
@@ -148,6 +148,36 @@ function tooLargeMessage(): string {
   return `VizieR table has more than ${VIZIER_ROW_LIMIT} rows; use the uploader for large tables`;
 }
 
+async function getBibcodeSuggestions(
+  query: string,
+): Promise<InputSuggestion[]> {
+  const response = await listReferenceRows({
+    client: adminClient,
+    path: { schema: "common", table: "bib" },
+    query: {
+      query: query.trim() || undefined,
+      page: 0,
+      page_size: 20,
+    },
+  });
+  if (response.error) {
+    throw new Error(formatApiError(response.error));
+  }
+  return response.data.data.items.flatMap((item) => {
+    const suggestion = bibSuggestion(item);
+    if (!suggestion) {
+      return [];
+    }
+    return [
+      {
+        value: suggestion.code,
+        label: suggestion.code,
+        description: suggestion.title || null,
+      },
+    ];
+  });
+}
+
 function BibcodeInput({
   id,
   value = "",
@@ -159,91 +189,16 @@ function BibcodeInput({
   disabled?: boolean;
   onChange?: (value: string) => void;
 }): ReactElement {
-  const [suggestions, setSuggestions] = useState<BibSuggestion[]>([]);
-  const requestId = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timer.current) {
-        clearTimeout(timer.current);
-      }
-    },
-    [],
-  );
-
-  async function load(query: string): Promise<void> {
-    const id = requestId.current + 1;
-    requestId.current = id;
-    try {
-      const response = await listReferenceRows({
-        client: adminClient,
-        path: { schema: "common", table: "bib" },
-        query: {
-          query: query.trim() || undefined,
-          page: 0,
-          page_size: 20,
-        },
-      });
-      if (id !== requestId.current) {
-        return;
-      }
-      if (response.error) {
-        throw new Error(formatApiError(response.error));
-      }
-      setSuggestions(
-        response.data.data.items.flatMap((item) => {
-          const suggestion = bibSuggestion(item);
-          return suggestion ? [suggestion] : [];
-        }),
-      );
-    } catch {
-      if (id === requestId.current) {
-        setSuggestions([]);
-      }
-    }
-  }
-
-  function schedule(query: string): void {
-    if (timer.current) {
-      clearTimeout(timer.current);
-    }
-    timer.current = setTimeout(() => {
-      void load(query);
-    }, SEARCH_DEBOUNCE_MS);
-  }
-
-  function suggestionNodes(): ReactNode[] {
-    return suggestions.map((item) => (
-      <button
-        key={item.code}
-        type="button"
-        className="w-full px-3 py-2 text-left text-sm hover:bg-surface-2"
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() => onChange?.(item.code)}
-      >
-        <div>{item.code}</div>
-        {item.title ? (
-          <div className="text-xs text-muted">{item.title}</div>
-        ) : null}
-      </button>
-    ));
-  }
-
   return (
-    <SuggestibleInput
+    <Input
       id={id}
       value={value}
       disabled={disabled}
       placeholder="Select or enter bibcode…"
-      onChange={(next) => {
-        onChange?.(next);
-        schedule(next);
+      onChange={(event) => {
+        onChange?.(event.target.value);
       }}
-      onFocus={() => {
-        void load(value);
-      }}
-      getSuggestions={suggestionNodes}
+      getSuggestions={getBibcodeSuggestions}
     />
   );
 }
@@ -651,8 +606,8 @@ export function TableUploadPage(): ReactElement {
           <Stack direction={{ base: "column", lg: "row" }}>
             <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
               <Form.Item name="sourceKind" label="Source">
-                <select
-                  className={formControlClassName}
+                <Input
+                  kind="select"
                   onChange={(event) => selectSource(event.target.value)}
                 >
                   {SOURCE_KINDS.map((kind) => (
@@ -660,7 +615,7 @@ export function TableUploadPage(): ReactElement {
                       {kind.label}
                     </option>
                   ))}
-                </select>
+                </Input>
               </Form.Item>
 
               {sourceKind === "file" ? (
@@ -701,8 +656,8 @@ export function TableUploadPage(): ReactElement {
                   </Form.Item>
 
                   <Form.Item name="fileTypeId" label="File type">
-                    <select
-                      className={formControlClassName}
+                    <Input
+                      kind="select"
                       disabled={!hasFile}
                       onChange={(event) => selectFileType(event.target.value)}
                     >
@@ -712,7 +667,7 @@ export function TableUploadPage(): ReactElement {
                           {type.label}
                         </option>
                       ))}
-                    </select>
+                    </Input>
                   </Form.Item>
 
                   {fileTypeId === "csv" ? (
@@ -733,31 +688,20 @@ export function TableUploadPage(): ReactElement {
             <section className="rounded-lg border border-border bg-surface p-3 flex flex-col gap-3">
               <div className="grid grid-cols-2 gap-3">
                 <Form.Item name="tableName" label="Table name">
-                  <input
-                    className={formControlClassName}
-                    disabled={!sourceReady}
-                    placeholder="sdss_dr12"
-                  />
+                  <Input disabled={!sourceReady} placeholder="sdss_dr12" />
                 </Form.Item>
                 <Form.Item name="tableType" label="Table type">
-                  <select
-                    className={formControlClassName}
-                    disabled={!sourceReady}
-                  >
+                  <Input kind="select" disabled={!sourceReady}>
                     {TABLE_TYPES.map((type) => (
                       <option key={type.value} value={type.value}>
                         {type.label}
                       </option>
                     ))}
-                  </select>
+                  </Input>
                 </Form.Item>
               </div>
               <Form.Item name="description" label="Description">
-                <textarea
-                  className={formControlClassName}
-                  rows={3}
-                  disabled={!sourceReady}
-                />
+                <Input kind="textarea" rows={3} disabled={!sourceReady} />
               </Form.Item>
               <Form.Item name="bibcode" label="Bibcode" error={bibcodeError}>
                 <BibcodeInput disabled={!sourceReady} />

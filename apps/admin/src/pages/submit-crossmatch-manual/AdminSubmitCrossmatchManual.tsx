@@ -10,9 +10,8 @@ import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import {
   Button,
   clearFormDraft,
-  DecimalInput,
   Form,
-  formControlClassName,
+  Input,
   Loading,
   Text,
   type FormPrefillSchema,
@@ -227,10 +226,7 @@ export function AdminSubmitCrossmatchManualPage(): ReactElement {
         <div className="space-y-5">
           <FormTableSearchField label="Table" />
           <Form.Item name="rowFilter" label="Only consider records where">
-            <input
-              className={formControlClassName}
-              placeholder="mag < 15 AND survey = 'SDSS'"
-            />
+            <Input placeholder="mag < 15 AND survey = 'SDSS'" />
           </Form.Item>
           <Accordion title="Advanced settings">
             <Form.Item
@@ -238,7 +234,13 @@ export function AdminSubmitCrossmatchManualPage(): ReactElement {
               label="Batch size"
               hint="How many records are loaded in memory at once"
             >
-              <DecimalInput inputMode="numeric" min={1} max={10_000} required />
+              <Input
+                kind="decimal"
+                inputMode="numeric"
+                min={1}
+                max={10_000}
+                required
+              />
             </Form.Item>
           </Accordion>
           <Form.Actions>

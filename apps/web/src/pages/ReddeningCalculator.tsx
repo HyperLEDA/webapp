@@ -7,14 +7,7 @@ import {
 } from "@leda/lib/clients/backend";
 import { backendClient } from "@leda/lib/clients";
 import { formatApiError, formatCaughtError } from "@leda/lib/tap";
-import {
-  Button,
-  CommonTable,
-  Form,
-  formControlClassName,
-  Loading,
-  Stack,
-} from "@leda/lib/ui";
+import { Button, CommonTable, Form, Input, Loading, Stack } from "@leda/lib/ui";
 import {
   formatCoordinateInspectSummary,
   inspectCoordinateQuery,
@@ -188,23 +181,18 @@ export function ReddeningCalculatorPage(): ReactElement {
         >
           <div className="space-y-5">
             <Form.Item name="photsys" label="Photometric system">
-              <select className={formControlClassName}>
+              <Input kind="select">
                 {systems.map((system) => (
                   <option key={system.id} value={system.id}>
                     {system.description}
                   </option>
                 ))}
-              </select>
+              </Input>
             </Form.Item>
 
             <div>
               <Form.Item name="coordinates" label="Coordinates (J2000)">
-                <input
-                  type="text"
-                  required
-                  placeholder="189.0866 +25.9875"
-                  className={formControlClassName}
-                />
+                <Input required placeholder="189.0866 +25.9875" />
               </Form.Item>
               {coordinateHint ? (
                 <p className="mt-1 text-sm text-muted">{coordinateHint}</p>

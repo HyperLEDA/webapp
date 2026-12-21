@@ -1,5 +1,5 @@
 export { formControlClassName, formInlineControlClassName } from "./controls";
-export { DecimalInput } from "./DecimalInput";
+export { Input, type InputProps, type InputSuggestion } from "./Input";
 export { clearFormDraft, readFormDraft, writeFormDraft } from "./draft";
 export { Form, type FormPersistConfig } from "./Form";
 export { useFormBusy } from "./FormBusyContext";

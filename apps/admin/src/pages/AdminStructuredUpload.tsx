@@ -17,10 +17,9 @@ import { sameEnvTasksOrigin } from "@leda/lib/origins";
 import {
   Button,
   clearFormDraft,
-  DecimalInput,
   Form,
-  formControlClassName,
   getFormSearchParams,
+  Input,
   Loading,
   Stack,
   readFormDraft,
@@ -784,8 +783,8 @@ export function AdminStructuredUploadPage(): ReactElement {
           >
             <div className="space-y-5">
               <Form.Item name="catalog" label="Catalog">
-                <select
-                  className={formControlClassName}
+                <Input
+                  kind="select"
                   onChange={(event) => {
                     const next = catalogs.find(
                       (item) => item.catalog === event.target.value,
@@ -803,14 +802,11 @@ export function AdminStructuredUploadPage(): ReactElement {
                       {item.title}
                     </option>
                   ))}
-                </select>
+                </Input>
               </Form.Item>
               <FormTableSearchField label="Table name" />
               <Form.Item name="rowFilter" label="Row filter">
-                <input
-                  className={formControlClassName}
-                  placeholder="mag < 15 AND survey = 'SDSS'"
-                />
+                <Input placeholder="mag < 15 AND survey = 'SDSS'" />
               </Form.Item>
               {schema ? (
                 <>
@@ -846,7 +842,8 @@ export function AdminStructuredUploadPage(): ReactElement {
                   })}
                   <Accordion title="Advanced settings">
                     <Form.Item name="batchSize" label="Batch size">
-                      <DecimalInput
+                      <Input
+                        kind="decimal"
                         inputMode="numeric"
                         min={1}
                         max={500_000}
