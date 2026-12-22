@@ -15,10 +15,30 @@ import {
   skyLegendEntries,
 } from "./SkyLegend";
 
-const ALADIN_SCRIPT_URL =
-  "https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js";
+const ALADIN_SCRIPT_URL = "/aladin/aladin.js";
+const ALADIN_LOGGER_PATH = "/cgi/AladinLiteLogger/log.py";
 
 let aladinScriptPromise: Promise<void> | null = null;
+let aladinLoggerSuppressed = false;
+
+function hipsSurveyUrl(surveyPath: string): string {
+  return new URL(surveyPath, window.location.origin).href;
+}
+
+function suppressAladinLogger(): void {
+  if (aladinLoggerSuppressed) {
+    return;
+  }
+  aladinLoggerSuppressed = true;
+  const originalFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    const url = new Request(input).url;
+    if (url.includes(ALADIN_LOGGER_PATH) || url.endsWith("/aladin/log")) {
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }
+    return originalFetch(input, init);
+  };
+}
 
 function loadAladinScriptTag(): Promise<void> {
   if (window.A) {
@@ -59,6 +79,7 @@ function loadAladinScript(): Promise<void> {
 
   aladinScriptPromise = (async () => {
     try {
+      suppressAladinLogger();
       await loadAladinScriptTag();
       if (!window.A) {
         throw new Error("Aladin failed to initialize");
@@ -78,31 +99,31 @@ function loadAladinScript(): Promise<void> {
 const ALADIN_SURVEYS = [
   {
     label: "DESI Legacy",
-    survey: "CDS/P/DESI-Legacy-Surveys/DR10/color",
+    survey: "/hips/desi-legacy",
   },
   {
     label: "SDSS",
-    survey: "CDS/P/SDSS9/color",
+    survey: "/hips/sdss9",
   },
   {
     label: "Pan-STARRS1",
-    survey: "CDS/P/PanSTARRS/DR1/color-i-r-g",
+    survey: "/hips/panstarrs",
   },
   {
     label: "DSS",
-    survey: "CDS/P/DSS2/color",
+    survey: "/hips/dss2",
   },
   {
     label: "GALEX",
-    survey: "CDS/P/GALEXGR6/AIS/color",
+    survey: "/hips/galex",
   },
   {
     label: "2MASS",
-    survey: "CDS/P/2MASS/color",
+    survey: "/hips/2mass",
   },
   {
     label: "unWISE",
-    survey: "CDS/P/unWISE/color-W2-W1W2-W1",
+    survey: "/hips/unwise",
   },
 ] as const;
 
@@ -455,7 +476,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
           fov: initialFov,
         } = viewRef.current;
         const aladin = aladinApi.aladin(aladinDivRef.current, {
-          survey: selectedSurvey,
+          survey: hipsSurveyUrl(selectedSurvey),
           fov: initialFov,
           showReticle: false,
           showZoomControl: true,

@@ -258,7 +258,8 @@
     {
       "files": [
         "scripts/**",
-        "server.mjs"
+        "server.mjs",
+        "aladin-proxy.mjs"
       ],
       "env": {
         "node": true
