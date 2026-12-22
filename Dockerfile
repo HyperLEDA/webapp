@@ -23,5 +23,5 @@ COPY apps/admin/package.json ./apps/admin/
 COPY packages/lib/package.json ./packages/lib/
 RUN bun install --frozen-lockfile --production
 COPY --from=builder /app/apps/${APP}/dist ./dist
-COPY server.mjs .
+COPY server.mjs aladin-proxy.mjs ./
 CMD ["node", "server.mjs"]

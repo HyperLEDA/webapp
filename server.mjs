@@ -3,6 +3,8 @@ import { performance } from "node:perf_hooks";
 import process from "node:process";
 import handler from "serve-handler";
 
+import { handleAladinProxy } from "./aladin-proxy.mjs";
+
 const port = Number(process.env.PORT) || 3000;
 
 function log(level, msg, fields = {}) {
@@ -69,6 +71,9 @@ const server = http.createServer(async (req, res) => {
   });
 
   try {
+    if (await handleAladinProxy(req, res)) {
+      return;
+    }
     await handler(req, res, {
       public: "dist",
       rewrites: [{ source: "**", destination: "/index.html" }],
