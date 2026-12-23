@@ -1,18 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  angularDistanceArcsec,
   candidateDistanceArcsec,
   compareCandidatesByDistance,
   formatDistanceSuffix,
 } from "./candidateDistance";
-
-describe("angularDistanceArcsec", () => {
-  it("matches the backend small-angle separation", () => {
-    const distance = angularDistanceArcsec(10, 20, 10.001, 20);
-    expect(distance).toBeCloseTo(0.001 * Math.cos((20 * Math.PI) / 180) * 3600);
-  });
-});
 
 describe("candidateDistanceArcsec", () => {
   it("returns null when either position is missing", () => {

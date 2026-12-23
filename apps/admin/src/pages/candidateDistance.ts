@@ -1,3 +1,5 @@
+import { angularDistanceDeg } from "@leda/lib/astronomy";
+
 export interface EquatorialPosition {
   ra: number;
   dec: number;
@@ -6,17 +8,6 @@ export interface EquatorialPosition {
 export interface DistanceCandidate {
   pgc: number;
   distanceArcsec: number | null;
-}
-
-export function angularDistanceArcsec(
-  ra1: number,
-  dec1: number,
-  ra2: number,
-  dec2: number,
-): number {
-  const dDec = dec1 - dec2;
-  const dRa = (ra1 - ra2) * Math.cos((((dec1 + dec2) / 2) * Math.PI) / 180);
-  return Math.hypot(dDec, dRa) * 3600;
 }
 
 export function candidateDistanceArcsec(
@@ -33,11 +24,9 @@ export function candidateDistanceArcsec(
   ) {
     return null;
   }
-  return angularDistanceArcsec(
-    record.ra,
-    record.dec,
-    candidate.ra,
-    candidate.dec,
+  return (
+    angularDistanceDeg(record.ra, record.dec, candidate.ra, candidate.dec) *
+    3600
   );
 }
 
