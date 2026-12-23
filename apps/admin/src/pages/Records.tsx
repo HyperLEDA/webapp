@@ -1,9 +1,6 @@
 import { ReactElement, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { MdMyLocation } from "react-icons/md";
-import { angularDistanceDeg } from "@leda/lib/astronomy";
-import { querySimple } from "@leda/lib/clients/backend";
-import { backendClient } from "@leda/lib/clients";
 import { assignRecordPgcs, getRecords } from "../clients/admin";
 import type {
   CrossmatchTriageStatus,
@@ -251,81 +248,23 @@ function getCandidatePgcs(record: ApiRecord): number[] {
   return [recordPgc, ...fromCandidates];
 }
 
-interface EquatorialPosition {
-  ra: number;
-  dec: number;
-}
-
-interface DisplayCandidate {
-  pgc: number;
-  distanceArcsec: number | null;
-}
-
-function getDisplayCandidates(
-  record: ApiRecord,
-  candidateCoords: ReadonlyMap<number, EquatorialPosition>,
-): DisplayCandidate[] {
-  const recordIcrs = record.catalogs.icrs;
-  return getCandidatePgcs(record)
-    .map((pgc) => {
-      const candidatePos = candidateCoords.get(pgc);
-      return {
-        pgc,
-        distanceArcsec:
-          recordIcrs && candidatePos
-            ? angularDistanceDeg(
-                recordIcrs.ra,
-                recordIcrs.dec,
-                candidatePos.ra,
-                candidatePos.dec,
-              ) * 3600
-            : null,
-      };
-    })
-    .sort((left, right) => {
-      if (left.distanceArcsec === null && right.distanceArcsec === null) {
-        return left.pgc - right.pgc;
-      }
-      if (left.distanceArcsec === null) {
-        return 1;
-      }
-      if (right.distanceArcsec === null) {
-        return -1;
-      }
-      if (left.distanceArcsec !== right.distanceArcsec) {
-        return left.distanceArcsec - right.distanceArcsec;
-      }
-      return left.pgc - right.pgc;
-    });
-}
-
-function uniqueCandidatePgcs(records: ApiRecord[]): number[] {
-  return [...new Set(records.flatMap((record) => getCandidatePgcs(record)))];
-}
-
-function renderCandidates(
-  record: ApiRecord,
-  candidateCoords: ReadonlyMap<number, EquatorialPosition>,
-): CellPrimitive {
-  const candidates = getDisplayCandidates(record, candidateCoords);
-  if (candidates.length === 0) {
+function renderCandidates(record: ApiRecord): CellPrimitive {
+  const pgcNumbers = getCandidatePgcs(record);
+  if (pgcNumbers.length === 0) {
     return "—";
   }
 
   return (
     <>
-      {candidates.map((candidate, index) => {
-        const objectLink = publicObjectUrl(candidate.pgc);
+      {pgcNumbers.map((pgc, index) => {
+        const objectLink = publicObjectUrl(pgc);
         return (
           <Badge
-            key={`${candidate.pgc}-${index}`}
+            key={`${pgc}-${index}`}
             href={objectLink.href}
             external={objectLink.external}
           >
-            {candidate.pgc}
-            {candidate.distanceArcsec !== null
-              ? ` (${candidate.distanceArcsec.toFixed(1)}″)`
-              : null}
+            {pgc}
           </Badge>
         );
       })}
@@ -400,7 +339,6 @@ function writeVisibleColumns(params: URLSearchParams, visible: string[]): void {
 
 function recordRows(
   records: ApiRecord[],
-  candidateCoords: ReadonlyMap<number, EquatorialPosition>,
   onLocate: (ra: number, dec: number) => void,
 ): Record<string, CellPrimitive>[] {
   return records.map((record) => ({
@@ -426,7 +364,7 @@ function recordRows(
     "Manual check status": getTriageStatusLabel(
       record.crossmatch.triage_status,
     ),
-    Candidates: renderCandidates(record, candidateCoords),
+    Candidates: renderCandidates(record),
   }));
 }
 
@@ -536,52 +474,9 @@ function RecordsFilters({
   );
 }
 
-interface RecordsPageData {
-  records: GetRecordsResponse["records"];
-  candidateCoords: Map<number, EquatorialPosition>;
-}
-
-async function fetchCandidateCoordinates(
-  pgcs: number[],
-): Promise<Map<number, EquatorialPosition>> {
-  const coords = new Map<number, EquatorialPosition>();
-  if (pgcs.length === 0) {
-    return coords;
-  }
-
-  try {
-    const response = await querySimple({
-      client: backendClient,
-      query: {
-        pgcs,
-        catalogs: ["objects"],
-        page: 0,
-        page_size: pgcs.length,
-      },
-    });
-    if (response.error) {
-      return coords;
-    }
-    for (const object of response.data.data.objects) {
-      const equatorial = object.catalogs.coordinates?.equatorial;
-      if (
-        equatorial &&
-        Number.isFinite(equatorial.ra) &&
-        Number.isFinite(equatorial.dec)
-      ) {
-        coords.set(object.pgc, { ra: equatorial.ra, dec: equatorial.dec });
-      }
-    }
-  } catch {
-    return coords;
-  }
-
-  return coords;
-}
-
 async function fetchRecords(
   query: RecordsQuery | null,
-): Promise<RecordsPageData | null> {
+): Promise<GetRecordsResponse | null> {
   if (!query) {
     return null;
   }
@@ -606,13 +501,7 @@ async function fetchRecords(
     throw new Error(formatApiError(response.error));
   }
 
-  const records = response.data.data.records;
-  return {
-    records,
-    candidateCoords: await fetchCandidateCoordinates(
-      uniqueCandidatePgcs(records),
-    ),
-  };
+  return response.data.data;
 }
 
 function AssignPgcDialog({
@@ -720,7 +609,7 @@ function AssignPgcDialog({
 
 interface RecordsContentProps {
   pgcInvalid: boolean;
-  data: RecordsPageData | null;
+  data: GetRecordsResponse | null;
   loading: boolean;
   error: string | null;
   page: number;
@@ -765,7 +654,7 @@ function RecordsContent({
       <CommonTable
         key={tableKey}
         columns={columns}
-        data={recordRows(data.records, data.candidateCoords, onLocate)}
+        data={recordRows(data.records, onLocate)}
         loading={loading}
         columnFilter
         visibleColumns={visibleColumns}
