@@ -160,10 +160,9 @@ function drawCircle(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  size: number,
   color: string,
 ): void {
-  const radius = size / 2;
+  const radius = SOURCE_SIZE / 2;
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fillStyle = color;
@@ -175,12 +174,11 @@ function drawSquare(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  size: number,
   color: string,
 ): void {
-  const radius = size / 2;
+  const radius = SOURCE_SIZE / 2;
   ctx.beginPath();
-  ctx.rect(x - radius, y - radius, size, size);
+  ctx.rect(x - radius, y - radius, SOURCE_SIZE, SOURCE_SIZE);
   ctx.fillStyle = color;
   ctx.fill();
   strokeMarker(ctx, { color: "rgba(15, 23, 42, 0.9)", lineWidth: 1.5 });
@@ -190,15 +188,14 @@ function drawMarker(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  size: number,
   color: string,
   marker: SkySourceMarker,
 ): void {
   if (marker === "square") {
-    drawSquare(ctx, x, y, size, color);
+    drawSquare(ctx, x, y, color);
     return;
   }
-  drawCircle(ctx, x, y, size, color);
+  drawCircle(ctx, x, y, color);
 }
 
 function drawHiddenMarker(
@@ -240,7 +237,6 @@ type AladinSourceData = {
   id?: string | number;
   color?: string;
   marker?: SkySourceMarker;
-  size?: number;
   popupTitle?: string;
   popupDesc?: string;
   useMarkerDefaultIcon?: boolean;
@@ -252,10 +248,6 @@ type AladinCanvasSource = {
   data?: AladinSourceData;
 };
 
-function sourceMarkerSize(source: AladinCanvasSource): number {
-  return source.data?.size ?? SOURCE_SIZE;
-}
-
 function drawSourcePoint(
   source: AladinCanvasSource,
   ctx: CanvasRenderingContext2D,
@@ -264,7 +256,6 @@ function drawSourcePoint(
     ctx,
     source.x,
     source.y,
-    sourceMarkerSize(source),
     source.data?.color ?? "black",
     source.data?.marker ?? "circle",
   );
@@ -281,12 +272,7 @@ function drawSourceWithLabel(
     return;
   }
 
-  drawLabelWithBackground(
-    ctx,
-    label,
-    source.x + sourceMarkerSize(source) / 2,
-    source.y,
-  );
+  drawLabelWithBackground(ctx, label, source.x + SOURCE_SIZE / 2, source.y);
 }
 
 interface AdditionalSource {
@@ -297,7 +283,6 @@ interface AdditionalSource {
   description?: string;
   color?: string;
   marker?: SkySourceMarker;
-  size?: number;
 }
 
 interface SkyEllipse {
@@ -658,7 +643,6 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
           id: source.id,
           color: source.color ?? ADDITIONAL_OBJECTS_COLOR,
           marker: source.marker,
-          size: source.size,
         };
         if (source.description) {
           data.popupTitle = source.label;

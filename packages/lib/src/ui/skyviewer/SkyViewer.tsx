@@ -16,7 +16,6 @@ export type SkySource = {
   description?: string;
   color?: string;
   marker?: SkySourceMarker;
-  size?: number;
 };
 
 export type SkyEllipse = {

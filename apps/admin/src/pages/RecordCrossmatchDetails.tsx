@@ -145,7 +145,6 @@ function convertCandidatesToAdditionalSources(
         id: record.id,
         color: RECORD_SKY_COLOR,
         marker: "square",
-        size: 6,
         description: "record",
       }
     : null;
