@@ -1,5 +1,5 @@
 import { ReactElement, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import classNames from "classnames";
 import { MdAdd, MdClose } from "react-icons/md";
 import { angularDistanceDeg } from "@leda/lib/astronomy";
@@ -11,6 +11,7 @@ import type {
 import { backendClient } from "@leda/lib/clients";
 import { getRecords, setCrossmatchResults } from "../clients/admin";
 import type {
+  GetRecordsData,
   Record as ApiRecord,
   RecordSchema,
   StatusesPayload,
@@ -45,6 +46,12 @@ import {
 } from "../components/ui";
 import { useDataFetching } from "@leda/lib/hooks";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
+import {
+  hasRecordListFilters,
+  parseRecordListFilters,
+  recordDetailHref,
+  type RecordListFilters,
+} from "./recordListFilters";
 
 interface EquatorialPosition {
   ra: number;
@@ -389,20 +396,26 @@ interface RecordCrossmatchDetailsData {
   record: ApiRecord;
   candidates: PgcObject[];
   schema: BackendSchema;
+  previousRecordHref: string | null;
+  nextRecordHref: string | null;
 }
 
 interface RecordCrossmatchDetailsProps {
   data: RecordCrossmatchDetailsData;
+  showListNavigation: boolean;
 }
 
 function RecordCrossmatchDetails({
   data,
+  showListNavigation,
 }: RecordCrossmatchDetailsProps): ReactElement {
+  const navigate = useNavigate();
   const [selected, setSelected] = useState<ResolutionChoice | null>(null);
   const [resolving, setResolving] = useState<ResolutionChoice | null>(null);
   const [addingCandidate, setAddingCandidate] = useState(false);
   const [resolveError, setResolveError] = useState<string | null>(null);
-  const { record, candidates, schema } = data;
+  const { record, candidates, schema, previousRecordHref, nextRecordHref } =
+    data;
   const icrs = record.catalogs.icrs;
   const redshift = record.catalogs.redshift;
   const triageStatus = record.crossmatch.triage_status;
@@ -535,7 +548,37 @@ function RecordCrossmatchDetails({
           title={objectName}
           className="h-full"
           headerControls={
-            <Badge type={triageBadgeType}>{triageBadgeLabel}</Badge>
+            <div className="flex items-center gap-2">
+              <Badge type={triageBadgeType}>{triageBadgeLabel}</Badge>
+              {showListNavigation ? (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={previousRecordHref === null}
+                    onClick={() => {
+                      if (previousRecordHref !== null) {
+                        void navigate(previousRecordHref);
+                      }
+                    }}
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={nextRecordHref === null}
+                    onClick={() => {
+                      if (nextRecordHref !== null) {
+                        void navigate(nextRecordHref);
+                      }
+                    }}
+                  >
+                    Next
+                  </Button>
+                </>
+              ) : null}
+            </div>
           }
         >
           <Field label="Record ID">
@@ -670,21 +713,66 @@ function schemaForRecord(recordSchema: RecordSchema): BackendSchema {
   };
 }
 
+async function fetchNeighborRecordHref(
+  recordId: string,
+  filters: RecordListFilters,
+  direction: "before" | "after",
+): Promise<string | null> {
+  if (!hasRecordListFilters(filters)) {
+    return null;
+  }
+
+  // SAFETY: CI regenerates the client from production OpenAPI before backend rollout; cursor params serialize as query params.
+  const query = {
+    table_name: filters.tableName ?? undefined,
+    pgc: filters.pgc,
+    record_id: filters.recordId,
+    before_id: direction === "before" ? recordId : undefined,
+    after_id: direction === "after" ? recordId : undefined,
+    upload_status: filters.uploadStatus,
+    triage_status: filters.triageStatus,
+    page: 0,
+    page_size: 1,
+  } as GetRecordsData["query"];
+
+  const response = await getRecords({
+    client: adminClient,
+    query,
+  });
+
+  if (response.error) {
+    throw new Error(
+      `Error fetching ${direction === "before" ? "previous" : "next"} record: ${describeUnknownError(response.error) || "Unknown error"}`,
+    );
+  }
+
+  const neighborId = response.data.data.records[0]?.id;
+  return neighborId ? recordDetailHref(neighborId, filters) : null;
+}
+
 async function fetcher(
   recordId: string | undefined,
+  filters: RecordListFilters,
 ): Promise<RecordCrossmatchDetailsData> {
   if (!recordId) {
     throw new Error("Record ID is required");
   }
 
-  const response = await getRecords({
-    client: adminClient,
-    query: {
-      record_id: recordId,
-      page: 0,
-      page_size: 1,
-    },
-  });
+  // SAFETY: The generated client on production still marks table_name required; undefined is omitted from the query string.
+  const recordQuery = {
+    record_id: recordId,
+    page: 0,
+    page_size: 1,
+  } as GetRecordsData["query"];
+
+  const [response, previousRecordHref, nextRecordHref] = await Promise.all([
+    getRecords({
+      client: adminClient,
+      query: recordQuery,
+    }),
+    fetchNeighborRecordHref(recordId, filters, "before"),
+    fetchNeighborRecordHref(recordId, filters, "after"),
+  ]);
 
   if (response.error) {
     throw new Error(
@@ -728,15 +816,18 @@ async function fetcher(
     );
   }
 
-  return { record, candidates, schema };
+  return { record, candidates, schema, previousRecordHref, nextRecordHref };
 }
 
 export function RecordCrossmatchDetailsPage(): ReactElement {
   const { recordId } = useParams<{ recordId: string }>();
+  const [searchParams] = useSearchParams();
+  const listFilters = parseRecordListFilters(searchParams);
+  const showListNavigation = hasRecordListFilters(listFilters);
 
   const { data, loading, error } = useDataFetching(
-    () => fetcher(recordId),
-    [recordId],
+    () => fetcher(recordId, listFilters),
+    [recordId, listFilters],
   );
 
   useEffect(() => {
@@ -745,7 +836,15 @@ export function RecordCrossmatchDetailsPage(): ReactElement {
 
   if (loading) return <Loading />;
   if (error) return <ErrorPage message={error} />;
-  if (data) return <RecordCrossmatchDetails data={data} />;
+  if (data) {
+    return (
+      <RecordCrossmatchDetails
+        key={data.record.id}
+        data={data}
+        showListNavigation={showListNavigation}
+      />
+    );
+  }
 
   return <ErrorPage message="Unknown error" />;
 }
