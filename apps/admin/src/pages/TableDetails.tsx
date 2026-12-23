@@ -642,11 +642,16 @@ function renderColumnRange(progress: ColumnProgress | undefined): ReactElement {
 function ColumnInfo(props: ColumnInfoProps): ReactElement {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const [columnInfo, setColumnInfo] = useState(props.table.column_info);
   const [saving, setSaving] = useState<{
     columnName: string;
     field: ColumnMetadataField;
   } | null>(null);
   const [patchError, setPatchError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setColumnInfo(props.table.column_info);
+  }, [props.table]);
 
   async function commitColumnMetadata(
     columnName: string,
@@ -655,6 +660,7 @@ function ColumnInfo(props: ColumnInfoProps): ReactElement {
   ): Promise<void> {
     setPatchError(null);
     setSaving({ columnName, field });
+    const nextValue = trimmed === "" ? null : trimmed;
     try {
       const response = await patchTable({
         client: adminClient,
@@ -662,7 +668,7 @@ function ColumnInfo(props: ColumnInfoProps): ReactElement {
           table_name: props.tableName,
           columns: {
             [columnName]: {
-              [field]: trimmed === "" ? null : trimmed,
+              [field]: nextValue,
             },
           },
         },
@@ -670,6 +676,13 @@ function ColumnInfo(props: ColumnInfoProps): ReactElement {
       if (response.error) {
         throw new Error(JSON.stringify(response.error));
       }
+      setColumnInfo((current) =>
+        current.map((column) =>
+          column.name === columnName
+            ? { ...column, [field]: nextValue }
+            : column,
+        ),
+      );
     } catch (err) {
       setPatchError(formatCaughtError(err));
       throw err;
@@ -705,7 +718,7 @@ function ColumnInfo(props: ColumnInfoProps): ReactElement {
       label: "View table data",
       onAction: (rows) => {
         const selectedNames = new Set(rows.map((row) => String(row.Name)));
-        const selectedColumnInfo = props.table.column_info.filter((col) =>
+        const selectedColumnInfo = columnInfo.filter((col) =>
           selectedNames.has(col.name),
         );
         void navigate(
@@ -754,7 +767,7 @@ function ColumnInfo(props: ColumnInfoProps): ReactElement {
 
   const values: Record<string, CellPrimitive>[] = [];
 
-  props.table.column_info
+  columnInfo
     .filter((col) => columnMatchesSearch(col, query))
     .forEach((col) => {
       const progress = columnProgress[col.name];
