@@ -38,6 +38,14 @@ import {
 } from "../components/ui/filters";
 import { useDataFetching } from "@leda/lib/hooks";
 import { formatApiError, formatCaughtError } from "@leda/lib/tap";
+import {
+  parsePgc,
+  parseRecordListFilters,
+  parseTriageStatus,
+  parseUploadStatus,
+  recordDetailHref,
+  type RecordListFilters,
+} from "./recordListFilters";
 
 const UPLOAD_STATUS_OPTIONS = [
   { value: "all", label: "All" },
@@ -127,37 +135,6 @@ interface AppliedFilters {
   uploadStatus: string;
   triageStatus: string;
   pageSize: number;
-}
-
-function parseUploadStatus(value: string | null): UploadStatus | null {
-  if (value === "uploaded" || value === "pending") {
-    return value;
-  }
-  return null;
-}
-
-function parseTriageStatus(
-  value: string | null,
-): CrossmatchTriageStatus | null {
-  if (value === "pending" || value === "resolved" || value === "unprocessed") {
-    return value;
-  }
-  return null;
-}
-
-function parsePgc(value: string | null): number | null {
-  if (value === null) {
-    return null;
-  }
-  const trimmed = value.trim();
-  if (!/^-?\d+$/.test(trimmed)) {
-    return null;
-  }
-  const parsed = Number.parseInt(trimmed, 10);
-  if (!Number.isSafeInteger(parsed)) {
-    return null;
-  }
-  return parsed;
 }
 
 function parsePage(value: string | null): number {
@@ -339,13 +316,14 @@ function writeVisibleColumns(params: URLSearchParams, visible: string[]): void {
 
 function recordRows(
   records: ApiRecord[],
+  filters: RecordListFilters,
   onLocate: (ra: number, dec: number) => void,
 ): Record<string, CellPrimitive>[] {
   return records.map((record) => ({
     __recordId: record.id,
     "": renderLocate(record, onLocate),
     Name: (
-      <Link href={`/records/${record.id}`}>
+      <Link href={recordDetailHref(record.id, filters)}>
         {record.catalogs.designation?.name || record.id}
       </Link>
     ),
@@ -610,6 +588,7 @@ function AssignPgcDialog({
 interface RecordsContentProps {
   pgcInvalid: boolean;
   data: GetRecordsResponse | null;
+  filters: RecordListFilters;
   loading: boolean;
   error: string | null;
   page: number;
@@ -625,6 +604,7 @@ interface RecordsContentProps {
 function RecordsContent({
   pgcInvalid,
   data,
+  filters,
   loading,
   error,
   page,
@@ -654,7 +634,7 @@ function RecordsContent({
       <CommonTable
         key={tableKey}
         columns={columns}
-        data={recordRows(data.records, onLocate)}
+        data={recordRows(data.records, filters, onLocate)}
         loading={loading}
         columnFilter
         visibleColumns={visibleColumns}
@@ -691,6 +671,7 @@ export function RecordsPage(): ReactElement {
   const page = parsePage(searchParams.get("page"));
   const pageSize = parsePageSize(searchParams.get("page_size"));
   const visibleColumns = parseVisibleColumns(searchParams.get("columns"));
+  const listFilters = parseRecordListFilters(searchParams);
 
   const query: RecordsQuery | null = pgcInvalid
     ? null
@@ -807,6 +788,7 @@ export function RecordsPage(): ReactElement {
       <RecordsContent
         pgcInvalid={pgcInvalid}
         data={data}
+        filters={listFilters}
         loading={loading}
         error={error}
         page={page}
