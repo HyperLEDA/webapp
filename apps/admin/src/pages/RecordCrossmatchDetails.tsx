@@ -2,6 +2,7 @@ import { ReactElement, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import classNames from "classnames";
 import { MdAdd, MdClose } from "react-icons/md";
+import { angularDistanceDeg } from "@leda/lib/astronomy";
 import { querySimple } from "@leda/lib/clients/backend";
 import type {
   PgcObject,
@@ -45,6 +46,11 @@ import {
 import { useDataFetching } from "@leda/lib/hooks";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 
+interface EquatorialPosition {
+  ra: number;
+  dec: number;
+}
+
 function createDescription(
   velocity?: { v: number; e_v: number } | null,
   redshift?: { z: number; e_z: number } | null,
@@ -64,6 +70,47 @@ function createDescription(
 
 function getCandidateLabel(candidate: PgcObject): string {
   return candidate.catalogs.designation?.name ?? `PGC ${candidate.pgc}`;
+}
+
+function candidateDistanceArcsec(
+  recordPosition: EquatorialPosition | null | undefined,
+  candidate: PgcObject,
+): number | null {
+  const position = candidate.catalogs.coordinates?.equatorial;
+  if (!recordPosition || !position) {
+    return null;
+  }
+  return (
+    angularDistanceDeg(
+      recordPosition.ra,
+      recordPosition.dec,
+      position.ra,
+      position.dec,
+    ) * 3600
+  );
+}
+
+function sortCandidatesByDistance(
+  candidates: PgcObject[],
+  recordPosition: EquatorialPosition | null | undefined,
+): PgcObject[] {
+  return [...candidates].sort((left, right) => {
+    const leftDistance = candidateDistanceArcsec(recordPosition, left);
+    const rightDistance = candidateDistanceArcsec(recordPosition, right);
+    if (leftDistance === null && rightDistance === null) {
+      return left.pgc - right.pgc;
+    }
+    if (leftDistance === null) {
+      return 1;
+    }
+    if (rightDistance === null) {
+      return -1;
+    }
+    if (leftDistance !== rightDistance) {
+      return leftDistance - rightDistance;
+    }
+    return left.pgc - right.pgc;
+  });
 }
 
 function convertCandidatesToAdditionalSources(
@@ -102,6 +149,7 @@ interface ResolutionSelectorProps {
   matchedPgc: number | null;
   markedNew: boolean;
   candidates: PgcObject[];
+  recordPosition: EquatorialPosition | null | undefined;
   schema: BackendSchema;
   showResolveControls: boolean;
   resolving: ResolutionChoice | null;
@@ -116,6 +164,7 @@ function ResolutionSelector({
   matchedPgc,
   markedNew,
   candidates,
+  recordPosition,
   schema,
   showResolveControls,
   resolving,
@@ -156,6 +205,7 @@ function ResolutionSelector({
 
   function renderCandidateSummary(candidate: PgcObject): ReactElement {
     const objectLink = publicObjectUrl(candidate.pgc);
+    const distanceArcsec = candidateDistanceArcsec(recordPosition, candidate);
     return (
       <ObjectSummary
         catalogs={candidate.catalogs}
@@ -164,6 +214,9 @@ function ResolutionSelector({
         name={
           <Link href={objectLink.href} external={objectLink.external}>
             {getCandidateLabel(candidate)}
+            {distanceArcsec !== null
+              ? ` (${distanceArcsec.toFixed(1)}″)`
+              : null}
           </Link>
         }
       />
@@ -550,6 +603,7 @@ function RecordCrossmatchDetails({
                 triageStatus !== "unprocessed" && candidates.length === 0
               }
               candidates={candidates}
+              recordPosition={icrs}
               schema={schema}
               showResolveControls={canResolve}
               resolving={resolving}
@@ -668,8 +722,9 @@ async function fetcher(
     const byPgc = new Map(
       objects.data.data.objects.map((object) => [object.pgc, object]),
     );
-    candidates = candidatePgcs.map(
-      (pgc) => byPgc.get(pgc) ?? { pgc, catalogs: {} },
+    candidates = sortCandidatesByDistance(
+      candidatePgcs.map((pgc) => byPgc.get(pgc) ?? { pgc, catalogs: {} }),
+      record.catalogs.icrs,
     );
   }
 
