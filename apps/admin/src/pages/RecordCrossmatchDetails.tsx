@@ -34,6 +34,7 @@ import {
   QuantityWithError,
   RightAscension,
   Stack,
+  type SkySource,
 } from "@leda/lib/ui";
 import { PgcLookupInput, resolvePgcQuery } from "../components/PgcLookupInput";
 import {
@@ -45,11 +46,12 @@ import {
 } from "../components/ui";
 import { useDataFetching } from "@leda/lib/hooks";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
-
-interface EquatorialPosition {
-  ra: number;
-  dec: number;
-}
+import {
+  CANDIDATE_SKY_COLOR,
+  RECORD_SKY_COLOR,
+  crossmatchSkyView,
+  type EquatorialPosition,
+} from "./recordCrossmatchSky";
 
 function createDescription(
   velocity?: { v: number; e_v: number } | null,
@@ -116,25 +118,34 @@ function sortCandidatesByDistance(
 function convertCandidatesToAdditionalSources(
   candidates: PgcObject[],
   record: ApiRecord,
-) {
+): SkySource[] {
   const candidateSources = candidates
     .filter((candidate) => candidate.catalogs.coordinates?.equatorial)
-    .map((candidate) => ({
-      ra: candidate.catalogs.coordinates!.equatorial.ra,
-      dec: candidate.catalogs.coordinates!.equatorial.dec,
-      label: getCandidateLabel(candidate),
-      description: createDescription(
+    .map((candidate) => {
+      const description = createDescription(
         candidate.catalogs.corrected_cz?.heliocentric,
         candidate.catalogs.redshift,
-      ),
-    }));
+      );
+      return {
+        ra: candidate.catalogs.coordinates!.equatorial.ra,
+        dec: candidate.catalogs.coordinates!.equatorial.dec,
+        label: getCandidateLabel(candidate),
+        id: candidate.pgc,
+        color: CANDIDATE_SKY_COLOR,
+        description: description || "candidate",
+      };
+    });
 
   const icrs = record.catalogs.icrs;
-  const mainRecordSource = icrs
+  const mainRecordSource: SkySource | null = icrs
     ? {
         ra: icrs.ra,
         dec: icrs.dec,
         label: record.catalogs.designation?.name || `Record ${record.id}`,
+        id: record.id,
+        color: RECORD_SKY_COLOR,
+        marker: "square",
+        description: "record",
       }
     : null;
 
@@ -413,6 +424,9 @@ function RecordCrossmatchDetails({
     candidates,
     record,
   );
+  const skyView = crossmatchSkyView(
+    candidateSources.map((source) => ({ ra: source.ra, dec: source.dec })),
+  );
   const triageBadgeType: BadgeType =
     triageStatus === "resolved" ? "success" : "warning";
   const triageBadgeLabel = getResource(
@@ -513,7 +527,7 @@ function RecordCrossmatchDetails({
 
   return (
     <Grid columns={{ base: 1, lg: 6 }}>
-      {icrs ? (
+      {icrs && skyView ? (
         <Grid.Item span={{ lg: 2 }}>
           <Card
             title="Sky view"
@@ -521,9 +535,9 @@ function RecordCrossmatchDetails({
             className="@container lg:flex lg:h-full lg:min-h-0 lg:flex-col"
           >
             <SkyViewer
-              ra={icrs.ra}
-              dec={icrs.dec}
-              fov={0.02}
+              ra={skyView.ra}
+              dec={skyView.dec}
+              fov={skyView.fov}
               className="w-full aspect-square lg:aspect-auto lg:min-h-[100cqw] lg:flex-1"
               additionalSources={candidateSources}
             />
