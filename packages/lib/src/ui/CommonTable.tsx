@@ -116,12 +116,6 @@ export function CommonTable({
     hiddenSlugs(columns, defaultVisibleColumns),
   );
   const [selected, setSelected] = useState<Set<number>>(() => new Set());
-  const [dataEpoch, setDataEpoch] = useState(0);
-  const [prevData, setPrevData] = useState(data);
-  if (data !== prevData) {
-    setPrevData(data);
-    setDataEpoch((epoch) => epoch + 1);
-  }
   const hidden = controlled
     ? hiddenSlugs(columns, visibleColumnsProp)
     : hiddenState;
@@ -311,7 +305,7 @@ export function CommonTable({
               </tr>
             </thead>
 
-            <tbody key={dataEpoch} className="[&>tr:last-child>td]:border-b-0">
+            <tbody className="[&>tr:last-child>td]:border-b-0">
               {data.map((row, rowIndex) => (
                 <tr
                   key={rowIndex}

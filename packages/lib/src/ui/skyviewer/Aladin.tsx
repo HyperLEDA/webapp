@@ -25,6 +25,16 @@ function hipsSurveyUrl(surveyPath: string): string {
   return new URL(surveyPath, window.location.origin).href;
 }
 
+function fetchInputUrl(input: RequestInfo | URL): string {
+  if (input instanceof Request) {
+    return input.url;
+  }
+  if (input instanceof URL) {
+    return input.href;
+  }
+  return input;
+}
+
 function suppressAladinLogger(): void {
   if (aladinLoggerSuppressed) {
     return;
@@ -32,7 +42,7 @@ function suppressAladinLogger(): void {
   aladinLoggerSuppressed = true;
   const originalFetch = window.fetch.bind(window);
   window.fetch = (input, init) => {
-    const url = new Request(input).url;
+    const url = fetchInputUrl(input);
     if (url.includes(ALADIN_LOGGER_PATH) || url.endsWith("/aladin/log")) {
       return Promise.resolve(new Response(null, { status: 204 }));
     }
