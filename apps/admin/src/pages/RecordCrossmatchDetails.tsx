@@ -44,6 +44,12 @@ import {
 } from "../components/ui";
 import { useDataFetching } from "@leda/lib/hooks";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
+import {
+  candidateDistanceArcsec,
+  compareCandidatesByDistance,
+  formatDistanceSuffix,
+  type EquatorialPosition,
+} from "./candidateDistance";
 
 function createDescription(
   velocity?: { v: number; e_v: number } | null,
@@ -64,6 +70,34 @@ function createDescription(
 
 function getCandidateLabel(candidate: PgcObject): string {
   return candidate.catalogs.designation?.name ?? `PGC ${candidate.pgc}`;
+}
+
+function candidateObjectDistance(
+  recordPosition: EquatorialPosition | null | undefined,
+  candidate: PgcObject,
+): number | null {
+  return candidateDistanceArcsec(
+    recordPosition,
+    candidate.catalogs.coordinates?.equatorial,
+  );
+}
+
+function sortCandidatesByDistance(
+  candidates: PgcObject[],
+  recordPosition: EquatorialPosition | null | undefined,
+): PgcObject[] {
+  return [...candidates].sort((left, right) =>
+    compareCandidatesByDistance(
+      {
+        pgc: left.pgc,
+        distanceArcsec: candidateObjectDistance(recordPosition, left),
+      },
+      {
+        pgc: right.pgc,
+        distanceArcsec: candidateObjectDistance(recordPosition, right),
+      },
+    ),
+  );
 }
 
 function convertCandidatesToAdditionalSources(
@@ -102,6 +136,7 @@ interface ResolutionSelectorProps {
   matchedPgc: number | null;
   markedNew: boolean;
   candidates: PgcObject[];
+  recordPosition: EquatorialPosition | null | undefined;
   schema: BackendSchema;
   showResolveControls: boolean;
   resolving: ResolutionChoice | null;
@@ -116,6 +151,7 @@ function ResolutionSelector({
   matchedPgc,
   markedNew,
   candidates,
+  recordPosition,
   schema,
   showResolveControls,
   resolving,
@@ -164,6 +200,9 @@ function ResolutionSelector({
         name={
           <Link href={objectLink.href} external={objectLink.external}>
             {getCandidateLabel(candidate)}
+            {formatDistanceSuffix(
+              candidateObjectDistance(recordPosition, candidate),
+            )}
           </Link>
         }
       />
@@ -550,6 +589,7 @@ function RecordCrossmatchDetails({
                 triageStatus !== "unprocessed" && candidates.length === 0
               }
               candidates={candidates}
+              recordPosition={icrs}
               schema={schema}
               showResolveControls={canResolve}
               resolving={resolving}
@@ -668,8 +708,9 @@ async function fetcher(
     const byPgc = new Map(
       objects.data.data.objects.map((object) => [object.pgc, object]),
     );
-    candidates = candidatePgcs.map(
-      (pgc) => byPgc.get(pgc) ?? { pgc, catalogs: {} },
+    candidates = sortCandidatesByDistance(
+      candidatePgcs.map((pgc) => byPgc.get(pgc) ?? { pgc, catalogs: {} }),
+      record.catalogs.icrs,
     );
   }
 
