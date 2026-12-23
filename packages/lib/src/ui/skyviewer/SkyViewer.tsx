@@ -6,6 +6,8 @@ import {
   type SkyViewFrame,
 } from "./Aladin";
 
+export type SkySourceMarker = "circle" | "square";
+
 export type SkySource = {
   ra: number;
   dec: number;
@@ -13,6 +15,8 @@ export type SkySource = {
   id?: string | number;
   description?: string;
   color?: string;
+  marker?: SkySourceMarker;
+  size?: number;
 };
 
 export type SkyEllipse = {
