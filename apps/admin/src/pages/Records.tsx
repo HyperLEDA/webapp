@@ -1,6 +1,7 @@
 import { ReactElement, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { MdMyLocation } from "react-icons/md";
+import { angularDistanceDeg } from "@leda/lib/astronomy";
 import { querySimple } from "@leda/lib/clients/backend";
 import { backendClient } from "@leda/lib/clients";
 import { assignRecordPgcs, getRecords } from "../clients/admin";
@@ -13,12 +14,6 @@ import type {
 } from "../clients/admin";
 import { adminClient } from "../clients";
 import { adminTableUrl, publicObjectUrl } from "../origins";
-import {
-  candidateDistanceArcsec,
-  compareCandidatesByDistance,
-  formatDistanceSuffix,
-  type EquatorialPosition,
-} from "./candidateDistance";
 import { getResource } from "../resources";
 import {
   Button,
@@ -256,6 +251,11 @@ function getCandidatePgcs(record: ApiRecord): number[] {
   return [recordPgc, ...fromCandidates];
 }
 
+interface EquatorialPosition {
+  ra: number;
+  dec: number;
+}
+
 interface DisplayCandidate {
   pgc: number;
   distanceArcsec: number | null;
@@ -265,15 +265,38 @@ function getDisplayCandidates(
   record: ApiRecord,
   candidateCoords: ReadonlyMap<number, EquatorialPosition>,
 ): DisplayCandidate[] {
+  const recordIcrs = record.catalogs.icrs;
   return getCandidatePgcs(record)
-    .map((pgc) => ({
-      pgc,
-      distanceArcsec: candidateDistanceArcsec(
-        record.catalogs.icrs,
-        candidateCoords.get(pgc),
-      ),
-    }))
-    .sort(compareCandidatesByDistance);
+    .map((pgc) => {
+      const candidatePos = candidateCoords.get(pgc);
+      return {
+        pgc,
+        distanceArcsec:
+          recordIcrs && candidatePos
+            ? angularDistanceDeg(
+                recordIcrs.ra,
+                recordIcrs.dec,
+                candidatePos.ra,
+                candidatePos.dec,
+              ) * 3600
+            : null,
+      };
+    })
+    .sort((left, right) => {
+      if (left.distanceArcsec === null && right.distanceArcsec === null) {
+        return left.pgc - right.pgc;
+      }
+      if (left.distanceArcsec === null) {
+        return 1;
+      }
+      if (right.distanceArcsec === null) {
+        return -1;
+      }
+      if (left.distanceArcsec !== right.distanceArcsec) {
+        return left.distanceArcsec - right.distanceArcsec;
+      }
+      return left.pgc - right.pgc;
+    });
 }
 
 function uniqueCandidatePgcs(records: ApiRecord[]): number[] {
@@ -300,7 +323,9 @@ function renderCandidates(
             external={objectLink.external}
           >
             {candidate.pgc}
-            {formatDistanceSuffix(candidate.distanceArcsec)}
+            {candidate.distanceArcsec !== null
+              ? ` (${candidate.distanceArcsec.toFixed(1)}″)`
+              : null}
           </Badge>
         );
       })}

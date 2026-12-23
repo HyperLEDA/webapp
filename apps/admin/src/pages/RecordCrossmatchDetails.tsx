@@ -2,6 +2,7 @@ import { ReactElement, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import classNames from "classnames";
 import { MdAdd, MdClose } from "react-icons/md";
+import { angularDistanceDeg } from "@leda/lib/astronomy";
 import { querySimple } from "@leda/lib/clients/backend";
 import type {
   PgcObject,
@@ -44,12 +45,11 @@ import {
 } from "../components/ui";
 import { useDataFetching } from "@leda/lib/hooks";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
-import {
-  candidateDistanceArcsec,
-  compareCandidatesByDistance,
-  formatDistanceSuffix,
-  type EquatorialPosition,
-} from "./candidateDistance";
+
+interface EquatorialPosition {
+  ra: number;
+  dec: number;
+}
 
 function createDescription(
   velocity?: { v: number; e_v: number } | null,
@@ -72,13 +72,21 @@ function getCandidateLabel(candidate: PgcObject): string {
   return candidate.catalogs.designation?.name ?? `PGC ${candidate.pgc}`;
 }
 
-function candidateObjectDistance(
+function candidateDistanceArcsec(
   recordPosition: EquatorialPosition | null | undefined,
   candidate: PgcObject,
 ): number | null {
-  return candidateDistanceArcsec(
-    recordPosition,
-    candidate.catalogs.coordinates?.equatorial,
+  const position = candidate.catalogs.coordinates?.equatorial;
+  if (!recordPosition || !position) {
+    return null;
+  }
+  return (
+    angularDistanceDeg(
+      recordPosition.ra,
+      recordPosition.dec,
+      position.ra,
+      position.dec,
+    ) * 3600
   );
 }
 
@@ -86,18 +94,23 @@ function sortCandidatesByDistance(
   candidates: PgcObject[],
   recordPosition: EquatorialPosition | null | undefined,
 ): PgcObject[] {
-  return [...candidates].sort((left, right) =>
-    compareCandidatesByDistance(
-      {
-        pgc: left.pgc,
-        distanceArcsec: candidateObjectDistance(recordPosition, left),
-      },
-      {
-        pgc: right.pgc,
-        distanceArcsec: candidateObjectDistance(recordPosition, right),
-      },
-    ),
-  );
+  return [...candidates].sort((left, right) => {
+    const leftDistance = candidateDistanceArcsec(recordPosition, left);
+    const rightDistance = candidateDistanceArcsec(recordPosition, right);
+    if (leftDistance === null && rightDistance === null) {
+      return left.pgc - right.pgc;
+    }
+    if (leftDistance === null) {
+      return 1;
+    }
+    if (rightDistance === null) {
+      return -1;
+    }
+    if (leftDistance !== rightDistance) {
+      return leftDistance - rightDistance;
+    }
+    return left.pgc - right.pgc;
+  });
 }
 
 function convertCandidatesToAdditionalSources(
@@ -192,6 +205,7 @@ function ResolutionSelector({
 
   function renderCandidateSummary(candidate: PgcObject): ReactElement {
     const objectLink = publicObjectUrl(candidate.pgc);
+    const distanceArcsec = candidateDistanceArcsec(recordPosition, candidate);
     return (
       <ObjectSummary
         catalogs={candidate.catalogs}
@@ -200,9 +214,9 @@ function ResolutionSelector({
         name={
           <Link href={objectLink.href} external={objectLink.external}>
             {getCandidateLabel(candidate)}
-            {formatDistanceSuffix(
-              candidateObjectDistance(recordPosition, candidate),
-            )}
+            {distanceArcsec !== null
+              ? ` (${distanceArcsec.toFixed(1)}″)`
+              : null}
           </Link>
         }
       />
