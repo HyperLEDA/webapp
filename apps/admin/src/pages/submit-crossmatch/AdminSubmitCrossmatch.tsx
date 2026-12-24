@@ -1,11 +1,11 @@
 import { ReactElement, useEffect, useRef, useState } from "react";
 import { MdPlayArrow, MdVisibility } from "react-icons/md";
 import {
-  previewSubmitCrossmatch,
   startSubmitCrossmatch,
   type PreviewSubmitCrossmatchRow,
 } from "../../clients/admin";
-import { adminClient } from "../../clients";
+import { previewSubmitCrossmatch } from "../../clients/tasks";
+import { adminClient, tasksClient } from "../../clients";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import {
   Button,
@@ -228,7 +228,7 @@ export function AdminSubmitCrossmatchPage(): ReactElement {
 
     try {
       const response = await previewSubmitCrossmatch({
-        client: adminClient,
+        client: tasksClient,
         body: {
           ...selectionBody(current),
           sample_size: current.batchSize,
