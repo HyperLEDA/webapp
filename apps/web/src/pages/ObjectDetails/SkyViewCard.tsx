@@ -146,47 +146,48 @@ function NeighborPopup({
   const velocity = object.catalogs.corrected_cz?.heliocentric;
 
   return (
-    <>
-      <div className="leda-popup-header">
-        <a className="leda-popup-name" href={`/object/${object.pgc}`}>
+    <div className="leda-popup-fields">
+      <div className="leda-popup-field">
+        <span className="leda-popup-label">Name</span>
+        <a
+          className="leda-popup-value leda-popup-link"
+          href={`/object/${object.pgc}`}
+        >
           {name}
         </a>
-        <span className="leda-popup-nature">{nature}</span>
       </div>
-      <div className="leda-popup-grid">
-        <div className="leda-popup-field">
-          <span className="leda-popup-label">PGC</span>
-          <span className="leda-popup-value">{object.pgc}</span>
-        </div>
-        <div className="leda-popup-field">
-          <span className="leda-popup-label">Nature</span>
-          <span className="leda-popup-value">{nature}</span>
-        </div>
-        {currentCoordinates && coordinates ? (
-          <div className="leda-popup-field">
-            <span className="leda-popup-label">Separation</span>
-            <span className="leda-popup-value">
-              {formatAngularSeparation(
-                angularDistanceDeg(
-                  currentCoordinates.ra,
-                  currentCoordinates.dec,
-                  coordinates.ra,
-                  coordinates.dec,
-                ),
-              )}
-            </span>
-          </div>
-        ) : null}
-        {velocity !== undefined ? (
-          <div className="leda-popup-field">
-            <span className="leda-popup-label">V_hel</span>
-            <span className="leda-popup-value">
-              {velocity.v.toFixed(0)} {schema.units.corrected_cz.heliocentric.v}
-            </span>
-          </div>
-        ) : null}
+      <div className="leda-popup-field">
+        <span className="leda-popup-label">PGC</span>
+        <span className="leda-popup-value">{object.pgc}</span>
       </div>
-    </>
+      <div className="leda-popup-field">
+        <span className="leda-popup-label">Nature</span>
+        <span className="leda-popup-value">{nature}</span>
+      </div>
+      {currentCoordinates && coordinates ? (
+        <div className="leda-popup-field">
+          <span className="leda-popup-label">Separation</span>
+          <span className="leda-popup-value">
+            {formatAngularSeparation(
+              angularDistanceDeg(
+                currentCoordinates.ra,
+                currentCoordinates.dec,
+                coordinates.ra,
+                coordinates.dec,
+              ),
+            )}
+          </span>
+        </div>
+      ) : null}
+      {velocity !== undefined ? (
+        <div className="leda-popup-field">
+          <span className="leda-popup-label">V_hel</span>
+          <span className="leda-popup-value">
+            {velocity.v.toFixed(0)} {schema.units.corrected_cz.heliocentric.v}
+          </span>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
