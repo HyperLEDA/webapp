@@ -279,7 +279,7 @@ export type SkyViewFrame = {
 interface AladinViewerProps {
   ra: number;
   dec: number;
-  fov?: number;
+  fov: number;
   survey?: string;
   className?: string;
   additionalSources?: AdditionalSource[];
@@ -291,7 +291,7 @@ interface AladinViewerProps {
 }
 
 export type AladinViewerHandle = {
-  locate: (ra: number, dec: number, fov?: number) => void;
+  locate: (ra: number, dec: number, fov: number) => void;
 };
 
 type AladinPopup = {
@@ -362,7 +362,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     {
       ra,
       dec,
-      fov = 0.5,
+      fov,
       survey = DEFAULT_ALADIN_SURVEY,
       className = "w-full h-96",
       additionalSources,
@@ -477,7 +477,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     }
 
     useImperativeHandle(ref, () => ({
-      locate(targetRa: number, targetDec: number, targetFov = 0.5) {
+      locate(targetRa: number, targetDec: number, targetFov: number) {
         containerRef.current?.scrollIntoView({
           behavior: "smooth",
           block: "start",

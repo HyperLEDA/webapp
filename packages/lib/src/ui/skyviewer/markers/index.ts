@@ -1,13 +1,10 @@
 import * as circle from "./circle";
 import * as cluster from "./cluster";
-import * as error from "./error";
 import * as galaxy from "./galaxy";
 import * as ism from "./ism";
-import * as source from "./source";
 import * as star from "./star";
 
-export type SkyMarkerKind =
-  "circle" | "star" | "galaxy" | "cluster" | "ism" | "source" | "error";
+export type SkyMarkerKind = "circle" | "star" | "galaxy" | "cluster" | "ism";
 
 export function drawMarker(
   ctx: CanvasRenderingContext2D,
@@ -29,12 +26,6 @@ export function drawMarker(
       return;
     case "ism":
       ism.draw(ctx, x, y, size, color);
-      return;
-    case "source":
-      source.draw(ctx, x, y, size, color);
-      return;
-    case "error":
-      error.draw(ctx, x, y, size, color);
       return;
     case "circle":
     case undefined:

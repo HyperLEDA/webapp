@@ -31,10 +31,10 @@ export type SkyEllipse = {
 
 export type { SkyViewFrame };
 
-export type SkyViewerProps = {
+type SkyViewerProps = {
   ra: number;
   dec: number;
-  fov?: number;
+  fov: number;
   className?: string;
   additionalSources?: SkySource[];
   ellipses?: SkyEllipse[];
