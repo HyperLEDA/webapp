@@ -5,9 +5,9 @@ import {
   type AladinViewerHandle,
   type SkyViewFrame,
 } from "./Aladin";
+import type { SkyMarkerKind } from "./markers";
 
-export type SkyMarkerKind =
-  "circle" | "star" | "galaxy" | "cluster" | "ism" | "source" | "error";
+export type { SkyMarkerKind };
 
 export type SkySource = {
   ra: number;
