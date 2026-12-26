@@ -27,6 +27,7 @@ import {
   ErrorPage,
   Field,
   Grid,
+  BibliographyRef,
   Hint,
   Link,
   Loading,
@@ -88,13 +89,9 @@ function selectAllColumnsFromRawdataTable(
 }
 
 function renderBibliography(bib: Bibliography): ReactElement {
-  const targetLink = `https://scixplorer.org/abs/${bib.bibcode}/abstract`;
-
   return (
     <div className="flex items-center gap-2">
-      <Link href={targetLink} external>
-        {bib.bibcode}
-      </Link>
+      <BibliographyRef code={bib.bibcode} />
       <Hint
         hintContent={
           <span>

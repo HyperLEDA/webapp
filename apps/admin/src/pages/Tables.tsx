@@ -11,6 +11,7 @@ import type {
 } from "../clients/admin";
 import { adminClient } from "../clients";
 import {
+  BibliographyRef,
   Button,
   Card,
   CardAction,
@@ -29,7 +30,6 @@ import {
 } from "../components/ui/filters";
 import { useDataFetching } from "@leda/lib/hooks";
 import { formatApiError } from "@leda/lib/tap";
-import { getSourceLink } from "@leda/lib/astronomy";
 
 const TABLE_STATUS_OPTIONS: { value: TableStatus; label: string }[] = [
   { value: "initiated", label: "Initiated" },
@@ -185,13 +185,7 @@ function TableListCard({ table }: { table: TableListItem }): ReactElement {
         <span className="font-mono break-all">{table.name}</span>
       </Field>
       <Field label="Source paper">
-        {table.bibcode ? (
-          <Link href={getSourceLink(table.bibcode)} external>
-            {table.bibcode}
-          </Link>
-        ) : (
-          "—"
-        )}
+        {table.bibcode ? <BibliographyRef code={table.bibcode} /> : "—"}
       </Field>
       <Field label="Number of records">{table.num_entries}</Field>
       <Field label="Number of columns">{table.num_fields}</Field>

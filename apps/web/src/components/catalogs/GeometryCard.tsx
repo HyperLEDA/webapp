@@ -2,7 +2,7 @@ import { ReactElement, ReactNode } from "react";
 import { Catalogs, Geometry } from "@leda/lib/clients/backend";
 import { Quantity } from "@leda/lib/ui";
 import {
-  bibcodeMarkdownSelect,
+  bibcodeSelect,
   CatalogCard,
   CatalogNoData,
   Field,
@@ -21,7 +21,7 @@ function geometrySqlQuery(pgc: number): string {
 , e.pa
 , e.e_pa
 , e.isophote
-, ${bibcodeMarkdownSelect()}
+, ${bibcodeSelect()}
 FROM photometry.ellipse AS e
   JOIN layer0.records AS r ON e.record_id = r.id
   JOIN layer0.tables AS t ON r.table_id = t.id

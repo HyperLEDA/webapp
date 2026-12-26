@@ -10,6 +10,7 @@ import {
   Stack,
   type InputSuggestion,
 } from "@leda/lib/ui";
+import { isBibcode } from "@leda/lib/astronomy";
 import { formatApiError, formatCaughtError } from "@leda/lib/tap";
 
 import {
@@ -49,7 +50,6 @@ import {
 } from "../upload/vizier/parser";
 
 const SEARCH_DEBOUNCE_MS = 300;
-const BIBCODE_PATTERN = /^([0-9]{4}[A-Za-z0-9&.]{5}[A-Za-z0-9.]{9}[A-Z.])$/;
 
 const TABLE_TYPES: { value: DataType; label: string }[] = [
   { value: "regular", label: "Regular" },
@@ -242,9 +242,7 @@ export function TableUploadPage(): ReactElement {
         : fileTypeId === "fits";
   const bibcodeValue = values.bibcode.trim();
   const bibcodeError =
-    bibcodeValue !== "" && !BIBCODE_PATTERN.test(bibcodeValue)
-      ? "Invalid bibcode"
-      : null;
+    bibcodeValue !== "" && !isBibcode(bibcodeValue) ? "Invalid bibcode" : null;
   const canSubmit =
     sourceReady &&
     typeReady &&

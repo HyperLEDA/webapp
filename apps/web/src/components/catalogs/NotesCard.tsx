@@ -1,7 +1,7 @@
 import { ReactElement } from "react";
 import { Catalogs, NoteEntry } from "@leda/lib/clients/backend";
-import { Hint, Link } from "@leda/lib/ui";
-import { CatalogCard, Field, getSourceLink } from "./CatalogCard";
+import { BibliographyRef, Hint } from "@leda/lib/ui";
+import { CatalogCard, Field } from "./CatalogCard";
 
 function renderNoteSourceHint(note: NoteEntry): string {
   const source = note.source;
@@ -27,9 +27,7 @@ export function NotesCard({
           key={`${note.source.bibcode}-${i}`}
           label={
             <Hint hintContent={renderNoteSourceHint(note)} trigger="child">
-              <Link href={getSourceLink(note.source.bibcode)} external>
-                {note.source.bibcode}
-              </Link>
+              <BibliographyRef code={note.source.bibcode} />
             </Hint>
           }
         >
