@@ -1,5 +1,7 @@
 ## Development
 
+If you need to check the interface with browser use, make sure to start local backend if it isn't already started, otherwise most pages will error out.
+
 ### Running checks
 
 To check the code against static checks, run:
