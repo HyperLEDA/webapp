@@ -240,7 +240,7 @@ function drawSourceWithLabel(
 interface AdditionalSource {
   ra: number;
   dec: number;
-  label: string;
+  label?: string;
   description?: ReactNode;
   marker?: SkyMarkerKind;
 }
@@ -248,7 +248,7 @@ interface AdditionalSource {
 interface RenderedAdditionalSource {
   ra: number;
   dec: number;
-  label: string;
+  label?: string;
   description?: string;
   marker?: SkyMarkerKind;
 }

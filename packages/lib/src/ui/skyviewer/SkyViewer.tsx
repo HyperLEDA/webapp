@@ -12,7 +12,7 @@ export type { SkyMarkerKind };
 export type SkySource = {
   ra: number;
   dec: number;
-  label: string;
+  label?: string;
   description?: ReactNode;
   marker?: SkyMarkerKind;
 };

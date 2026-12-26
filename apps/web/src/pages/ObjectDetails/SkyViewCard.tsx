@@ -253,8 +253,6 @@ export function SkyViewCard({
             {
               ra: neighborCoordinates.equatorial.ra,
               dec: neighborCoordinates.equatorial.dec,
-              label:
-                neighbor.catalogs.designation?.name || `PGC ${neighbor.pgc}`,
               marker:
                 nature !== undefined && nature in NATURE_MARKERS
                   ? // SAFETY: `in` already confirmed nature is a NATURE_MARKERS key.
