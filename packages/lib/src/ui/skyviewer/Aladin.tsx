@@ -704,9 +704,9 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
             }
             return;
           }
-          const title = object.data?.popupTitle ?? object.data?.name;
-          const content = object.data?.popupDesc;
-          if (title && content) {
+          const title = object.data?.popupTitle;
+          const content = object.data?.popupDesc ?? "";
+          if (title) {
             openPopupRef.current = {
               id,
               ra: object.ra,
@@ -805,9 +805,10 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
           color: source.color ?? ADDITIONAL_OBJECTS_COLOR,
           marker: source.marker,
         };
-        if (source.description) {
-          data.popupTitle = source.popupTitle ?? source.label;
-          data.popupDesc = source.description;
+        if (source.description || source.popupTitle) {
+          data.popupTitle =
+            source.popupTitle ?? source.description ?? source.label;
+          data.popupDesc = source.popupTitle ? (source.description ?? "") : "";
         }
         const catalogSource = aladinApi.source(source.ra, source.dec, data);
         catalog.addSources(catalogSource);
