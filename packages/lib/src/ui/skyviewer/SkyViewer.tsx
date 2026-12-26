@@ -1,18 +1,20 @@
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 
 import {
   AladinViewer,
   type AladinViewerHandle,
   type SkyViewFrame,
 } from "./Aladin";
+import type { SkyMarkerKind } from "./markers";
+
+export type { SkyMarkerKind };
 
 export type SkySource = {
   ra: number;
   dec: number;
-  label: string;
-  id?: string | number;
-  description?: string;
-  color?: string;
+  label?: string;
+  description?: ReactNode;
+  marker?: SkyMarkerKind;
 };
 
 export type SkyEllipse = {
@@ -20,23 +22,20 @@ export type SkyEllipse = {
   dec: number;
   aDeg: number;
   bDeg: number;
-  paDeg?: number;
+  paDeg: number;
   color?: string;
   label?: string;
 };
 
 export type { SkyViewFrame };
 
-export type SkyViewerProps = {
+type SkyViewerProps = {
   ra: number;
   dec: number;
-  fov?: number;
+  fov: number;
   className?: string;
   additionalSources?: SkySource[];
   ellipses?: SkyEllipse[];
-  legend?: boolean;
-  showSourceLabels?: boolean;
-  onSourceClick?: (id: string | number) => void;
   onViewChange?: (view: SkyViewFrame) => void;
 };
 

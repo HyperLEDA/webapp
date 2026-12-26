@@ -533,13 +533,14 @@ function RecordCrossmatchDetails({
             variant="block"
             className="@container lg:flex lg:h-full lg:min-h-0 lg:flex-col"
           >
-            <SkyViewer
-              ra={icrs.ra}
-              dec={icrs.dec}
-              fov={0.02}
-              className="w-full aspect-square lg:aspect-auto lg:min-h-[100cqw] lg:flex-1"
-              additionalSources={candidateSources}
-            />
+            <div className="aspect-square w-full min-h-0 lg:aspect-auto lg:min-h-[100cqw] lg:flex-1">
+              <SkyViewer
+                ra={icrs.ra}
+                dec={icrs.dec}
+                fov={0.02}
+                additionalSources={candidateSources}
+              />
+            </div>
           </Card>
         </Grid.Item>
       ) : null}

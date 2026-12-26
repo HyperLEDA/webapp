@@ -1,0 +1,1 @@
+export { ObjectDetailsPage } from "./ObjectDetails";

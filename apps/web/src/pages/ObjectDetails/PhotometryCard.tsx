@@ -7,7 +7,11 @@ import {
   magsysGroupFromMeasurements,
   photometryFilterVlines,
 } from "../../lib/astronomy/photometryFilters";
-import { createPlot, PlotView, readPlotCssToken } from "../core/Plot";
+import {
+  createPlot,
+  PlotView,
+  readPlotCssToken,
+} from "../../components/core/Plot";
 import { bibcodeSelect, CatalogCard, CatalogNoData } from "./CatalogCard";
 
 function photometrySqlQuery(pgc: number): string {

@@ -13,7 +13,7 @@ const SearchResultsPage = lazy(() =>
   })),
 );
 const ObjectDetailsPage = lazy(() =>
-  import("./pages/ObjectDetails").then((m) => ({
+  import("./pages/ObjectDetails/index").then((m) => ({
     default: m.ObjectDetailsPage,
   })),
 );
