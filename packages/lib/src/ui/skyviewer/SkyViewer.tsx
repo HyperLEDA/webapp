@@ -15,7 +15,6 @@ export type SkySource = {
   label: string;
   id?: string | number;
   description?: ReactNode;
-  color?: string;
   marker?: SkyMarkerKind;
 };
 
@@ -38,8 +37,6 @@ type SkyViewerProps = {
   className?: string;
   additionalSources?: SkySource[];
   ellipses?: SkyEllipse[];
-  legend?: boolean;
-  showSourceLabels?: boolean;
   onSourceClick?: (id: string | number) => void;
   onViewChange?: (view: SkyViewFrame) => void;
 };

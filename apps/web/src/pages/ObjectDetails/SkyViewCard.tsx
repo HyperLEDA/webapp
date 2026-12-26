@@ -23,7 +23,6 @@ const FOV_AXIS_PADDING = 1.5;
 const D25_ELLIPSE_COLOR = "#38bdf8";
 const EFFECTIVE_ELLIPSE_COLOR = "#f59e0b";
 const NEIGHBOR_PAGE_SIZE = 20;
-const NEIGHBOR_SOURCE_COLOR = "#84cc16";
 
 const NATURE_MARKERS = {
   "*": "star",
@@ -257,7 +256,6 @@ export function SkyViewCard({
               label:
                 neighbor.catalogs.designation?.name || `PGC ${neighbor.pgc}`,
               id: neighbor.pgc,
-              color: NEIGHBOR_SOURCE_COLOR,
               marker:
                 nature !== undefined && nature in NATURE_MARKERS
                   ? // SAFETY: `in` already confirmed nature is a NATURE_MARKERS key.
@@ -293,8 +291,6 @@ export function SkyViewCard({
             dec={dec}
             fov={fov}
             ellipses={ellipses}
-            legend
-            showSourceLabels={false}
             additionalSources={neighbors}
             onViewChange={handleViewChange}
           />

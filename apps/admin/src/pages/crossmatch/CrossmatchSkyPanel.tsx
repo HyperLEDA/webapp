@@ -2,8 +2,6 @@ import { ReactElement, useEffect, useMemo, useState } from "react";
 import { SkyViewer, type SkyEllipse, type SkySource } from "@leda/lib/ui";
 import type { PreviewSkyRow } from "./outcome";
 
-const RECORD_COLOR = "#38bdf8";
-const NEIGHBOR_COLOR = "#94a3b8";
 const SEARCH_RADIUS_COLOR = "#38bdf8";
 
 function sourcesForRow(row: PreviewSkyRow): SkySource[] {
@@ -18,7 +16,7 @@ function sourcesForRow(row: PreviewSkyRow): SkySource[] {
           dec: row.dec,
           label: designation || row.record_id,
           id: row.record_id,
-          color: RECORD_COLOR,
+          marker: "star",
           description: "record",
         }
       : null;
@@ -38,7 +36,6 @@ function sourcesForRow(row: PreviewSkyRow): SkySource[] {
         dec: neighbor.dec,
         label: neighbor.design?.trim() || `PGC ${neighbor.pgc}`,
         id: neighbor.pgc,
-        color: NEIGHBOR_COLOR,
         description:
           neighbor.distance_arcsec === null ||
           neighbor.distance_arcsec === undefined
@@ -126,6 +123,7 @@ export function CrossmatchSkyPanel({
         aDeg: radiusDeg,
         bDeg: radiusDeg,
         color: SEARCH_RADIUS_COLOR,
+        label: "Search radius",
       },
     ];
   }, [radiusArcsec, selected, showSearchRadius]);

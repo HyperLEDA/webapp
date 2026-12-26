@@ -202,7 +202,6 @@ type AladinSourceData = {
   marker?: SkyMarkerKind;
   popupTitle?: string;
   popupDesc?: string;
-  useMarkerDefaultIcon?: boolean;
 };
 
 type AladinCanvasSource = {
@@ -245,7 +244,6 @@ interface AdditionalSource {
   label: string;
   id?: string | number;
   description?: ReactNode;
-  color?: string;
   marker?: SkyMarkerKind;
 }
 
@@ -255,7 +253,6 @@ interface RenderedAdditionalSource {
   label: string;
   id?: string | number;
   description?: string;
-  color?: string;
   marker?: SkyMarkerKind;
 }
 
@@ -280,12 +277,9 @@ interface AladinViewerProps {
   ra: number;
   dec: number;
   fov: number;
-  survey?: string;
   className?: string;
   additionalSources?: AdditionalSource[];
   ellipses?: SkyEllipse[];
-  legend?: boolean;
-  showSourceLabels?: boolean;
   onSourceClick?: (id: string | number) => void;
   onViewChange?: (view: SkyViewFrame) => void;
 }
@@ -300,7 +294,6 @@ type AladinPopup = {
 };
 
 type AladinInstance = {
-  gotoObject: (target: string) => void;
   gotoRaDec: (ra: number, dec: number) => void;
   setFov: (fov: number) => void;
   getRaDec: () => [number, number];
@@ -363,12 +356,9 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       ra,
       dec,
       fov,
-      survey = DEFAULT_ALADIN_SURVEY,
       className,
       additionalSources,
       ellipses,
-      legend = false,
-      showSourceLabels = true,
       onSourceClick,
       onViewChange,
     },
@@ -387,7 +377,9 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     const propViewRef = useRef({ ra, dec, fov });
     const onSourceClickRef = useRef(onSourceClick);
     const onViewChangeRef = useRef(onViewChange);
-    const [selectedSurvey, setSelectedSurvey] = useState(survey);
+    const [selectedSurvey, setSelectedSurvey] = useState<string>(
+      DEFAULT_ALADIN_SURVEY,
+    );
     const [scriptReady, setScriptReady] = useState(() => Boolean(window.A));
     const [scriptError, setScriptError] = useState(false);
     const [hiddenLabels, setHiddenLabels] = useState<Set<string>>(
@@ -400,12 +392,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       })),
     );
     const ellipsesKey = JSON.stringify(ellipses ?? []);
-    const hasAdditionalObjects = (additionalSources?.length ?? 0) > 0;
-    const legendEntries = legend
-      ? skyLegendEntries(ellipses, {
-          additionalObjects: hasAdditionalObjects,
-        })
-      : [];
+    const legendEntries = skyLegendEntries(ellipses, additionalSources);
     const hiddenLabelsRef = useRef(hiddenLabels);
     hiddenLabelsRef.current = hiddenLabels;
 
@@ -438,32 +425,9 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       });
     }
 
-    function setAdditionalObjectsVisible(visible: boolean): void {
-      const catalog = sourceCatalogRef.current;
-      if (!catalog) {
-        return;
-      }
-      if (visible) {
-        catalog.show();
-      } else {
-        catalog.hide();
-      }
-    }
-
     function toggleLegendLabel(label: string): void {
       setHiddenLabels((prev) => {
         const next = new Set(prev);
-        if (label === ADDITIONAL_OBJECTS_LABEL) {
-          if (next.has(label)) {
-            next.delete(label);
-            setAdditionalObjectsVisible(true);
-          } else {
-            next.add(label);
-            setAdditionalObjectsVisible(false);
-          }
-          return next;
-        }
-
         const overlay = overlaysByLabelRef.current.get(label);
         if (next.has(label)) {
           next.delete(label);
@@ -497,10 +461,6 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     useEffect(() => {
       onViewChangeRef.current = onViewChange;
     }, [onViewChange]);
-
-    useEffect(() => {
-      setSelectedSurvey(survey);
-    }, [survey]);
 
     useEffect(() => {
       let cancelled = false;
@@ -590,9 +550,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         });
 
         const nameCatalog = aladinApi.catalog({
-          [ALADIN_MARKER_STYLE]: showSourceLabels
-            ? drawSourceWithLabel
-            : drawSourcePoint,
+          [ALADIN_MARKER_STYLE]: drawSourceWithLabel,
           color: "black",
           displayLabel: false,
           sourceSize: SOURCE_SIZE,
@@ -640,7 +598,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         openPopupRef.current = null;
         aladinRef.current = null;
       };
-    }, [scriptReady, selectedSurvey, ellipsesKey, showSourceLabels]);
+    }, [scriptReady, selectedSurvey, ellipsesKey]);
 
     useEffect(() => {
       const aladinApi = window.A;
@@ -657,10 +615,13 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         additionalSourcesKey,
       ) as RenderedAdditionalSource[];
       sources.forEach((source) => {
+        if (hiddenLabelsRef.current.has(ADDITIONAL_OBJECTS_LABEL)) {
+          return;
+        }
         const data: AladinSourceData = {
           name: source.label,
           id: source.id,
-          color: source.color ?? ADDITIONAL_OBJECTS_COLOR,
+          color: ADDITIONAL_OBJECTS_COLOR,
           marker: source.marker,
         };
         if (source.description) {
@@ -671,10 +632,6 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         catalog.addSources(catalogSource);
         catalogSourcesRef.current.push(catalogSource);
       });
-
-      setAdditionalObjectsVisible(
-        !hiddenLabelsRef.current.has(ADDITIONAL_OBJECTS_LABEL),
-      );
 
       const aladin = aladinRef.current;
       const openPopup = openPopupRef.current;
@@ -691,10 +648,10 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       }
     }, [
       additionalSourcesKey,
+      hiddenLabels,
       scriptReady,
       selectedSurvey,
       ellipsesKey,
-      showSourceLabels,
     ]);
 
     useEffect(() => {
@@ -751,7 +708,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         <SkyLegend
           entries={legendEntries}
           hiddenLabels={hiddenLabels}
-          onToggle={legend ? toggleLegendLabel : undefined}
+          onToggle={toggleLegendLabel}
         />
         {!scriptReady && !scriptError ? (
           <div className="min-h-0 w-full flex-1 border">
@@ -802,8 +759,6 @@ type AladinCatalogOptions = {
 interface AladinCatalog {
   addSources: (sources: AladinSource | AladinSource[]) => void;
   removeAll: () => void;
-  show: () => void;
-  hide: () => void;
 }
 
 interface AladinSource {
@@ -831,11 +786,6 @@ declare global {
       ) => AladinInstance;
       catalog: (options?: AladinCatalogOptions) => AladinCatalog;
       source: (
-        ra: number,
-        dec: number,
-        properties?: AladinSourceData,
-      ) => AladinSource;
-      marker: (
         ra: number,
         dec: number,
         properties?: AladinSourceData,
