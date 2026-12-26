@@ -15,7 +15,6 @@ export type SkySource = {
   label: string;
   id?: string | number;
   description?: string;
-  popupTitle?: string;
   color?: string;
   marker?: SkyMarkerKind;
 };

@@ -226,7 +226,6 @@ interface AdditionalSource {
   label: string;
   id?: string | number;
   description?: string;
-  popupTitle?: string;
   color?: string;
   marker?: SkyMarkerKind;
 }
@@ -295,7 +294,6 @@ type OpenSkyPopup = {
   id?: string | number;
   ra: number;
   dec: number;
-  title: string;
   content: string;
 };
 
@@ -530,17 +528,15 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
             }
             return;
           }
-          const title = object.data?.popupTitle;
           const content = object.data?.popupDesc ?? "";
-          if (title) {
+          if (content) {
             openPopupRef.current = {
               id,
               ra: object.ra,
               dec: object.dec,
-              title,
               content,
             };
-            aladin.showPopup(object.ra, object.dec, title, content);
+            aladin.showPopup(object.ra, object.dec, "", content);
             bindPopupToSource(aladin, object);
           }
         });
@@ -631,10 +627,9 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
           color: source.color ?? ADDITIONAL_OBJECTS_COLOR,
           marker: source.marker,
         };
-        if (source.description || source.popupTitle) {
-          data.popupTitle =
-            source.popupTitle ?? source.description ?? source.label;
-          data.popupDesc = source.popupTitle ? (source.description ?? "") : "";
+        if (source.description) {
+          data.popupTitle = "";
+          data.popupDesc = source.description;
         }
         const catalogSource = aladinApi.source(source.ra, source.dec, data);
         catalog.addSources(catalogSource);
@@ -655,12 +650,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         if (popupSource) {
           bindPopupToSource(aladin, popupSource);
         } else {
-          aladin.showPopup(
-            openPopup.ra,
-            openPopup.dec,
-            openPopup.title,
-            openPopup.content,
-          );
+          aladin.showPopup(openPopup.ra, openPopup.dec, "", openPopup.content);
         }
       }
     }, [
