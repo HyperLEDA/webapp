@@ -5,11 +5,13 @@ import {
   useImperativeHandle,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 
 import { Loading } from "../Loading";
 import "./aladin/styles.css";
 import { drawMarker, type SkyMarkerKind } from "./markers";
+import { skyPopupHtml } from "./popup";
 import {
   ADDITIONAL_OBJECTS_COLOR,
   ADDITIONAL_OBJECTS_LABEL,
@@ -225,6 +227,16 @@ interface AdditionalSource {
   dec: number;
   label: string;
   id?: string | number;
+  description?: ReactNode;
+  color?: string;
+  marker?: SkyMarkerKind;
+}
+
+interface RenderedAdditionalSource {
+  ra: number;
+  dec: number;
+  label: string;
+  id?: string | number;
   description?: string;
   color?: string;
   marker?: SkyMarkerKind;
@@ -364,7 +376,12 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     const [hiddenLabels, setHiddenLabels] = useState<Set<string>>(
       () => new Set(),
     );
-    const additionalSourcesKey = JSON.stringify(additionalSources ?? []);
+    const additionalSourcesKey = JSON.stringify(
+      (additionalSources ?? []).map((source) => ({
+        ...source,
+        description: skyPopupHtml(source.description),
+      })),
+    );
     const ellipsesKey = JSON.stringify(ellipses ?? []);
     const hasAdditionalObjects = (additionalSources?.length ?? 0) > 0;
     const legendEntries = legend
@@ -618,8 +635,10 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       catalog.removeAll();
       catalogSourcesRef.current = [];
 
-      // SAFETY: additionalSourcesKey is JSON.stringify of AdditionalSource[].
-      const sources = JSON.parse(additionalSourcesKey) as AdditionalSource[];
+      // SAFETY: additionalSourcesKey is JSON.stringify of rendered sources.
+      const sources = JSON.parse(
+        additionalSourcesKey,
+      ) as RenderedAdditionalSource[];
       sources.forEach((source) => {
         const data: AladinSourceData = {
           name: source.label,

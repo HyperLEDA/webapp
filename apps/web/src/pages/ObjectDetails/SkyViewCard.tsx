@@ -118,14 +118,6 @@ function halfDiagonalDeg(fovX: number, fovY: number): number {
   return 0.5 * Math.hypot(fovX, fovY);
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 function formatAngularSeparation(distanceDeg: number): string {
   const arcsec = distanceDeg * 3600;
   if (arcsec < 60) {
@@ -138,45 +130,64 @@ function formatAngularSeparation(distanceDeg: number): string {
   return `${distanceDeg.toFixed(2)}°`;
 }
 
-function neighborPopupHtml(
-  object: PgcObject,
-  current: PgcObject,
-  schema: Schema,
-): string {
-  const name = escapeHtml(
-    object.catalogs.designation?.name || `PGC ${object.pgc}`,
-  );
+function NeighborPopup({
+  object,
+  current,
+  schema,
+}: {
+  object: PgcObject;
+  current: PgcObject;
+  schema: Schema;
+}): ReactElement {
+  const name = object.catalogs.designation?.name || `PGC ${object.pgc}`;
   const nature = object.catalogs.nature?.type_name || "Unknown";
-  const fields = [
-    `<div class="leda-popup-field"><span class="leda-popup-label">PGC</span><span class="leda-popup-value">${object.pgc}</span></div>`,
-    `<div class="leda-popup-field"><span class="leda-popup-label">Nature</span><span class="leda-popup-value">${escapeHtml(nature)}</span></div>`,
-  ];
-
   const currentCoordinates = current.catalogs.coordinates?.equatorial;
   const coordinates = object.catalogs.coordinates?.equatorial;
-  if (currentCoordinates && coordinates) {
-    const separation = formatAngularSeparation(
-      angularDistanceDeg(
-        currentCoordinates.ra,
-        currentCoordinates.dec,
-        coordinates.ra,
-        coordinates.dec,
-      ),
-    );
-    fields.push(
-      `<div class="leda-popup-field"><span class="leda-popup-label">Separation</span><span class="leda-popup-value">${separation}</span></div>`,
-    );
-  }
-
   const velocity = object.catalogs.corrected_cz?.heliocentric;
-  if (velocity !== undefined) {
-    const unit = schema.units.corrected_cz.heliocentric.v;
-    fields.push(
-      `<div class="leda-popup-field"><span class="leda-popup-label">V_hel</span><span class="leda-popup-value">${velocity.v.toFixed(0)} ${escapeHtml(unit)}</span></div>`,
-    );
-  }
 
-  return `<div class="leda-popup-header"><a class="leda-popup-name" href="/object/${object.pgc}">${name}</a><span class="leda-popup-nature">${escapeHtml(nature)}</span></div><div class="leda-popup-grid">${fields.join("")}</div>`;
+  return (
+    <>
+      <div className="leda-popup-header">
+        <a className="leda-popup-name" href={`/object/${object.pgc}`}>
+          {name}
+        </a>
+        <span className="leda-popup-nature">{nature}</span>
+      </div>
+      <div className="leda-popup-grid">
+        <div className="leda-popup-field">
+          <span className="leda-popup-label">PGC</span>
+          <span className="leda-popup-value">{object.pgc}</span>
+        </div>
+        <div className="leda-popup-field">
+          <span className="leda-popup-label">Nature</span>
+          <span className="leda-popup-value">{nature}</span>
+        </div>
+        {currentCoordinates && coordinates ? (
+          <div className="leda-popup-field">
+            <span className="leda-popup-label">Separation</span>
+            <span className="leda-popup-value">
+              {formatAngularSeparation(
+                angularDistanceDeg(
+                  currentCoordinates.ra,
+                  currentCoordinates.dec,
+                  coordinates.ra,
+                  coordinates.dec,
+                ),
+              )}
+            </span>
+          </div>
+        ) : null}
+        {velocity !== undefined ? (
+          <div className="leda-popup-field">
+            <span className="leda-popup-label">V_hel</span>
+            <span className="leda-popup-value">
+              {velocity.v.toFixed(0)} {schema.units.corrected_cz.heliocentric.v}
+            </span>
+          </div>
+        ) : null}
+      </div>
+    </>
+  );
 }
 
 export function SkyViewCard({
@@ -251,7 +262,13 @@ export function SkyViewCard({
                   ? // SAFETY: `in` already confirmed nature is a NATURE_MARKERS key.
                     NATURE_MARKERS[nature as keyof typeof NATURE_MARKERS]
                   : "circle",
-              description: neighborPopupHtml(neighbor, object, schema),
+              description: (
+                <NeighborPopup
+                  object={neighbor}
+                  current={object}
+                  schema={schema}
+                />
+              ),
             },
           ];
         }),

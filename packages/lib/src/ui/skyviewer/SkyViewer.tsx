@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 
 import {
   AladinViewer,
@@ -14,7 +14,7 @@ export type SkySource = {
   dec: number;
   label: string;
   id?: string | number;
-  description?: string;
+  description?: ReactNode;
   color?: string;
   marker?: SkyMarkerKind;
 };
