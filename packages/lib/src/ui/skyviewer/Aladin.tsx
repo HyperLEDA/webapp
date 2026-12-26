@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { Loading } from "../Loading";
+import "./aladin/styles.css";
 import { drawMarker, type SkyMarkerKind } from "./markers";
 import {
   ADDITIONAL_OBJECTS_COLOR,
