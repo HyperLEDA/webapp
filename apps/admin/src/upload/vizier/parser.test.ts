@@ -7,6 +7,8 @@ import {
   vizierCatalogId,
   vizierEndpoint,
   vizierTableId,
+  vizierTablePageUrl,
+  vizierUploadNote,
   VIZIER_ENDPOINTS,
 } from "./parser";
 
@@ -135,6 +137,20 @@ describe("vizier identifiers", () => {
     expect(vizierEndpoint("")).toBe(DEFAULT_VIZIER_ENDPOINT);
     expect(vizierEndpoint("https://vizier.idia.ac.za/")).toBe(
       "https://vizier.idia.ac.za",
+    );
+  });
+
+  it("builds a table page URL and upload note", () => {
+    const config = {
+      catalogName: "J/AJ/167/31",
+      tableName: "J/AJ/167/31/table1",
+      endpoint: DEFAULT_VIZIER_ENDPOINT,
+    };
+    expect(vizierTablePageUrl(config)).toBe(
+      `${DEFAULT_VIZIER_ENDPOINT}/viz-bin/VizieR?-source=J/AJ/167/31/table1`,
+    );
+    expect(vizierUploadNote(config)).toBe(
+      `Uploaded from Vizier table ${vizierTablePageUrl(config)}`,
     );
   });
 });

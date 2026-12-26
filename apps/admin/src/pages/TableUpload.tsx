@@ -42,6 +42,7 @@ import {
   vizierCatalogId,
   vizierTableId,
   vizierTableTooLarge,
+  vizierUploadNote,
   VIZIER_ROW_LIMIT,
   type VizierConfig,
   type VizierTableInfo,
@@ -76,6 +77,7 @@ interface TableUploadDraft {
   tableName: string;
   tableType: DataType;
   description: string;
+  note: string;
   bibcode: string;
 }
 
@@ -91,6 +93,7 @@ const DEFAULTS: TableUploadDraft = {
   tableName: "",
   tableType: "regular",
   description: "",
+  note: "",
   bibcode: "",
 };
 
@@ -102,6 +105,7 @@ interface BibSuggestion {
 interface AutoMetadata {
   tableName: string;
   description: string;
+  note: string;
   bibcode: string;
 }
 
@@ -209,6 +213,7 @@ export function TableUploadPage(): ReactElement {
   const autoMetadata = useRef<AutoMetadata>({
     tableName: "",
     description: "",
+    note: "",
     bibcode: "",
   });
   const [form] = Form.useForm<TableUploadDraft>(DEFAULTS);
@@ -363,6 +368,11 @@ export function TableUploadPage(): ReactElement {
                 result.tableName || result.catalogName,
               ),
               description: result.description,
+              note: vizierUploadNote({
+                catalogName: current.vizierCatalog,
+                tableName: result.tableName || current.vizierTable,
+                endpoint: current.vizierEndpoint,
+              }),
               bibcode: result.bibcode,
             };
             form.setFieldsValue({
@@ -376,6 +386,11 @@ export function TableUploadPage(): ReactElement {
                 current.description === autoMetadata.current.description
                   ? nextAuto.description
                   : current.description,
+              note:
+                current.note.trim() === "" ||
+                current.note === autoMetadata.current.note
+                  ? nextAuto.note
+                  : current.note,
               bibcode:
                 current.bibcode.trim() === "" ||
                 current.bibcode === autoMetadata.current.bibcode
@@ -466,6 +481,7 @@ export function TableUploadPage(): ReactElement {
     autoMetadata.current = {
       tableName: tableNameFromFilename(next.name),
       description: "",
+      note: "",
       bibcode: "",
     };
     setError(null);
@@ -512,11 +528,13 @@ export function TableUploadPage(): ReactElement {
       sourceKind: next,
       tableName: "",
       description: "",
+      note: "",
       bibcode: "",
     });
     autoMetadata.current = {
       tableName: "",
       description: "",
+      note: "",
       bibcode: "",
     };
     setPreview(null);
@@ -564,6 +582,7 @@ export function TableUploadPage(): ReactElement {
       await uploadTable({
         tableName: current.tableName.trim(),
         description: current.description.trim(),
+        note: current.note.trim(),
         bibcode: current.bibcode.trim(),
         datatype: current.tableType,
         columns,
@@ -698,7 +717,10 @@ export function TableUploadPage(): ReactElement {
                 </Form.Item>
               </div>
               <Form.Item name="description" label="Description">
-                <Input kind="textarea" rows={3} disabled={!sourceReady} />
+                <Input disabled={!sourceReady} />
+              </Form.Item>
+              <Form.Item name="note" label="Note">
+                <Input kind="textarea" rows={4} disabled={!sourceReady} />
               </Form.Item>
               <Form.Item name="bibcode" label="Bibcode" error={bibcodeError}>
                 <BibcodeInput disabled={!sourceReady} />
