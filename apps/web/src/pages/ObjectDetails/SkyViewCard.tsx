@@ -1,29 +1,27 @@
-import { ReactElement, useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import classNames from "classnames";
+import { ReactElement, useRef, useState } from "react";
 import { angularDistanceDeg } from "@leda/lib/astronomy";
+import { backendClient } from "@leda/lib/clients";
 import {
-  ErrorPage,
-  Grid,
-  Loading,
+  Geometry,
+  PgcObject,
+  querySimple,
+  Schema,
+} from "@leda/lib/clients/backend";
+import {
+  SkyViewer,
+  type SkyEllipse,
   type SkyMarkerKind,
   type SkySource,
   type SkyViewFrame,
 } from "@leda/lib/ui";
-import {
-  AstrometryCard,
-  GeometryCard,
-  IdentityCard,
-  KinematicsCard,
-  NotesCard,
-  PhotometryCard,
-  SkyViewCard,
-} from "../components/catalogs";
-import { querySimple } from "@leda/lib/clients/backend";
-import { PgcObject, Schema } from "@leda/lib/clients/backend";
-import { useDataFetching } from "@leda/lib/hooks";
-import { backendClient } from "@leda/lib/clients";
-import { describeUnknownError } from "@leda/lib/tap";
+import { CatalogCard, CatalogNoData } from "./CatalogCard";
 
+const ARCSEC_PER_DEG = 3600;
+const DEFAULT_FOV_DEG = 0.02;
+const FOV_AXIS_PADDING = 1.5;
+const D25_ELLIPSE_COLOR = "#38bdf8";
+const EFFECTIVE_ELLIPSE_COLOR = "#f59e0b";
 const NEIGHBOR_PAGE_SIZE = 20;
 const NEIGHBOR_SOURCE_COLOR = "#84cc16";
 
@@ -43,6 +41,78 @@ const NATURE_MARKERS = {
   PNe: "ism",
   SNR: "ism",
 } as const satisfies Record<string, SkyMarkerKind>;
+
+function arcsecToDeg(arcsec: number): number {
+  return arcsec / ARCSEC_PER_DEG;
+}
+
+function geometryEllipses(
+  geometry: Geometry | null | undefined,
+  ra: number,
+  dec: number,
+): SkyEllipse[] {
+  if (geometry === null || geometry === undefined) {
+    return [];
+  }
+
+  const ellipses: SkyEllipse[] = [];
+
+  if (
+    geometry.a25 !== null &&
+    geometry.a25 !== undefined &&
+    geometry.b25 !== null &&
+    geometry.b25 !== undefined &&
+    geometry.pa25 !== null &&
+    geometry.pa25 !== undefined
+  ) {
+    ellipses.push({
+      ra,
+      dec,
+      aDeg: arcsecToDeg(geometry.a25),
+      bDeg: arcsecToDeg(geometry.b25),
+      paDeg: geometry.pa25,
+      color: D25_ELLIPSE_COLOR,
+      label: "25-mag isophote",
+    });
+  }
+
+  if (
+    geometry.a_re !== null &&
+    geometry.a_re !== undefined &&
+    geometry.b_re !== null &&
+    geometry.b_re !== undefined &&
+    geometry.pa_re !== null &&
+    geometry.pa_re !== undefined
+  ) {
+    ellipses.push({
+      ra,
+      dec,
+      aDeg: arcsecToDeg(geometry.a_re),
+      bDeg: arcsecToDeg(geometry.b_re),
+      paDeg: geometry.pa_re,
+      color: EFFECTIVE_ELLIPSE_COLOR,
+      label: "Half-light",
+    });
+  }
+
+  return ellipses;
+}
+
+function fovForGeometry(geometry: Geometry | null | undefined): number {
+  if (geometry === null || geometry === undefined) {
+    return DEFAULT_FOV_DEG;
+  }
+
+  const majors = [geometry.a25, geometry.a_re].filter(
+    (value): value is number => value !== null && value !== undefined,
+  );
+  if (majors.length === 0) {
+    return DEFAULT_FOV_DEG;
+  }
+
+  const aMaxDeg = arcsecToDeg(Math.max(...majors));
+  return Math.max(DEFAULT_FOV_DEG, 2 * aMaxDeg * FOV_AXIS_PADDING);
+}
 
 function halfDiagonalDeg(fovX: number, fovY: number): number {
   return 0.5 * Math.hypot(fovX, fovY);
@@ -109,13 +179,25 @@ function neighborPopupHtml(
   return `<div class="leda-popup-header"><a class="leda-popup-name" href="/object/${object.pgc}">${name}</a><span class="leda-popup-nature">${escapeHtml(nature)}</span></div><div class="leda-popup-grid">${fields.join("")}</div>`;
 }
 
-interface ObjectDetailsProps {
+export function SkyViewCard({
+  object,
+  schema,
+  className,
+}: {
   object: PgcObject;
   schema: Schema;
-}
-
-function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
+  className?: string;
+}): ReactElement {
   const catalogs = object.catalogs;
+  const coordinates = catalogs.coordinates;
+  const hasCoordinates = coordinates !== null && coordinates !== undefined;
+  const ra = coordinates?.equatorial.ra;
+  const dec = coordinates?.equatorial.dec;
+  const ellipses =
+    ra !== undefined && dec !== undefined
+      ? geometryEllipses(catalogs.geometry, ra, dec)
+      : [];
+  const fov = fovForGeometry(catalogs.geometry);
   const [neighbors, setNeighbors] = useState<SkySource[]>([]);
   const requestIdRef = useRef(0);
 
@@ -148,15 +230,18 @@ function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
           if (neighbor.pgc === object.pgc) {
             return [];
           }
-          const coordinates = neighbor.catalogs.coordinates;
-          if (coordinates === null || coordinates === undefined) {
+          const neighborCoordinates = neighbor.catalogs.coordinates;
+          if (
+            neighborCoordinates === null ||
+            neighborCoordinates === undefined
+          ) {
             return [];
           }
           const nature = neighbor.catalogs.nature?.type_name;
           return [
             {
-              ra: coordinates.equatorial.ra,
-              dec: coordinates.equatorial.dec,
+              ra: neighborCoordinates.equatorial.ra,
+              dec: neighborCoordinates.equatorial.dec,
               label:
                 neighbor.catalogs.designation?.name || `PGC ${neighbor.pgc}`,
               id: neighbor.pgc,
@@ -175,85 +260,29 @@ function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
   }
 
   return (
-    <Grid columns={{ base: 1, lg: 6 }}>
-      <Grid.Item span={{ lg: 2 }}>
-        <SkyViewCard
-          catalogs={catalogs}
+    <CatalogCard
+      title="Sky view"
+      variant="block"
+      className={classNames(
+        "@container lg:flex lg:h-full lg:min-h-0 lg:flex-col",
+        className,
+      )}
+    >
+      {hasCoordinates && ra !== undefined && dec !== undefined ? (
+        <SkyViewer
+          ra={ra}
+          dec={dec}
+          fov={fov}
+          ellipses={ellipses}
+          legend
+          showSourceLabels={false}
           additionalSources={neighbors}
           onViewChange={handleViewChange}
+          className="w-full aspect-square lg:aspect-auto lg:min-h-[100cqw] lg:flex-1"
         />
-      </Grid.Item>
-      <Grid.Item span={{ lg: 4 }}>
-        <IdentityCard pgc={object.pgc} catalogs={catalogs} schema={schema} />
-      </Grid.Item>
-      <Grid.Item span={{ lg: 6 }}>
-        <NotesCard catalogs={catalogs} />
-      </Grid.Item>
-      <Grid.Item span={{ lg: 3 }}>
-        <AstrometryCard catalogs={catalogs} schema={schema} pgc={object.pgc} />
-      </Grid.Item>
-      <Grid.Item span={{ lg: 3 }}>
-        <KinematicsCard catalogs={catalogs} schema={schema} pgc={object.pgc} />
-      </Grid.Item>
-      <Grid.Item span={{ lg: 6 }}>
-        <PhotometryCard catalogs={catalogs} pgc={object.pgc} />
-      </Grid.Item>
-      <Grid.Item span={{ lg: 6 }}>
-        <GeometryCard catalogs={catalogs} pgc={object.pgc} />
-      </Grid.Item>
-    </Grid>
+      ) : (
+        <CatalogNoData />
+      )}
+    </CatalogCard>
   );
-}
-
-async function fetcher(
-  pgcId: string | undefined,
-): Promise<[PgcObject, Schema]> {
-  if (!pgcId || isNaN(Number(pgcId))) {
-    throw new Error(`Invalid PGC number: ${pgcId}`);
-  }
-
-  const response = await querySimple({
-    client: backendClient,
-    query: {
-      pgcs: [Number(pgcId)],
-    },
-  });
-
-  if (response.error) {
-    throw new Error(
-      `Error during query: ${describeUnknownError(response.error)}`,
-    );
-  }
-
-  const objects = response.data.data.objects;
-  const schema = response.data.data.schema;
-
-  if (objects.length === 0) {
-    throw new Error(`Object ${pgcId} not found`);
-  }
-
-  return [objects[0], schema];
-}
-
-export function ObjectDetailsPage(): ReactElement {
-  const { pgcId } = useParams<{ pgcId: string }>();
-
-  useEffect(() => {
-    document.title = `PGC ${pgcId} | LEDA`;
-  }, [pgcId]);
-
-  const {
-    data: payload,
-    loading,
-    error,
-  } = useDataFetching(() => fetcher(pgcId), [pgcId]);
-
-  if (loading) return <Loading />;
-  if (error) return <ErrorPage message={error} />;
-  if (payload) {
-    const [object, schema] = payload;
-    return <ObjectDetails object={object} schema={schema} />;
-  }
-
-  return <ErrorPage message="Unknown error" />;
 }
