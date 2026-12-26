@@ -68,7 +68,6 @@ interface SkySource {
   ra: number;
   dec: number;
   label: string;
-  id: string;
 }
 
 function recordSkySources(records: ApiRecord[]): SkySource[] {
@@ -82,7 +81,6 @@ function recordSkySources(records: ApiRecord[]): SkySource[] {
         ra: icrs.ra,
         dec: icrs.dec,
         label: record.catalogs.designation?.name || record.id,
-        id: record.id,
       },
     ];
   });

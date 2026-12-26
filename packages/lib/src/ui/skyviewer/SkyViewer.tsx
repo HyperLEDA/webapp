@@ -13,7 +13,6 @@ export type SkySource = {
   ra: number;
   dec: number;
   label: string;
-  id?: string | number;
   description?: ReactNode;
   marker?: SkyMarkerKind;
 };
@@ -23,7 +22,7 @@ export type SkyEllipse = {
   dec: number;
   aDeg: number;
   bDeg: number;
-  paDeg?: number;
+  paDeg: number;
   color?: string;
   label?: string;
 };
@@ -37,7 +36,6 @@ type SkyViewerProps = {
   className?: string;
   additionalSources?: SkySource[];
   ellipses?: SkyEllipse[];
-  onSourceClick?: (id: string | number) => void;
   onViewChange?: (view: SkyViewFrame) => void;
 };
 

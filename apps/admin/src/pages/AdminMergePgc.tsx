@@ -26,7 +26,6 @@ type SkySource = {
   ra: number;
   dec: number;
   label: string;
-  id: number;
 };
 
 function skyViewForSources(sources: SkySource[]): {
@@ -73,7 +72,6 @@ function objectToSkySource(object: PgcObject, role: string): SkySource | null {
     ra: equatorial.ra,
     dec: equatorial.dec,
     label: `${objectLabel(object)} (${role})`,
-    id: object.pgc,
   };
 }
 

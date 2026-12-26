@@ -197,7 +197,6 @@ function drawLabelWithBackground(
 
 type AladinSourceData = {
   name?: string;
-  id?: string | number;
   color?: string;
   marker?: SkyMarkerKind;
   popupTitle?: string;
@@ -242,7 +241,6 @@ interface AdditionalSource {
   ra: number;
   dec: number;
   label: string;
-  id?: string | number;
   description?: ReactNode;
   marker?: SkyMarkerKind;
 }
@@ -251,7 +249,6 @@ interface RenderedAdditionalSource {
   ra: number;
   dec: number;
   label: string;
-  id?: string | number;
   description?: string;
   marker?: SkyMarkerKind;
 }
@@ -261,7 +258,7 @@ interface SkyEllipse {
   dec: number;
   aDeg: number;
   bDeg: number;
-  paDeg?: number;
+  paDeg: number;
   color?: string;
   label?: string;
 }
@@ -280,7 +277,6 @@ interface AladinViewerProps {
   className?: string;
   additionalSources?: AdditionalSource[];
   ellipses?: SkyEllipse[];
-  onSourceClick?: (id: string | number) => void;
   onViewChange?: (view: SkyViewFrame) => void;
 }
 
@@ -313,7 +309,6 @@ type AladinInstance = {
 };
 
 type OpenSkyPopup = {
-  id?: string | number;
   ra: number;
   dec: number;
   content: string;
@@ -332,10 +327,8 @@ function findPopupSource(
   sources: AladinSource[],
   popup: OpenSkyPopup,
 ): AladinSource | undefined {
-  return sources.find((source) =>
-    popup.id !== undefined
-      ? source.data?.id === popup.id
-      : source.ra === popup.ra && source.dec === popup.dec,
+  return sources.find(
+    (source) => source.ra === popup.ra && source.dec === popup.dec,
   );
 }
 
@@ -352,16 +345,7 @@ type AladinEllipse = {
 
 export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
   function AladinViewer(
-    {
-      ra,
-      dec,
-      fov,
-      className,
-      additionalSources,
-      ellipses,
-      onSourceClick,
-      onViewChange,
-    },
+    { ra, dec, fov, className, additionalSources, ellipses, onViewChange },
     ref,
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -375,7 +359,6 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     const openPopupRef = useRef<OpenSkyPopup | null>(null);
     const viewRef = useRef({ ra, dec, fov });
     const propViewRef = useRef({ ra, dec, fov });
-    const onSourceClickRef = useRef(onSourceClick);
     const onViewChangeRef = useRef(onViewChange);
     const [selectedSurvey, setSelectedSurvey] = useState<string>(
       DEFAULT_ALADIN_SURVEY,
@@ -455,10 +438,6 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     }));
 
     useEffect(() => {
-      onSourceClickRef.current = onSourceClick;
-    }, [onSourceClick]);
-
-    useEffect(() => {
       onViewChangeRef.current = onViewChange;
     }, [onViewChange]);
 
@@ -515,17 +494,9 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
           if (!object) {
             return;
           }
-          const id = object.data?.id;
-          if (onSourceClickRef.current) {
-            if (id !== undefined) {
-              onSourceClickRef.current(id);
-            }
-            return;
-          }
           const content = object.data?.popupDesc ?? "";
           if (content) {
             openPopupRef.current = {
-              id,
               ra: object.ra,
               dec: object.dec,
               content,
@@ -573,7 +544,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
               ellipse.dec,
               ellipse.aDeg,
               ellipse.bDeg,
-              ellipse.paDeg ?? 0,
+              ellipse.paDeg,
             ),
           );
           if (ellipse.label) {
@@ -620,7 +591,6 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         }
         const data: AladinSourceData = {
           name: source.label,
-          id: source.id,
           color: ADDITIONAL_OBJECTS_COLOR,
           marker: source.marker,
         };

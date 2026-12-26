@@ -6,7 +6,7 @@ import {
 } from "react-router-dom";
 import { MdMyLocation } from "react-icons/md";
 import { SearchBar } from "../components/ui/Searchbar";
-import { PgcObject } from "@leda/lib/clients/backend";
+import { PgcObject, Schema } from "@leda/lib/clients/backend";
 import {
   Button,
   CommonTable,
@@ -19,6 +19,7 @@ import {
   RightAscension,
   SkyViewer,
   Stack,
+  type SkySource,
   type SkyViewerHandle,
 } from "@leda/lib/ui";
 import {
@@ -46,20 +47,58 @@ function pageChangeHandler(
   );
 }
 
-type SkySource = {
-  ra: number;
-  dec: number;
-  label: string;
-  id: number;
-};
-
 type SkyView = {
   ra: number;
   dec: number;
   fov: number;
 };
 
-function objectsToSkySources(objects: PgcObject[]): SkySource[] {
+function SearchObjectPopup({
+  object,
+  schema,
+}: {
+  object: PgcObject;
+  schema: Schema;
+}): ReactElement {
+  const name = object.catalogs.designation?.name || `PGC ${object.pgc}`;
+  const nature = object.catalogs.nature?.type_name || "Unknown";
+  const velocity = object.catalogs.corrected_cz?.heliocentric;
+
+  return (
+    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[0.78rem] leading-[1.35]">
+      <div className="contents">
+        <span className="text-muted">Name</span>
+        <a
+          className="min-w-0 truncate text-accent no-underline hover:underline focus-visible:underline"
+          href={`/object/${object.pgc}`}
+        >
+          {name}
+        </a>
+      </div>
+      <div className="contents">
+        <span className="text-muted">PGC</span>
+        <span className="min-w-0 truncate text-primary">{object.pgc}</span>
+      </div>
+      <div className="contents">
+        <span className="text-muted">Nature</span>
+        <span className="min-w-0 truncate text-primary">{nature}</span>
+      </div>
+      {velocity !== undefined ? (
+        <div className="contents">
+          <span className="text-muted">V_hel</span>
+          <span className="min-w-0 truncate text-primary">
+            {velocity.v.toFixed(0)} {schema.units.corrected_cz.heliocentric.v}
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function objectsToSkySources(
+  objects: PgcObject[],
+  schema: Schema,
+): SkySource[] {
   return objects.flatMap((object) => {
     const coordinates = object.catalogs.coordinates;
     if (coordinates === null || coordinates === undefined) {
@@ -71,7 +110,7 @@ function objectsToSkySources(objects: PgcObject[]): SkySource[] {
         ra: coordinates.equatorial.ra,
         dec: coordinates.equatorial.dec,
         label: object.catalogs.designation?.name || `PGC ${object.pgc}`,
-        id: object.pgc,
+        description: <SearchObjectPopup object={object} schema={schema} />,
       },
     ];
   });
@@ -241,7 +280,13 @@ function SearchResults({
   const loadedObjects = sections.flatMap((section) =>
     section.status === "success" ? section.results.objects : [],
   );
-  const skySources = objectsToSkySources(loadedObjects);
+  const firstSuccess = sections.find((section) => section.status === "success");
+  const schema =
+    firstSuccess?.status === "success"
+      ? firstSuccess.results.schema
+      : undefined;
+  const skySources =
+    schema !== undefined ? objectsToSkySources(loadedObjects, schema) : [];
   const skyView = skyViewForSources(skySources);
 
   function handlePageChange(newPage: number): void {
@@ -262,9 +307,6 @@ function SearchResults({
             dec={skyView.dec}
             fov={skyView.fov}
             additionalSources={skySources}
-            onSourceClick={(id) =>
-              window.open(`/object/${id}`, "_blank", "noopener,noreferrer")
-            }
           />
         </div>
       ) : null}

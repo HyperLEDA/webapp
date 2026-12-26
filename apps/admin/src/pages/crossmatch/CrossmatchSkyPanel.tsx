@@ -15,7 +15,6 @@ function sourcesForRow(row: PreviewSkyRow): SkySource[] {
           ra: row.ra,
           dec: row.dec,
           label: designation || row.record_id,
-          id: row.record_id,
           marker: "star",
           description: "record",
         }
@@ -35,7 +34,6 @@ function sourcesForRow(row: PreviewSkyRow): SkySource[] {
         ra: neighbor.ra,
         dec: neighbor.dec,
         label: neighbor.design?.trim() || `PGC ${neighbor.pgc}`,
-        id: neighbor.pgc,
         description:
           neighbor.distance_arcsec === null ||
           neighbor.distance_arcsec === undefined
@@ -122,6 +120,7 @@ export function CrossmatchSkyPanel({
         dec: selected.dec,
         aDeg: radiusDeg,
         bDeg: radiusDeg,
+        paDeg: 0,
         color: SEARCH_RADIUS_COLOR,
         label: "Search radius",
       },
