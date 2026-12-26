@@ -19,6 +19,7 @@ export { PREVIEW_ROW_LIMIT };
 export interface UploadTableInput {
   tableName: string;
   description: string;
+  note: string;
   bibcode: string;
   datatype: DataType;
   columns: ColumnDescription[];
@@ -106,6 +107,7 @@ export async function uploadTable(input: UploadTableInput): Promise<void> {
     body: {
       table_name: input.tableName,
       description: input.description,
+      note: input.note === "" ? null : input.note,
       bibcode: input.bibcode,
       datatype: input.datatype,
       columns: input.columns,

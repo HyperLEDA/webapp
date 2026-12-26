@@ -8,11 +8,7 @@ import {
   photometryFilterVlines,
 } from "../../lib/astronomy/photometryFilters";
 import { createPlot, PlotView, readPlotCssToken } from "../core/Plot";
-import {
-  bibcodeMarkdownSelect,
-  CatalogCard,
-  CatalogNoData,
-} from "./CatalogCard";
+import { bibcodeSelect, CatalogCard, CatalogNoData } from "./CatalogCard";
 
 function photometrySqlQuery(pgc: number): string {
   return `SELECT
@@ -23,7 +19,7 @@ function photometrySqlQuery(pgc: number): string {
 , b.waveref AS wavelength
 , cb.magsys
 , pt.method
-, ${bibcodeMarkdownSelect()}
+, ${bibcodeSelect()}
 FROM photometry.total AS pt
   JOIN layer0.records AS r ON pt.record_id = r.id
   JOIN layer0.tables AS t ON r.table_id = t.id

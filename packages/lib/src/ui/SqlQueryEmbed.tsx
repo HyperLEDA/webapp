@@ -6,6 +6,7 @@ import {
   syncPayloadToTable,
   type TapTableColumn,
 } from "../tap";
+import { BibliographyRef } from "./BibliographyRef";
 import { type CellPrimitive, type Column, CommonTable } from "./CommonTable";
 import { Loading } from "./Loading";
 import { Markdown } from "./Markdown";
@@ -18,10 +19,18 @@ function renderMarkdownCell(value: CellPrimitive): ReactNode {
   return <Markdown>{String(value)}</Markdown>;
 }
 
+function renderBibliographyCell(value: CellPrimitive): ReactNode {
+  if (React.isValidElement(value)) {
+    return value;
+  }
+  return <BibliographyRef code={String(value)} />;
+}
+
 function markdownColumns(columns: TapTableColumn[]): Column[] {
   return columns.map((column) => ({
     slug: column.name,
-    renderCell: renderMarkdownCell,
+    renderCell:
+      column.name === "bibcode" ? renderBibliographyCell : renderMarkdownCell,
   }));
 }
 

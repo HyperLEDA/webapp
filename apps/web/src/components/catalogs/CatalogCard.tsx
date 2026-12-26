@@ -10,13 +10,13 @@ import {
   Field,
   SqlQueryEmbed,
 } from "@leda/lib/ui";
-import { getSourceLink, sqlQueryLink } from "@leda/lib/astronomy";
+import { sqlQueryLink } from "@leda/lib/astronomy";
 
 export type { CardAction as CatalogCardAction };
-export { Field, getSourceLink };
+export { Field };
 
-export function bibcodeMarkdownSelect(): string {
-  return `'[' || bib.code || '](https://scixplorer.org/abs/' || bib.code || '/abstract)' AS bibcode`;
+export function bibcodeSelect(): string {
+  return "bib.code AS bibcode";
 }
 
 export function CatalogCard({

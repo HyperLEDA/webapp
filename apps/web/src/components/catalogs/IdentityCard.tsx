@@ -2,19 +2,18 @@ import { ReactElement } from "react";
 import { MdOpenInNew } from "react-icons/md";
 import { Catalogs, Schema } from "@leda/lib/clients/backend";
 import {
+  BibliographyRef,
   Collapsible,
   Hint,
-  Link,
   Quantity,
   QuantityWithError,
 } from "@leda/lib/ui";
 import hubbleSequence from "../../lib/astronomy/hubbleSequence.json";
 import {
-  bibcodeMarkdownSelect,
+  bibcodeSelect,
   CatalogCard,
   CatalogCardAction,
   Field,
-  getSourceLink,
 } from "./CatalogCard";
 
 function morphologyHint(t: number): string {
@@ -32,7 +31,7 @@ function distanceSqlQuery(pgc: number): string {
 , d.em_modulus
 , d.ep_modulus
 , c.scatter
-, ${bibcodeMarkdownSelect()}
+, ${bibcodeSelect()}
 FROM distance.data AS d
   JOIN distance.calibrations AS c ON d.calib_id = c.id
   JOIN distance.methods AS m ON c.method_id = m.id
@@ -91,9 +90,7 @@ export function IdentityCard({
                     <Hint
                       hintContent={
                         <span>
-                          <Link href={getSourceLink(d.source.bibcode)} external>
-                            {d.source.bibcode}
-                          </Link>
+                          <BibliographyRef code={d.source.bibcode} />
                           {`. ${d.source.title}. ${d.source.authors.join(", ")}. ${d.source.year}`}
                         </span>
                       }

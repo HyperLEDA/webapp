@@ -30,6 +30,7 @@ export { NavRail, NavButton, NavItem } from "./NavRail";
 export { AppTooltip } from "./AppTooltip";
 export { Button } from "./Button";
 export { Link } from "./Link";
+export { BibliographyRef } from "./BibliographyRef";
 export {
   SkyViewer,
   type SkyEllipse,

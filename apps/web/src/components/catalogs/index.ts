@@ -3,7 +3,6 @@ export {
   CatalogDetailSection,
   CatalogNoData,
   Field,
-  getSourceLink,
   type CatalogCardAction,
 } from "./CatalogCard";
 export { AstrometryCard } from "./AstrometryCard";

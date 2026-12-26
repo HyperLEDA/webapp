@@ -13,7 +13,7 @@ import {
   RightAscension,
 } from "@leda/lib/ui";
 import {
-  bibcodeMarkdownSelect,
+  bibcodeSelect,
   CatalogCard,
   CatalogCardAction,
   CatalogNoData,
@@ -27,7 +27,7 @@ function equatorialSqlQuery(pgc: number): string {
 , i.dec
 , i.e_ra
 , i.e_dec
-, ${bibcodeMarkdownSelect()}
+, ${bibcodeSelect()}
 FROM icrs.data AS i
   JOIN layer0.records AS r ON i.record_id = r.id
   JOIN layer0.tables AS t ON r.table_id = t.id

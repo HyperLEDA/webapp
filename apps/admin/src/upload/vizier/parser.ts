@@ -444,3 +444,14 @@ export async function parseVizier(
 export function vizierTableTooLarge(nrows: number | null): boolean {
   return nrows !== null && nrows > VIZIER_ROW_LIMIT;
 }
+
+export function vizierTablePageUrl(config: VizierConfig): string {
+  const host = vizierEndpoint(config.endpoint);
+  const tableId = vizierTableId(config);
+  const source = encodeURIComponent(tableId).replace(/%2F/g, "/");
+  return `${host}/viz-bin/VizieR?-source=${source}`;
+}
+
+export function vizierUploadNote(config: VizierConfig): string {
+  return `Uploaded from Vizier table ${vizierTablePageUrl(config)}`;
+}

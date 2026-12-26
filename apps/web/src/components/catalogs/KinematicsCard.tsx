@@ -2,7 +2,7 @@ import { ReactElement } from "react";
 import { Catalogs, Schema } from "@leda/lib/clients/backend";
 import { Quantity, QuantityWithError } from "@leda/lib/ui";
 import {
-  bibcodeMarkdownSelect,
+  bibcodeSelect,
   CatalogCard,
   CatalogNoData,
   Field,
@@ -13,7 +13,7 @@ function redshiftSqlQuery(pgc: number): string {
   r.pgc
 , c.cz
 , c.e_cz
-, ${bibcodeMarkdownSelect()}
+, ${bibcodeSelect()}
 FROM cz.data AS c
   JOIN layer0.records AS r ON c.record_id = r.id
   JOIN layer0.tables AS t ON r.table_id = t.id
