@@ -6,13 +6,18 @@ import {
   type SkyViewFrame,
 } from "./Aladin";
 
+export type SkyMarkerKind =
+  "circle" | "star" | "galaxy" | "cluster" | "ism" | "source" | "error";
+
 export type SkySource = {
   ra: number;
   dec: number;
   label: string;
   id?: string | number;
   description?: string;
+  popupTitle?: string;
   color?: string;
+  marker?: SkyMarkerKind;
 };
 
 export type SkyEllipse = {

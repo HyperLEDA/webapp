@@ -145,6 +145,15 @@ const LABEL_FONT = "14px sans-serif";
 const LABEL_PADDING_X = 4;
 const LABEL_PADDING_Y = 2;
 
+type SkyMarkerKind =
+  "circle" | "star" | "galaxy" | "cluster" | "ism" | "source" | "error";
+
+function strokeMarker(ctx: CanvasRenderingContext2D): void {
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
 function drawCircle(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -157,9 +166,159 @@ function drawCircle(
   ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fillStyle = color;
   ctx.fill();
-  ctx.strokeStyle = "rgba(0, 0, 0, 0.45)";
-  ctx.lineWidth = 1;
+  strokeMarker(ctx);
+}
+
+function drawStar(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+): void {
+  const spikes = 5;
+  const outer = size / 2 + 1;
+  const inner = outer * 0.42;
+  ctx.beginPath();
+  for (let i = 0; i < spikes * 2; i += 1) {
+    const radius = i % 2 === 0 ? outer : inner;
+    const angle = (Math.PI / spikes) * i - Math.PI / 2;
+    const px = x + Math.cos(angle) * radius;
+    const py = y + Math.sin(angle) * radius;
+    if (i === 0) {
+      ctx.moveTo(px, py);
+    } else {
+      ctx.lineTo(px, py);
+    }
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  strokeMarker(ctx);
+}
+
+function drawGalaxy(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+): void {
+  ctx.beginPath();
+  ctx.ellipse(x, y, size / 2 + 1, size / 3.2, -Math.PI / 5, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  strokeMarker(ctx);
+}
+
+function drawCluster(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+): void {
+  const radius = size / 4.2;
+  const offset = size / 4.4;
+  const points: [number, number][] = [
+    [x, y - offset],
+    [x - offset, y + offset * 0.7],
+    [x + offset, y + offset * 0.7],
+  ];
+  ctx.fillStyle = color;
+  for (const [px, py] of points) {
+    ctx.beginPath();
+    ctx.arc(px, py, radius, 0, Math.PI * 2);
+    ctx.fill();
+    strokeMarker(ctx);
+  }
+}
+
+function drawIsm(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+): void {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x - size / 6, y, size / 3.2, 0, Math.PI * 2);
+  ctx.arc(x + size / 7, y - size / 8, size / 3.6, 0, Math.PI * 2);
+  ctx.arc(x + size / 8, y + size / 7, size / 3.8, 0, Math.PI * 2);
+  ctx.fill();
+  strokeMarker(ctx);
+}
+
+function drawSource(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+): void {
+  const radius = size / 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y - radius);
+  ctx.lineTo(x + radius, y);
+  ctx.lineTo(x, y + radius);
+  ctx.lineTo(x - radius, y);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  strokeMarker(ctx);
+}
+
+function drawError(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+): void {
+  const radius = size / 2.4;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(x - radius, y - radius);
+  ctx.lineTo(x + radius, y + radius);
+  ctx.moveTo(x + radius, y - radius);
+  ctx.lineTo(x - radius, y + radius);
   ctx.stroke();
+}
+
+function drawMarker(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+  marker: SkyMarkerKind | undefined,
+): void {
+  switch (marker) {
+    case "star":
+      drawStar(ctx, x, y, size, color);
+      return;
+    case "galaxy":
+      drawGalaxy(ctx, x, y, size, color);
+      return;
+    case "cluster":
+      drawCluster(ctx, x, y, size, color);
+      return;
+    case "ism":
+      drawIsm(ctx, x, y, size, color);
+      return;
+    case "source":
+      drawSource(ctx, x, y, size, color);
+      return;
+    case "error":
+      drawError(ctx, x, y, size, color);
+      return;
+    case "circle":
+    case undefined:
+    default:
+      drawCircle(ctx, x, y, size, color);
+  }
 }
 
 function drawLabelWithBackground(
@@ -195,6 +354,7 @@ type AladinSourceData = {
   name?: string;
   id?: string | number;
   color?: string;
+  marker?: SkyMarkerKind;
   popupTitle?: string;
   popupDesc?: string;
   useMarkerDefaultIcon?: boolean;
@@ -210,12 +370,13 @@ function drawSourcePoint(
   source: AladinCanvasSource,
   ctx: CanvasRenderingContext2D,
 ): void {
-  drawCircle(
+  drawMarker(
     ctx,
     source.x,
     source.y,
     SOURCE_SIZE,
     source.data?.color ?? "black",
+    source.data?.marker,
   );
 }
 
@@ -239,7 +400,9 @@ interface AdditionalSource {
   label: string;
   id?: string | number;
   description?: string;
+  popupTitle?: string;
   color?: string;
+  marker?: SkyMarkerKind;
 }
 
 interface SkyEllipse {
@@ -277,6 +440,11 @@ export type AladinViewerHandle = {
   locate: (ra: number, dec: number, fov?: number) => void;
 };
 
+type AladinPopup = {
+  setSource: (source: AladinSource) => void;
+  show: () => void;
+};
+
 type AladinInstance = {
   gotoObject: (target: string) => void;
   gotoRaDec: (ra: number, dec: number) => void;
@@ -293,8 +461,37 @@ type AladinInstance = {
   ) => void;
   view: {
     fixLayoutDimensions: () => void;
+    popup?: AladinPopup;
   };
 };
+
+type OpenSkyPopup = {
+  id?: string | number;
+  ra: number;
+  dec: number;
+  title: string;
+  content: string;
+};
+
+function bindPopupToSource(aladin: AladinInstance, source: AladinSource): void {
+  const popup = aladin.view.popup;
+  if (!popup) {
+    return;
+  }
+  popup.setSource(source);
+  popup.show();
+}
+
+function findPopupSource(
+  sources: AladinSource[],
+  popup: OpenSkyPopup,
+): AladinSource | undefined {
+  return sources.find((source) =>
+    popup.id !== undefined
+      ? source.data?.id === popup.id
+      : source.ra === popup.ra && source.dec === popup.dec,
+  );
+}
 
 type AladinGraphicOverlay = {
   add: (ellipse: AladinEllipse | AladinEllipse[]) => void;
@@ -330,10 +527,9 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     const overlaysByLabelRef = useRef<Map<string, AladinGraphicOverlay>>(
       new Map(),
     );
-    const sourceCatalogsRef = useRef<{
-      name: AladinCatalog;
-      descr: AladinCatalog;
-    } | null>(null);
+    const sourceCatalogRef = useRef<AladinCatalog | null>(null);
+    const catalogSourcesRef = useRef<AladinSource[]>([]);
+    const openPopupRef = useRef<OpenSkyPopup | null>(null);
     const viewRef = useRef({ ra, dec, fov });
     const propViewRef = useRef({ ra, dec, fov });
     const onSourceClickRef = useRef(onSourceClick);
@@ -385,16 +581,14 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     }
 
     function setAdditionalObjectsVisible(visible: boolean): void {
-      const catalogs = sourceCatalogsRef.current;
-      if (!catalogs) {
+      const catalog = sourceCatalogRef.current;
+      if (!catalog) {
         return;
       }
       if (visible) {
-        catalogs.name.show();
-        catalogs.descr.show();
+        catalog.show();
       } else {
-        catalogs.name.hide();
-        catalogs.descr.hide();
+        catalog.hide();
       }
     }
 
@@ -513,9 +707,22 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
           const title = object.data?.popupTitle ?? object.data?.name;
           const content = object.data?.popupDesc;
           if (title && content) {
+            openPopupRef.current = {
+              id,
+              ra: object.ra,
+              dec: object.dec,
+              title,
+              content,
+            };
             aladin.showPopup(object.ra, object.dec, title, content);
+            bindPopupToSource(aladin, object);
           }
         });
+        aladinDivRef.current
+          .querySelector(".aladin-closeBtn")
+          ?.addEventListener("click", () => {
+            openPopupRef.current = null;
+          });
         aladin.on("positionChanged", () => {
           emitViewChange();
         });
@@ -534,13 +741,8 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
           displayLabel: false,
           sourceSize: SOURCE_SIZE,
         });
-        const descrCatalog = aladinApi.catalog({
-          color: "black",
-          [ALADIN_MARKER_STYLE]: "circle",
-        });
         aladin.addCatalog(nameCatalog);
-        aladin.addCatalog(descrCatalog);
-        sourceCatalogsRef.current = { name: nameCatalog, descr: descrCatalog };
+        sourceCatalogRef.current = nameCatalog;
 
         // SAFETY: ellipsesKey is JSON.stringify of SkyEllipse[].
         const skyEllipses = JSON.parse(ellipsesKey) as SkyEllipse[];
@@ -572,25 +774,27 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       } catch (error) {
         console.error("Error initializing Aladin:", error);
         aladinRef.current = null;
-        sourceCatalogsRef.current = null;
+        sourceCatalogRef.current = null;
       }
 
       return () => {
         overlaysByLabelRef.current = new Map();
-        sourceCatalogsRef.current = null;
+        sourceCatalogRef.current = null;
+        catalogSourcesRef.current = [];
+        openPopupRef.current = null;
         aladinRef.current = null;
       };
     }, [scriptReady, selectedSurvey, ellipsesKey, showSourceLabels]);
 
     useEffect(() => {
       const aladinApi = window.A;
-      const catalogs = sourceCatalogsRef.current;
-      if (!aladinApi || !catalogs) {
+      const catalog = sourceCatalogRef.current;
+      if (!aladinApi || !catalog) {
         return;
       }
 
-      catalogs.name.removeAll();
-      catalogs.descr.removeAll();
+      catalog.removeAll();
+      catalogSourcesRef.current = [];
 
       // SAFETY: additionalSourcesKey is JSON.stringify of AdditionalSource[].
       const sources = JSON.parse(additionalSourcesKey) as AdditionalSource[];
@@ -599,25 +803,39 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
           name: source.label,
           id: source.id,
           color: source.color ?? ADDITIONAL_OBJECTS_COLOR,
+          marker: source.marker,
         };
         if (source.description) {
-          data.popupTitle = source.label;
+          data.popupTitle = source.popupTitle ?? source.label;
           data.popupDesc = source.description;
-          catalogs.descr.addSources([
-            aladinApi.marker(source.ra, source.dec, {
-              ...data,
-              popupTitle: source.label,
-              popupDesc: source.description,
-              useMarkerDefaultIcon: false,
-            }),
-          ]);
         }
-        catalogs.name.addSources(aladinApi.source(source.ra, source.dec, data));
+        const catalogSource = aladinApi.source(source.ra, source.dec, data);
+        catalog.addSources(catalogSource);
+        catalogSourcesRef.current.push(catalogSource);
       });
 
       setAdditionalObjectsVisible(
         !hiddenLabelsRef.current.has(ADDITIONAL_OBJECTS_LABEL),
       );
+
+      const aladin = aladinRef.current;
+      const openPopup = openPopupRef.current;
+      if (aladin && openPopup) {
+        const popupSource = findPopupSource(
+          catalogSourcesRef.current,
+          openPopup,
+        );
+        if (popupSource) {
+          bindPopupToSource(aladin, popupSource);
+        } else {
+          aladin.showPopup(
+            openPopup.ra,
+            openPopup.dec,
+            openPopup.title,
+            openPopup.content,
+          );
+        }
+      }
     }, [
       additionalSourcesKey,
       scriptReady,

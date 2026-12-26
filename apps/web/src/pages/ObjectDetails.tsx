@@ -21,37 +21,12 @@ import { PgcObject, Schema } from "@leda/lib/clients/backend";
 import { useDataFetching } from "@leda/lib/hooks";
 import { backendClient } from "@leda/lib/clients";
 import { describeUnknownError } from "@leda/lib/tap";
+import { objectsToNeighborSources } from "../lib/sky/neighborSources";
 
-const NEIGHBOR_SOURCE_COLOR = "#84cc16";
 const NEIGHBOR_PAGE_SIZE = 20;
 
 function halfDiagonalDeg(fovX: number, fovY: number): number {
   return 0.5 * Math.hypot(fovX, fovY);
-}
-
-function objectsToNeighborSources(
-  objects: PgcObject[],
-  currentPgc: number,
-): SkySource[] {
-  return objects.flatMap((object) => {
-    if (object.pgc === currentPgc) {
-      return [];
-    }
-    const coordinates = object.catalogs.coordinates;
-    if (coordinates === null || coordinates === undefined) {
-      return [];
-    }
-    return [
-      {
-        ra: coordinates.equatorial.ra,
-        dec: coordinates.equatorial.dec,
-        label: object.catalogs.designation?.name || `PGC ${object.pgc}`,
-        id: object.pgc,
-        color: NEIGHBOR_SOURCE_COLOR,
-        description: `PGC ${object.pgc}<br/><a href="/object/${object.pgc}">Open object page</a>`,
-      },
-    ];
-  });
 }
 
 interface ObjectDetailsProps {
@@ -79,7 +54,7 @@ function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
         radius,
         page: 0,
         page_size: NEIGHBOR_PAGE_SIZE,
-        catalogs: ["objects"],
+        catalogs: ["objects", "corrected_cz"],
       },
     }).then((response) => {
       if (requestId !== requestIdRef.current) {
@@ -89,7 +64,7 @@ function ObjectDetails({ object, schema }: ObjectDetailsProps): ReactElement {
         return;
       }
       setNeighbors(
-        objectsToNeighborSources(response.data.data.objects, object.pgc),
+        objectsToNeighborSources(response.data.data.objects, object, schema),
       );
     });
   }
