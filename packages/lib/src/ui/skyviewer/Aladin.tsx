@@ -9,7 +9,6 @@ import {
 } from "react";
 
 import { Loading } from "../Loading";
-import "./aladin/styles.css";
 import { drawMarker, type SkyMarkerKind } from "./markers";
 import { skyPopupHtml } from "./popup";
 import {
@@ -143,6 +142,24 @@ const ALADIN_SURVEYS = [
 
 const DEFAULT_ALADIN_SURVEY = ALADIN_SURVEYS[0].survey;
 const ALADIN_MARKER_STYLE = "shape" as const;
+const ALADIN_POPUP_CLASSNAME = [
+  "[&_.aladin-popup-container]:box-border",
+  "[&_.aladin-popup-container]:!w-[260px]",
+  "[&_.aladin-popup-container]:max-w-[calc(100%-16px)]",
+  "[&_.aladin-popup]:box-border",
+  "[&_.aladin-popup]:min-w-0",
+  "[&_.aladin-popup]:w-full",
+  "[&_.aladin-popup]:!bg-app",
+  "[&_.aladin-popup]:!pt-2",
+  "[&_.aladin-popup]:!pr-7",
+  "[&_.aladin-popup]:!pb-2",
+  "[&_.aladin-popup]:!pl-2.5",
+  "[&_.aladin-popup]:!text-[13px]",
+  "[&_.aladin-popup]:!leading-[1.3]",
+  "[&_.aladin-popup]:!text-primary",
+  "[&_.aladin-popupTitle]:hidden",
+  "[&_.aladin-popup-arrow]:!border-t-app",
+].join(" ");
 
 const SOURCE_SIZE = 8;
 const LABEL_FONT = "14px sans-serif";
@@ -749,7 +766,11 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
         ) : (
           <div
             ref={aladinDivRef}
-            className={classNames("border min-h-0", className)}
+            className={classNames(
+              "border min-h-0",
+              ALADIN_POPUP_CLASSNAME,
+              className,
+            )}
           />
         )}
         <select

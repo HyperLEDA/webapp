@@ -146,28 +146,28 @@ function NeighborPopup({
   const velocity = object.catalogs.corrected_cz?.heliocentric;
 
   return (
-    <div className="leda-popup-fields">
-      <div className="leda-popup-field">
-        <span className="leda-popup-label">Name</span>
+    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[0.78rem] leading-[1.35]">
+      <div className="contents">
+        <span className="text-muted">Name</span>
         <a
-          className="leda-popup-value leda-popup-link"
+          className="min-w-0 truncate text-accent no-underline hover:underline focus-visible:underline"
           href={`/object/${object.pgc}`}
         >
           {name}
         </a>
       </div>
-      <div className="leda-popup-field">
-        <span className="leda-popup-label">PGC</span>
-        <span className="leda-popup-value">{object.pgc}</span>
+      <div className="contents">
+        <span className="text-muted">PGC</span>
+        <span className="min-w-0 truncate text-primary">{object.pgc}</span>
       </div>
-      <div className="leda-popup-field">
-        <span className="leda-popup-label">Nature</span>
-        <span className="leda-popup-value">{nature}</span>
+      <div className="contents">
+        <span className="text-muted">Nature</span>
+        <span className="min-w-0 truncate text-primary">{nature}</span>
       </div>
       {currentCoordinates && coordinates ? (
-        <div className="leda-popup-field">
-          <span className="leda-popup-label">Separation</span>
-          <span className="leda-popup-value">
+        <div className="contents">
+          <span className="text-muted">Separation</span>
+          <span className="min-w-0 truncate text-primary">
             {formatAngularSeparation(
               angularDistanceDeg(
                 currentCoordinates.ra,
@@ -180,9 +180,9 @@ function NeighborPopup({
         </div>
       ) : null}
       {velocity !== undefined ? (
-        <div className="leda-popup-field">
-          <span className="leda-popup-label">V_hel</span>
-          <span className="leda-popup-value">
+        <div className="contents">
+          <span className="text-muted">V_hel</span>
+          <span className="min-w-0 truncate text-primary">
             {velocity.v.toFixed(0)} {schema.units.corrected_cz.heliocentric.v}
           </span>
         </div>
