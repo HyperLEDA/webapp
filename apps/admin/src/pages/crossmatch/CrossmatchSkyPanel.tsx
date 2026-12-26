@@ -164,7 +164,6 @@ export function CrossmatchSkyPanel({
           ra={selected.ra}
           dec={selected.dec}
           fov={fovForRow(selected, radiusArcsec)}
-          className="min-h-0 w-full flex-1"
           additionalSources={sources}
           ellipses={searchEllipse}
         />

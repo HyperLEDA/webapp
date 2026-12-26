@@ -364,7 +364,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
       dec,
       fov,
       survey = DEFAULT_ALADIN_SURVEY,
-      className = "w-full h-96",
+      className,
       additionalSources,
       ellipses,
       legend = false,
@@ -743,7 +743,10 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     return (
       <div
         ref={containerRef}
-        className="flex h-full min-h-0 flex-1 flex-col gap-2"
+        className={classNames(
+          "flex h-full min-h-0 w-full flex-1 flex-col gap-2",
+          className,
+        )}
       >
         <SkyLegend
           entries={legendEntries}
@@ -751,25 +754,19 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
           onToggle={legend ? toggleLegendLabel : undefined}
         />
         {!scriptReady && !scriptError ? (
-          <div className={classNames("border min-h-0", className)}>
+          <div className="min-h-0 w-full flex-1 border">
             <Loading message="Loading sky viewer..." />
           </div>
         ) : scriptError ? (
-          <div
-            className={classNames(
-              "border flex items-center justify-center text-subtle text-sm min-h-0",
-              className,
-            )}
-          >
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center border text-sm text-subtle">
             Failed to load sky viewer
           </div>
         ) : (
           <div
             ref={aladinDivRef}
             className={classNames(
-              "border min-h-0",
+              "min-h-0 w-full flex-1 border",
               ALADIN_POPUP_CLASSNAME,
-              className,
             )}
           />
         )}

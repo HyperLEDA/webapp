@@ -502,13 +502,14 @@ export function AdminMergePgcPage(): ReactElement {
       ) : null}
 
       {skyView ? (
-        <SkyViewer
-          ra={skyView.ra}
-          dec={skyView.dec}
-          fov={skyView.fov}
-          className="w-full h-96"
-          additionalSources={skySources}
-        />
+        <div className="h-96">
+          <SkyViewer
+            ra={skyView.ra}
+            dec={skyView.dec}
+            fov={skyView.fov}
+            additionalSources={skySources}
+          />
+        </div>
       ) : null}
 
       <Stack>

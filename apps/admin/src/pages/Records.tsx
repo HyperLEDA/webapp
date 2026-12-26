@@ -774,13 +774,12 @@ export function RecordsPage(): ReactElement {
         onApply={handleApplyFilters}
       />
       {skyView ? (
-        <div className="mb-4">
+        <div className="mb-4 h-96">
           <SkyViewer
             ref={skyViewerRef}
             ra={skyView.ra}
             dec={skyView.dec}
             fov={skyView.fov}
-            className="w-full h-96"
             additionalSources={skySources}
           />
         </div>

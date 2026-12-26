@@ -287,17 +287,18 @@ export function SkyViewCard({
       )}
     >
       {hasCoordinates && ra !== undefined && dec !== undefined ? (
-        <SkyViewer
-          ra={ra}
-          dec={dec}
-          fov={fov}
-          ellipses={ellipses}
-          legend
-          showSourceLabels={false}
-          additionalSources={neighbors}
-          onViewChange={handleViewChange}
-          className="w-full aspect-square lg:aspect-auto lg:min-h-[100cqw] lg:flex-1"
-        />
+        <div className="aspect-square w-full min-h-0 lg:aspect-auto lg:min-h-[100cqw] lg:flex-1">
+          <SkyViewer
+            ra={ra}
+            dec={dec}
+            fov={fov}
+            ellipses={ellipses}
+            legend
+            showSourceLabels={false}
+            additionalSources={neighbors}
+            onViewChange={handleViewChange}
+          />
+        </div>
       ) : (
         <CatalogNoData />
       )}

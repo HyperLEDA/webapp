@@ -255,17 +255,18 @@ function SearchResults({
   return (
     <Stack>
       {skyView ? (
-        <SkyViewer
-          ref={aladinRef}
-          ra={skyView.ra}
-          dec={skyView.dec}
-          fov={skyView.fov}
-          className="w-full h-72"
-          additionalSources={skySources}
-          onSourceClick={(id) =>
-            window.open(`/object/${id}`, "_blank", "noopener,noreferrer")
-          }
-        />
+        <div className="h-72">
+          <SkyViewer
+            ref={aladinRef}
+            ra={skyView.ra}
+            dec={skyView.dec}
+            fov={skyView.fov}
+            additionalSources={skySources}
+            onSourceClick={(id) =>
+              window.open(`/object/${id}`, "_blank", "noopener,noreferrer")
+            }
+          />
+        </div>
       ) : null}
       {sections.map((section) => (
         <Stack key={section.id}>
