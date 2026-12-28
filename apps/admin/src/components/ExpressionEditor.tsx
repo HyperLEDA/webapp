@@ -3,44 +3,49 @@ import type * as Monaco from "monaco-editor";
 import type { editor, Position } from "monaco-editor";
 import { ReactElement } from "react";
 import { useTheme } from "@leda/lib/ui";
-import {
-  CROSSMATCH_EXPRESSION_TOKENS,
-  EXPRESSION_TOKENS,
-} from "./expressionTokens";
+import { EXPRESSION_TOKENS, type ExpressionToken } from "./expressionTokens";
 
 const LANGUAGE_ID = "leda-expression";
-const CROSSMATCH_LANGUAGE_ID = "leda-crossmatch-expression";
-const CROSSMATCH_FIELDS = [
-  "ra",
-  "e_ra",
-  "dec",
-  "e_dec",
-  "redshift",
-  "redshift_error",
-  "type",
-  "name",
-];
 
-const registeredLanguages = new Set<string>();
+interface ExpressionLookup {
+  name: string;
+  detail: string;
+  fields?: readonly string[];
+}
 
-function registerExpressionLanguage(
-  monaco: typeof Monaco,
-  languageId: string,
-): void {
-  if (registeredLanguages.has(languageId)) {
+const modelLookups = new WeakMap<
+  editor.ITextModel,
+  readonly ExpressionLookup[]
+>();
+let languageRegistered = false;
+
+function tokensForModel(model: editor.ITextModel): ExpressionToken[] {
+  const lookups = modelLookups.get(model) ?? [];
+  const lookupTokens = lookups.map(
+    ({ name, detail, fields }): ExpressionToken => ({
+      label: name,
+      insert: `${name}("\${1:${fields?.[0] ?? "name"}}")`,
+      kind: "function",
+      detail,
+    }),
+  );
+  return [...lookupTokens, ...EXPRESSION_TOKENS];
+}
+
+function registerExpressionLanguage(monaco: typeof Monaco): void {
+  if (languageRegistered) {
     return;
   }
-  const crossmatch = languageId === CROSSMATCH_LANGUAGE_ID;
-  const tokens = crossmatch ? CROSSMATCH_EXPRESSION_TOKENS : EXPRESSION_TOKENS;
-  monaco.languages.register({ id: languageId });
-  monaco.languages.setMonarchTokensProvider(languageId, {
-    keywords: tokens.map((token) => token.label),
+  monaco.languages.register({ id: LANGUAGE_ID });
+  monaco.languages.setMonarchTokensProvider(LANGUAGE_ID, {
+    keywords: EXPRESSION_TOKENS.map((token) => token.label),
     tokenizer: {
       root: [
         [/"(?:\\.|[^"\\])*"/, "string"],
         [/'[^']*'/, "string"],
         [/\d+(?:\.\d+)?/, "number"],
         [/[+\-*/%=()<>!&|,]/, "delimiter"],
+        [/[a-zA-Z_]\w*(?=\s*\()/, "keyword"],
         [
           /[a-zA-Z_]\w*/,
           {
@@ -53,8 +58,8 @@ function registerExpressionLanguage(
       ],
     },
   });
-  monaco.languages.registerCompletionItemProvider(languageId, {
-    triggerCharacters: crossmatch ? ["(", '"', "'"] : ["(", '"'],
+  monaco.languages.registerCompletionItemProvider(LANGUAGE_ID, {
+    triggerCharacters: ["(", '"', "'"],
     provideCompletionItems(model: editor.ITextModel, position: Position) {
       const word = model.getWordUntilPosition(position);
       const range = {
@@ -63,28 +68,25 @@ function registerExpressionLanguage(
         startColumn: word.startColumn,
         endColumn: word.endColumn,
       };
-      if (crossmatch) {
-        const prefix = model
-          .getLineContent(position.lineNumber)
-          .slice(0, position.column - 1);
-        const lookup = /\b(record|candidate)\(\s*["']\w*$/u.exec(prefix)?.[1];
-        if (lookup) {
-          const fields = [
-            lookup === "record" ? "id" : "pgc",
-            ...CROSSMATCH_FIELDS,
-          ];
-          return {
-            suggestions: fields.map((field) => ({
-              label: field,
-              kind: monaco.languages.CompletionItemKind.Field,
-              insertText: field,
-              range,
-            })),
-          };
-        }
+      const prefix = model
+        .getLineContent(position.lineNumber)
+        .slice(0, position.column - 1);
+      const name = /\b([a-zA-Z_]\w*)\(\s*["']\w*$/u.exec(prefix)?.[1];
+      const fields = modelLookups
+        .get(model)
+        ?.find((lookup) => lookup.name === name)?.fields;
+      if (fields) {
+        return {
+          suggestions: fields.map((field) => ({
+            label: field,
+            kind: monaco.languages.CompletionItemKind.Field,
+            insertText: field,
+            range,
+          })),
+        };
       }
       return {
-        suggestions: tokens.map((token) => ({
+        suggestions: tokensForModel(model).map((token) => ({
           label: token.label,
           kind:
             token.kind === "function"
@@ -100,13 +102,15 @@ function registerExpressionLanguage(
       };
     },
   });
-  monaco.languages.registerHoverProvider(languageId, {
+  monaco.languages.registerHoverProvider(LANGUAGE_ID, {
     provideHover(model: editor.ITextModel, position: Position) {
       const word = model.getWordAtPosition(position);
       if (!word) {
         return null;
       }
-      const token = tokens.find((item) => item.label === word.word);
+      const token = tokensForModel(model).find(
+        (item) => item.label === word.word,
+      );
       if (!token) {
         return null;
       }
@@ -121,7 +125,7 @@ function registerExpressionLanguage(
       };
     },
   });
-  registeredLanguages.add(languageId);
+  languageRegistered = true;
 }
 
 const EDITOR_HEIGHT_PX = 110;
@@ -131,29 +135,32 @@ export function ExpressionEditor({
   onChange,
   disabled,
   ariaLabel,
-  crossmatch = false,
+  lookups,
 }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
   ariaLabel?: string;
-  crossmatch?: boolean;
+  lookups: readonly ExpressionLookup[];
 }): ReactElement {
   const { effectiveTheme } = useTheme();
-  const languageId = crossmatch ? CROSSMATCH_LANGUAGE_ID : LANGUAGE_ID;
 
   return (
     <div className="overflow-hidden rounded border border-border bg-surface-2 focus-within:ring-2 focus-within:ring-accent focus-within:border-transparent">
       <Editor
         height={`${EDITOR_HEIGHT_PX}px`}
-        language={languageId}
+        language={LANGUAGE_ID}
         theme={effectiveTheme === "dark" ? "vs-dark" : "light"}
         value={value}
         onChange={(next) => {
           onChange(next ?? "");
         }}
-        beforeMount={(monaco) => {
-          registerExpressionLanguage(monaco, languageId);
+        beforeMount={registerExpressionLanguage}
+        onMount={(instance) => {
+          const model = instance.getModel();
+          if (model) {
+            modelLookups.set(model, lookups);
+          }
         }}
         options={{
           ariaLabel,

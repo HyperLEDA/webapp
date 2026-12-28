@@ -48,7 +48,7 @@ function rulePhrases(input: SubmitCrossmatchV2SummaryInput): string[] {
     phrases.push(`have a p-value of at least ${minP}`);
   }
   if (input.useCustomRule) {
-    phrases.push("satisfies the custom rule");
+    phrases.push("satisfy the custom rule");
   }
   return phrases;
 }

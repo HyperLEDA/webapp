@@ -40,6 +40,7 @@ const HISTORY_STORAGE_KEY = "leda.admin.structured-upload.history";
 const HISTORY_MAX_ENTRIES = 20;
 const HISTORY_INPUT_TRUNCATE = 28;
 const EXPRESSION_QUERY_PREFIX = "expr.";
+const FORMULA_LOOKUPS = [{ name: "col", detail: "Rawdata column" }];
 
 interface StructuredUploadDraft {
   catalog: string;
@@ -823,6 +824,7 @@ export function AdminStructuredUploadPage(): ReactElement {
                       >
                         <ExpressionEditor
                           ariaLabel={field.name}
+                          lookups={FORMULA_LOOKUPS}
                           value={values.expressions[field.name] ?? ""}
                           disabled={busy}
                           onChange={(value) => {

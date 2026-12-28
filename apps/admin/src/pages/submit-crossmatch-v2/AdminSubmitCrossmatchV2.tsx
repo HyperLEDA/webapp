@@ -38,6 +38,28 @@ const DEFAULT_REDSHIFT_TOLERANCE = 0.01;
 const DEFAULT_P_VALUE_MIN = 0.05;
 const DEFAULT_BATCH_SIZE = 1000;
 const DRAFT_STORAGE_KEY = "leda.admin.submit-crossmatch-v2.draft";
+const FORMULA_FIELDS = [
+  "ra",
+  "e_ra",
+  "dec",
+  "e_dec",
+  "redshift",
+  "redshift_error",
+  "type",
+  "name",
+];
+const FORMULA_LOOKUPS = [
+  {
+    name: "record",
+    detail: "Read a record field",
+    fields: [...FORMULA_FIELDS, "id"],
+  },
+  {
+    name: "candidate",
+    detail: "Read a candidate field",
+    fields: [...FORMULA_FIELDS, "pgc"],
+  },
+];
 
 interface SubmitCrossmatchV2Draft {
   tableName: string;
@@ -360,7 +382,7 @@ function MatchRuleFields(): ReactElement {
       {values.useCustomRule && (
         <ExpressionEditor
           ariaLabel="Custom rule"
-          crossmatch
+          lookups={FORMULA_LOOKUPS}
           value={values.customExpression}
           disabled={busy}
           onChange={(value) => {

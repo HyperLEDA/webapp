@@ -10,12 +10,6 @@ export type ExpressionToken = {
 
 export const EXPRESSION_TOKENS: ExpressionToken[] = [
   {
-    label: "col",
-    insert: 'col("${1:name}")',
-    kind: "function",
-    detail: "Rawdata column",
-  },
-  {
     label: "sin",
     insert: "sin(${1:x})",
     kind: "function",
@@ -398,20 +392,4 @@ export const EXPRESSION_TOKENS: ExpressionToken[] = [
   { label: "arcmin", insert: "arcmin", kind: "constant", detail: "Arcminute" },
   { label: "arcsec", insert: "arcsec", kind: "constant", detail: "Arcsecond" },
   { label: "mag", insert: "mag", kind: "constant", detail: "Magnitude" },
-];
-
-export const CROSSMATCH_EXPRESSION_TOKENS: ExpressionToken[] = [
-  {
-    label: "record",
-    insert: 'record("${1:ra}")',
-    kind: "function",
-    detail: "Read a record field",
-  },
-  {
-    label: "candidate",
-    insert: 'candidate("${1:ra}")',
-    kind: "function",
-    detail: "Read a candidate field",
-  },
-  ...EXPRESSION_TOKENS.filter((token) => token.label !== "col"),
 ];
