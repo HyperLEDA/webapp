@@ -219,14 +219,14 @@ function formatPValue(p: number | null | undefined): string | null {
   return `p${p === 0 ? "0" : p.toPrecision(2)}`;
 }
 
-function formatCandidateLabel(candidate: RecordCrossmatchCandidate): string {
+function formatCandidateDetails(
+  candidate: RecordCrossmatchCandidate,
+): string | null {
   const parts = [
     formatSeparation(candidate.comparison.separation),
     formatPValue(candidate.statistics.p),
   ].filter((part): part is string => part !== null);
-  return parts.length > 0
-    ? `${candidate.pgc} (${parts.join(", ")})`
-    : String(candidate.pgc);
+  return parts.length > 0 ? `(${parts.join(", ")})` : null;
 }
 
 function sortCandidatesByDistance(
@@ -284,12 +284,16 @@ function renderCandidates(record: ApiRecord): CellPrimitive {
       ) : null}
       {candidates.map((candidate, index) => {
         const objectLink = publicObjectUrl(candidate.pgc);
+        const details = formatCandidateDetails(candidate);
         return (
           <Fragment key={candidate.pgc}>
             {index > 0 ? ", " : null}
             <Link href={objectLink.href} external={objectLink.external}>
-              {formatCandidateLabel(candidate)}
+              {candidate.pgc}
             </Link>
+            {details !== null ? (
+              <span className="text-muted"> {details}</span>
+            ) : null}
           </Fragment>
         );
       })}
