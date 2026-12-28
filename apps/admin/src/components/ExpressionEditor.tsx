@@ -3,19 +3,38 @@ import type * as Monaco from "monaco-editor";
 import type { editor, Position } from "monaco-editor";
 import { ReactElement } from "react";
 import { useTheme } from "@leda/lib/ui";
-import { EXPRESSION_TOKENS } from "./expressionTokens";
+import {
+  CROSSMATCH_EXPRESSION_TOKENS,
+  EXPRESSION_TOKENS,
+} from "./expressionTokens";
 
 const LANGUAGE_ID = "leda-expression";
+const CROSSMATCH_LANGUAGE_ID = "leda-crossmatch-expression";
+const CROSSMATCH_FIELDS = [
+  "ra",
+  "e_ra",
+  "dec",
+  "e_dec",
+  "redshift",
+  "redshift_error",
+  "type",
+  "name",
+];
 
-let languageRegistered = false;
+const registeredLanguages = new Set<string>();
 
-function registerExpressionLanguage(monaco: typeof Monaco): void {
-  if (languageRegistered) {
+function registerExpressionLanguage(
+  monaco: typeof Monaco,
+  languageId: string,
+): void {
+  if (registeredLanguages.has(languageId)) {
     return;
   }
-  monaco.languages.register({ id: LANGUAGE_ID });
-  monaco.languages.setMonarchTokensProvider(LANGUAGE_ID, {
-    keywords: EXPRESSION_TOKENS.map((token) => token.label),
+  const crossmatch = languageId === CROSSMATCH_LANGUAGE_ID;
+  const tokens = crossmatch ? CROSSMATCH_EXPRESSION_TOKENS : EXPRESSION_TOKENS;
+  monaco.languages.register({ id: languageId });
+  monaco.languages.setMonarchTokensProvider(languageId, {
+    keywords: tokens.map((token) => token.label),
     tokenizer: {
       root: [
         [/"(?:\\.|[^"\\])*"/, "string"],
@@ -34,8 +53,8 @@ function registerExpressionLanguage(monaco: typeof Monaco): void {
       ],
     },
   });
-  monaco.languages.registerCompletionItemProvider(LANGUAGE_ID, {
-    triggerCharacters: ["(", '"'],
+  monaco.languages.registerCompletionItemProvider(languageId, {
+    triggerCharacters: crossmatch ? ["(", '"', "'"] : ["(", '"'],
     provideCompletionItems(model: editor.ITextModel, position: Position) {
       const word = model.getWordUntilPosition(position);
       const range = {
@@ -44,8 +63,28 @@ function registerExpressionLanguage(monaco: typeof Monaco): void {
         startColumn: word.startColumn,
         endColumn: word.endColumn,
       };
+      if (crossmatch) {
+        const prefix = model
+          .getLineContent(position.lineNumber)
+          .slice(0, position.column - 1);
+        const lookup = /\b(record|candidate)\(\s*["']\w*$/u.exec(prefix)?.[1];
+        if (lookup) {
+          const fields = [
+            lookup === "record" ? "id" : "pgc",
+            ...CROSSMATCH_FIELDS,
+          ];
+          return {
+            suggestions: fields.map((field) => ({
+              label: field,
+              kind: monaco.languages.CompletionItemKind.Field,
+              insertText: field,
+              range,
+            })),
+          };
+        }
+      }
       return {
-        suggestions: EXPRESSION_TOKENS.map((token) => ({
+        suggestions: tokens.map((token) => ({
           label: token.label,
           kind:
             token.kind === "function"
@@ -61,13 +100,13 @@ function registerExpressionLanguage(monaco: typeof Monaco): void {
       };
     },
   });
-  monaco.languages.registerHoverProvider(LANGUAGE_ID, {
+  monaco.languages.registerHoverProvider(languageId, {
     provideHover(model: editor.ITextModel, position: Position) {
       const word = model.getWordAtPosition(position);
       if (!word) {
         return null;
       }
-      const token = EXPRESSION_TOKENS.find((item) => item.label === word.word);
+      const token = tokens.find((item) => item.label === word.word);
       if (!token) {
         return null;
       }
@@ -82,7 +121,7 @@ function registerExpressionLanguage(monaco: typeof Monaco): void {
       };
     },
   });
-  languageRegistered = true;
+  registeredLanguages.add(languageId);
 }
 
 const EDITOR_HEIGHT_PX = 110;
@@ -92,26 +131,29 @@ export function ExpressionEditor({
   onChange,
   disabled,
   ariaLabel,
+  crossmatch = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
   ariaLabel?: string;
+  crossmatch?: boolean;
 }): ReactElement {
   const { effectiveTheme } = useTheme();
+  const languageId = crossmatch ? CROSSMATCH_LANGUAGE_ID : LANGUAGE_ID;
 
   return (
     <div className="overflow-hidden rounded border border-border bg-surface-2 focus-within:ring-2 focus-within:ring-accent focus-within:border-transparent">
       <Editor
         height={`${EDITOR_HEIGHT_PX}px`}
-        language={LANGUAGE_ID}
+        language={languageId}
         theme={effectiveTheme === "dark" ? "vs-dark" : "light"}
         value={value}
         onChange={(next) => {
           onChange(next ?? "");
         }}
         beforeMount={(monaco) => {
-          registerExpressionLanguage(monaco);
+          registerExpressionLanguage(monaco, languageId);
         }}
         options={{
           ariaLabel,

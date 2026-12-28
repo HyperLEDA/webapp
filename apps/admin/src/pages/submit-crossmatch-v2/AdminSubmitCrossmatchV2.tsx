@@ -22,6 +22,7 @@ import {
 } from "@leda/lib/ui";
 import { sameEnvTasksOrigin } from "@leda/lib/origins";
 import { ColumnSearchInput } from "../../components/ColumnSearchInput";
+import { ExpressionEditor } from "../../components/ExpressionEditor";
 import { FormTableSearchField } from "../../components/form/FormTableSearchField";
 import { Accordion } from "../../components/ui";
 import {
@@ -52,6 +53,8 @@ interface SubmitCrossmatchV2Draft {
   useNature: boolean;
   usePValue: boolean;
   pValueMin: number;
+  useCustomRule: boolean;
+  customExpression: string;
   acceptMode: AcceptMode;
   batchSize: number;
 }
@@ -70,6 +73,8 @@ const DEFAULTS: SubmitCrossmatchV2Draft = {
   useNature: false,
   usePValue: false,
   pValueMin: DEFAULT_P_VALUE_MIN,
+  useCustomRule: false,
+  customExpression: "",
   acceptMode: "exactly_one",
   batchSize: DEFAULT_BATCH_SIZE,
 };
@@ -88,6 +93,8 @@ const PREFILL_SCHEMA: FormPrefillSchema<SubmitCrossmatchV2Draft> = {
   useNature: "boolean",
   usePValue: "boolean",
   pValueMin: "number",
+  useCustomRule: "boolean",
+  customExpression: "string",
   acceptMode: "string",
   batchSize: "number",
 };
@@ -125,6 +132,8 @@ function normalizeDraft(
     pValueMin: Number.isFinite(draft.pValueMin)
       ? Number(draft.pValueMin)
       : DEFAULT_P_VALUE_MIN,
+    useCustomRule: draft.useCustomRule === true,
+    customExpression: draft.customExpression ?? "",
     acceptMode,
     batchSize: Number.isFinite(draft.batchSize)
       ? Number(draft.batchSize)
@@ -147,6 +156,8 @@ function isEmptyDraft(draft: SubmitCrossmatchV2Draft): boolean {
     !draft.useNature &&
     !draft.usePValue &&
     draft.pValueMin === DEFAULT_P_VALUE_MIN &&
+    !draft.useCustomRule &&
+    !draft.customExpression.trim() &&
     draft.acceptMode === "exactly_one" &&
     draft.batchSize === DEFAULT_BATCH_SIZE
   );
@@ -159,20 +170,10 @@ interface SubmitRulesPayload {
   redshift?: { tolerance: number };
   nature?: object;
   pvalue?: { min_p: number };
+  custom?: { expression: string };
 }
 
-function buildRules(draft: {
-  useRadius: boolean;
-  radiusArcsec: number;
-  useName: boolean;
-  useClaimedPgc: boolean;
-  pgcColumn: string;
-  useRedshift: boolean;
-  redshiftTolerance: number;
-  useNature: boolean;
-  usePValue: boolean;
-  pValueMin: number;
-}): SubmitRulesPayload {
+function buildRules(draft: SubmitCrossmatchV2Draft): SubmitRulesPayload {
   const rules: SubmitRulesPayload = {};
   if (draft.useRadius) {
     rules.within_radius = { radius_arcsec: draft.radiusArcsec };
@@ -191,6 +192,9 @@ function buildRules(draft: {
   }
   if (draft.usePValue) {
     rules.pvalue = { min_p: draft.pValueMin };
+  }
+  if (draft.useCustomRule) {
+    rules.custom = { expression: draft.customExpression.trim() };
   }
   return rules;
 }
@@ -342,6 +346,28 @@ function MatchRuleFields(): ReactElement {
           className="w-20"
         />
       </label>
+      <label className="flex items-center gap-2 text-subtle">
+        <Input
+          kind="checkbox"
+          checked={values.useCustomRule}
+          disabled={busy}
+          onChange={(event) => {
+            form.setFieldValue("useCustomRule", event.target.checked);
+          }}
+        />
+        Custom rule
+      </label>
+      {values.useCustomRule && (
+        <ExpressionEditor
+          ariaLabel="Custom rule"
+          crossmatch
+          value={values.customExpression}
+          disabled={busy}
+          onChange={(value) => {
+            form.setFieldValue("customExpression", value);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -409,6 +435,9 @@ function validateForm(values: SubmitCrossmatchV2Draft): string | null {
   }
   if (values.usePValue && !(values.pValueMin >= 0 && values.pValueMin <= 1)) {
     return "P-value threshold must be between 0 and 1 when the p-value rule is enabled.";
+  }
+  if (values.useCustomRule && !values.customExpression.trim()) {
+    return "Enter a boolean formula for the custom rule.";
   }
   if (
     !Number.isInteger(values.batchSize) ||
@@ -576,6 +605,7 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
     useNature: values.useNature,
     usePValue: values.usePValue,
     pValueMin: values.pValueMin,
+    useCustomRule: values.useCustomRule,
     acceptMode: values.acceptMode,
   });
 

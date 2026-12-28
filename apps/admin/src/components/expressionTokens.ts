@@ -156,6 +156,12 @@ export const EXPRESSION_TOKENS: ExpressionToken[] = [
     detail: "Round to ndigits decimal places, keeping units",
   },
   {
+    label: "isfinite",
+    insert: "isfinite(${1:x})",
+    kind: "function",
+    detail: "True where the value is finite",
+  },
+  {
     label: "and_",
     insert: "and_(${1:a}, ${2:b})",
     kind: "function",
@@ -274,6 +280,13 @@ export const EXPRESSION_TOKENS: ExpressionToken[] = [
       'Convert to degrees; e.g. "00 02 08.4" (hourangle), "+16 35 13" (deg), "00h02m08.4s". Slow on text, parses each value separately. Prefer numeric columns with units, e.g. col("ra") or col("ra_h") / unit("h") * 15 * deg',
   },
   {
+    label: "separation",
+    insert: "separation(${1:ra1}, ${2:dec1}, ${3:ra2}, ${4:dec2})",
+    kind: "function",
+    detail:
+      "Angular separation between two positions in the same frame; dimensionless inputs are degrees",
+  },
+  {
     label: "to_icrs_ra",
     insert: 'to_icrs_ra(${1:lon}, ${2:lat}, "${3:frame}")',
     kind: "function",
@@ -363,4 +376,20 @@ export const EXPRESSION_TOKENS: ExpressionToken[] = [
   { label: "arcmin", insert: "arcmin", kind: "constant", detail: "Arcminute" },
   { label: "arcsec", insert: "arcsec", kind: "constant", detail: "Arcsecond" },
   { label: "mag", insert: "mag", kind: "constant", detail: "Magnitude" },
+];
+
+export const CROSSMATCH_EXPRESSION_TOKENS: ExpressionToken[] = [
+  {
+    label: "record",
+    insert: 'record("${1:ra}")',
+    kind: "function",
+    detail: "Read a record field",
+  },
+  {
+    label: "candidate",
+    insert: 'candidate("${1:ra}")',
+    kind: "function",
+    detail: "Read a candidate field",
+  },
+  ...EXPRESSION_TOKENS.filter((token) => token.label !== "col"),
 ];
