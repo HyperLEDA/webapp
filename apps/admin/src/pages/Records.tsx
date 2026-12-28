@@ -1,4 +1,4 @@
-import { ReactElement, useEffect, useRef, useState } from "react";
+import { Fragment, ReactElement, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { MdMyLocation } from "react-icons/md";
 import { assignRecordPgcs, getRecords } from "../clients/admin";
@@ -27,7 +27,6 @@ import {
   RightAscension,
   type SkyViewerHandle,
 } from "@leda/lib/ui";
-import { Badge } from "../components/ui";
 import { PgcLookupInput, resolvePgcQuery } from "../components/PgcLookupInput";
 import { getTableSuggestions } from "../components/TableSearchInput";
 import {
@@ -200,50 +199,63 @@ function isNumericCell(value: CellPrimitive): value is number {
   return Number.isFinite(value);
 }
 
-function getCandidatePgcs(record: ApiRecord): number[] {
-  const fromCandidates = record.crossmatch.candidates
-    .map((candidate) => candidate.pgc)
-    .filter(
-      (pgc): pgc is number => Number.isFinite(pgc) && Number.isInteger(pgc),
-    );
-
-  const recordPgc = record.pgc ?? null;
+function formatSeparation(
+  separation: number | null | undefined,
+): string | null {
   if (
-    recordPgc === null ||
-    !Number.isFinite(recordPgc) ||
-    !Number.isInteger(recordPgc)
+    separation === null ||
+    separation === undefined ||
+    !Number.isFinite(separation)
   ) {
-    return fromCandidates;
+    return null;
   }
-
-  if (fromCandidates.includes(recordPgc)) {
-    return fromCandidates;
-  }
-
-  return [recordPgc, ...fromCandidates];
+  return `${separation.toFixed(1)}″`;
 }
 
 function renderCandidates(record: ApiRecord): CellPrimitive {
-  const pgcNumbers = getCandidatePgcs(record);
-  if (pgcNumbers.length === 0) {
+  const candidates = record.crossmatch.candidates.filter((candidate) =>
+    Number.isInteger(candidate.pgc),
+  );
+  const recordPgc = record.pgc ?? null;
+  const extraPgc =
+    recordPgc !== null &&
+    Number.isInteger(recordPgc) &&
+    !candidates.some((candidate) => candidate.pgc === recordPgc)
+      ? recordPgc
+      : null;
+
+  if (candidates.length === 0 && extraPgc === null) {
     return "—";
   }
 
   return (
-    <>
-      {pgcNumbers.map((pgc, index) => {
-        const objectLink = publicObjectUrl(pgc);
-        return (
-          <Badge
-            key={`${pgc}-${index}`}
-            href={objectLink.href}
-            external={objectLink.external}
+    <span>
+      {extraPgc !== null ? (
+        <>
+          <Link
+            href={publicObjectUrl(extraPgc).href}
+            external={publicObjectUrl(extraPgc).external}
           >
-            {pgc}
-          </Badge>
+            {extraPgc}
+          </Link>
+          {candidates.length > 0 ? ", " : null}
+        </>
+      ) : null}
+      {candidates.map((candidate, index) => {
+        const objectLink = publicObjectUrl(candidate.pgc);
+        const separation = formatSeparation(candidate.comparison.separation);
+        return (
+          <Fragment key={candidate.pgc}>
+            {index > 0 ? ", " : null}
+            <Link href={objectLink.href} external={objectLink.external}>
+              {separation !== null
+                ? `${candidate.pgc} (${separation})`
+                : candidate.pgc}
+            </Link>
+          </Fragment>
         );
       })}
-    </>
+    </span>
   );
 }
 
@@ -279,7 +291,14 @@ const columns: Column[] = [
 const FILTERABLE_COLUMNS = columns
   .map((column) => column.slug)
   .filter((slug) => slug !== "");
-const defaultVisibleColumns = ["Name", "Table", "PGC", "Redshift", "Nature"];
+const defaultVisibleColumns = [
+  "Name",
+  "Table",
+  "PGC",
+  "Redshift",
+  "Nature",
+  "Candidates",
+];
 
 function parseVisibleColumns(value: string | null): string[] {
   if (value === null || value.trim() === "") {
