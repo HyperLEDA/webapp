@@ -2,8 +2,8 @@ import { ReactElement, useEffect, useMemo, useRef, useState } from "react";
 import { MdInfo } from "react-icons/md";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { AppTooltip } from "@leda/lib/ui";
-import { useTheme } from "../../hooks/useTheme";
+import { AppTooltip } from "./AppTooltip";
+import { useTheme } from "./useTheme";
 
 export interface PlotSeries {
   x: number[];
