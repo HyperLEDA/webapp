@@ -1,8 +1,14 @@
-import { ReactElement, useEffect, useState } from "react";
+import { ReactElement, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import classNames from "classnames";
 import { MdAdd, MdClose } from "react-icons/md";
-import type { Schema as BackendSchema } from "@leda/lib/clients/backend";
+import { angularDistanceDeg } from "@leda/lib/astronomy";
+import { backendClient } from "@leda/lib/clients";
+import {
+  querySimple,
+  type PgcObject,
+  type Schema as BackendSchema,
+} from "@leda/lib/clients/backend";
 import { getRecords, setCrossmatchResults } from "../clients/admin";
 import type {
   GetRecordsData,
@@ -31,13 +37,15 @@ import {
   RightAscension,
   Stack,
   type SkyEllipse,
+  type SkyMarkerKind,
+  type SkySource,
+  type SkyViewFrame,
 } from "@leda/lib/ui";
 import { PgcLookupInput, resolvePgcQuery } from "../components/PgcLookupInput";
 import {
   Accordion,
   Badge,
   type BadgeType,
-  CopyButton,
   ObjectSummary,
 } from "../components/ui";
 import { useDataFetching } from "@leda/lib/hooks";
@@ -53,6 +61,24 @@ const RECORD_ELLIPSE_COLOR = "#f59e0b";
 const CANDIDATE_ELLIPSE_COLOR = "#38bdf8";
 const RECORD_ELLIPSE_LABEL = "Record";
 const CANDIDATE_ELLIPSE_LABEL = "Candidates";
+const NEIGHBOR_PAGE_SIZE = 20;
+
+const NATURE_MARKERS = {
+  "*": "star",
+  G: "galaxy",
+  IG: "galaxy",
+  M: "galaxy",
+  M2: "galaxy",
+  M3: "galaxy",
+  "M+": "galaxy",
+  "cl*": "cluster",
+  OC: "cluster",
+  GC: "cluster",
+  HII: "ism",
+  Neb: "ism",
+  PNe: "ism",
+  SNR: "ism",
+} as const satisfies Record<string, SkyMarkerKind>;
 
 function createDescription(
   redshift?: { z: number; z_error: number } | null,
@@ -63,11 +89,93 @@ function createDescription(
   return `z: ${redshift.z.toFixed(4)} ± ${redshift.z_error.toFixed(4)}`;
 }
 
+function coordinateErrorArcsec(error: number, unit: string): number {
+  return unit === "arcsec" ? error : error * 3600;
+}
+
 function meanAstrometryPrecisionArcsec(
   raErrorDeg: number,
   decErrorDeg: number,
 ): number {
   return ((raErrorDeg + decErrorDeg) / 2) * 3600;
+}
+
+function halfDiagonalDeg(fovX: number, fovY: number): number {
+  return 0.5 * Math.hypot(fovX, fovY);
+}
+
+function formatAngularSeparation(distanceDeg: number): string {
+  const arcsec = distanceDeg * 3600;
+  if (arcsec < 60) {
+    return `${arcsec.toFixed(1)}″`;
+  }
+  const arcmin = arcsec / 60;
+  if (arcmin < 60) {
+    return `${arcmin.toFixed(1)}′`;
+  }
+  return `${distanceDeg.toFixed(2)}°`;
+}
+
+function NeighborPopup({
+  object,
+  record,
+  schema,
+}: {
+  object: PgcObject;
+  record: ApiRecord;
+  schema: BackendSchema;
+}): ReactElement {
+  const name = object.catalogs.designation?.name || `PGC ${object.pgc}`;
+  const nature = object.catalogs.nature?.type_name || "Unknown";
+  const recordCoordinates = record.catalogs.icrs;
+  const coordinates = object.catalogs.coordinates?.equatorial;
+  const velocity = object.catalogs.corrected_cz?.heliocentric;
+  const objectLink = publicObjectUrl(object.pgc);
+
+  return (
+    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[0.78rem] leading-[1.35]">
+      <div className="contents">
+        <span className="text-muted">Name</span>
+        <a
+          className="min-w-0 truncate text-accent no-underline hover:underline focus-visible:underline"
+          href={objectLink.href}
+        >
+          {name}
+        </a>
+      </div>
+      <div className="contents">
+        <span className="text-muted">PGC</span>
+        <span className="min-w-0 truncate text-primary">{object.pgc}</span>
+      </div>
+      <div className="contents">
+        <span className="text-muted">Nature</span>
+        <span className="min-w-0 truncate text-primary">{nature}</span>
+      </div>
+      {recordCoordinates && coordinates ? (
+        <div className="contents">
+          <span className="text-muted">Separation</span>
+          <span className="min-w-0 truncate text-primary">
+            {formatAngularSeparation(
+              angularDistanceDeg(
+                recordCoordinates.ra,
+                recordCoordinates.dec,
+                coordinates.ra,
+                coordinates.dec,
+              ),
+            )}
+          </span>
+        </div>
+      ) : null}
+      {velocity !== undefined ? (
+        <div className="contents">
+          <span className="text-muted">V_hel</span>
+          <span className="min-w-0 truncate text-primary">
+            {velocity.v.toFixed(0)} {schema.units.corrected_cz.heliocentric.v}
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function errorEllipse(
@@ -468,6 +576,8 @@ function RecordCrossmatchDetails({
   const [resolving, setResolving] = useState<ResolutionChoice | null>(null);
   const [addingCandidate, setAddingCandidate] = useState(false);
   const [resolveError, setResolveError] = useState<string | null>(null);
+  const [neighbors, setNeighbors] = useState<SkySource[]>([]);
+  const neighborRequestIdRef = useRef(0);
   const { record, candidates, schema, previousRecordHref, nextRecordHref } =
     data;
   const icrs = record.catalogs.icrs;
@@ -481,6 +591,11 @@ function RecordCrossmatchDetails({
     record,
   );
   const skyEllipses = astrometryEllipses(candidates, record);
+  const drawnPgcs = new Set(candidates.map((candidate) => candidate.pgc));
+  if (assignedPgc !== null) {
+    drawnPgcs.add(assignedPgc);
+  }
+  const skySources = [...candidateSources, ...neighbors];
   const triageBadgeType: BadgeType =
     triageStatus === "resolved" ? "success" : "warning";
   const triageBadgeLabel = getResource(
@@ -575,9 +690,68 @@ function RecordCrossmatchDetails({
   const originalDataFields = record.original_data as
     OriginalDataFields | undefined;
 
-  const raUnit = schema.units.coordinates.equatorial.ra || "deg";
-  const eRaUnit = schema.units.coordinates.equatorial.e_ra || raUnit;
-  const eDecUnit = schema.units.coordinates.equatorial.e_dec || raUnit;
+  const eRaUnit = schema.units.coordinates.equatorial.e_ra || "deg";
+  const eDecUnit = schema.units.coordinates.equatorial.e_dec || "deg";
+
+  function handleSkyViewChange(view: SkyViewFrame): void {
+    const radius = halfDiagonalDeg(view.fovX, view.fovY);
+    if (!(radius > 0)) {
+      return;
+    }
+
+    const requestId = ++neighborRequestIdRef.current;
+    void querySimple({
+      client: backendClient,
+      query: {
+        ra: view.ra,
+        dec: view.dec,
+        radius,
+        page: 0,
+        page_size: NEIGHBOR_PAGE_SIZE,
+        catalogs: ["objects", "corrected_cz"],
+      },
+    }).then((response) => {
+      if (requestId !== neighborRequestIdRef.current) {
+        return;
+      }
+      if (response.error) {
+        return;
+      }
+      setNeighbors(
+        response.data.data.objects.flatMap((neighbor) => {
+          if (drawnPgcs.has(neighbor.pgc)) {
+            return [];
+          }
+          const neighborCoordinates = neighbor.catalogs.coordinates;
+          if (
+            neighborCoordinates === null ||
+            neighborCoordinates === undefined
+          ) {
+            return [];
+          }
+          const nature = neighbor.catalogs.nature?.type_name;
+          return [
+            {
+              ra: neighborCoordinates.equatorial.ra,
+              dec: neighborCoordinates.equatorial.dec,
+              marker:
+                nature !== undefined && nature in NATURE_MARKERS
+                  ? // SAFETY: `in` already confirmed nature is a NATURE_MARKERS key.
+                    NATURE_MARKERS[nature as keyof typeof NATURE_MARKERS]
+                  : "circle",
+              description: (
+                <NeighborPopup
+                  object={neighbor}
+                  record={record}
+                  schema={schema}
+                />
+              ),
+            },
+          ];
+        }),
+      );
+    });
+  }
 
   return (
     <Grid columns={{ base: 1, lg: 6 }}>
@@ -593,8 +767,9 @@ function RecordCrossmatchDetails({
                 ra={icrs.ra}
                 dec={icrs.dec}
                 fov={0.02}
-                additionalSources={candidateSources}
+                additionalSources={skySources}
                 ellipses={skyEllipses}
+                onViewChange={handleSkyViewChange}
               />
             </div>
           </Card>
@@ -639,9 +814,7 @@ function RecordCrossmatchDetails({
           }
         >
           <Field label="Record ID">
-            <CopyButton textToCopy={record.id}>
-              <span className="font-mono">{record.id}</span>
-            </CopyButton>
+            <span className="font-mono">{record.id}</span>
           </Field>
           <Field label="Table">
             <Link
@@ -660,25 +833,25 @@ function RecordCrossmatchDetails({
                 {assignedPgc}
               </Link>
             </Field>
-          ) : (
-            <Field label="Candidates">
-              {candidates.length === 1
-                ? "1 candidate"
-                : `${candidates.length} candidates`}
-            </Field>
-          )}
+          ) : null}
           {record.catalogs.nature?.type_name ? (
             <Field label="Nature">{record.catalogs.nature.type_name}</Field>
           ) : null}
           {icrs ? (
             <>
               <Field label="RA">
-                <QuantityWithError error={icrs.ra_error} unit={eRaUnit}>
+                <QuantityWithError
+                  error={coordinateErrorArcsec(icrs.ra_error, eRaUnit)}
+                  unit="arcsec"
+                >
                   <RightAscension value={icrs.ra} />
                 </QuantityWithError>
               </Field>
               <Field label="Dec">
-                <QuantityWithError error={icrs.dec_error} unit={eDecUnit}>
+                <QuantityWithError
+                  error={coordinateErrorArcsec(icrs.dec_error, eDecUnit)}
+                  unit="arcsec"
+                >
                   <Declination value={icrs.dec} />
                 </QuantityWithError>
               </Field>

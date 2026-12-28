@@ -27,7 +27,6 @@ import {
   RightAscension,
   type SkyViewerHandle,
 } from "@leda/lib/ui";
-import { Badge } from "../components/ui";
 import { PgcLookupInput, resolvePgcQuery } from "../components/PgcLookupInput";
 import { getTableSuggestions } from "../components/TableSearchInput";
 import {
@@ -200,72 +199,62 @@ function isNumericCell(value: CellPrimitive): value is number {
   return Number.isFinite(value);
 }
 
-function getCandidatePgcs(record: ApiRecord): number[] {
-  const fromCandidates = record.crossmatch.candidates
-    .map((candidate) => candidate.pgc)
-    .filter(
-      (pgc): pgc is number => Number.isFinite(pgc) && Number.isInteger(pgc),
-    );
-
-  const recordPgc = record.pgc ?? null;
-  if (
-    recordPgc === null ||
-    !Number.isFinite(recordPgc) ||
-    !Number.isInteger(recordPgc)
-  ) {
-    return fromCandidates;
-  }
-
-  if (fromCandidates.includes(recordPgc)) {
-    return fromCandidates;
-  }
-
-  return [recordPgc, ...fromCandidates];
-}
-
-function renderCandidates(record: ApiRecord): CellPrimitive {
-  const pgcNumbers = getCandidatePgcs(record);
-  if (pgcNumbers.length === 0) {
-    return "—";
-  }
-
-  return (
-    <>
-      {pgcNumbers.map((pgc, index) => {
-        const objectLink = publicObjectUrl(pgc);
-        return (
-          <Badge
-            key={`${pgc}-${index}`}
-            href={objectLink.href}
-            external={objectLink.external}
-          >
-            {pgc}
-          </Badge>
-        );
-      })}
-    </>
-  );
-}
-
-function formatSeparation(separation: number | null | undefined): string {
+function formatSeparation(
+  separation: number | null | undefined,
+): string | null {
   if (
     separation === null ||
     separation === undefined ||
     !Number.isFinite(separation)
   ) {
-    return "—";
+    return null;
   }
   return `${separation.toFixed(1)}″`;
 }
 
-function renderSeparations(record: ApiRecord): CellPrimitive {
-  const candidates = record.crossmatch.candidates;
-  if (candidates.length === 0) {
+function renderCandidates(record: ApiRecord): CellPrimitive {
+  const candidates = record.crossmatch.candidates.filter((candidate) =>
+    Number.isInteger(candidate.pgc),
+  );
+  const recordPgc = record.pgc ?? null;
+  const extraPgc =
+    recordPgc !== null &&
+    Number.isInteger(recordPgc) &&
+    !candidates.some((candidate) => candidate.pgc === recordPgc)
+      ? recordPgc
+      : null;
+
+  if (candidates.length === 0 && extraPgc === null) {
     return "—";
   }
-  return candidates
-    .map((candidate) => formatSeparation(candidate.comparison.separation))
-    .join(", ");
+
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+      {extraPgc !== null ? (
+        <Link
+          href={publicObjectUrl(extraPgc).href}
+          external={publicObjectUrl(extraPgc).external}
+        >
+          {extraPgc}
+        </Link>
+      ) : null}
+      {candidates.map((candidate) => {
+        const objectLink = publicObjectUrl(candidate.pgc);
+        const separation = formatSeparation(candidate.comparison.separation);
+        return (
+          <Link
+            key={candidate.pgc}
+            href={objectLink.href}
+            external={objectLink.external}
+          >
+            {separation !== null
+              ? `${candidate.pgc} ${separation}`
+              : candidate.pgc}
+          </Link>
+        );
+      })}
+    </span>
+  );
 }
 
 function getTriageStatusLabel(triageStatus: CrossmatchTriageStatus): string {
@@ -295,7 +284,6 @@ const columns: Column[] = [
   { slug: "Nature" },
   { slug: "Manual check status" },
   { slug: "Candidates" },
-  { slug: "Separation" },
 ];
 
 const FILTERABLE_COLUMNS = columns
@@ -307,7 +295,7 @@ const defaultVisibleColumns = [
   "PGC",
   "Redshift",
   "Nature",
-  "Separation",
+  "Candidates",
 ];
 
 function parseVisibleColumns(value: string | null): string[] {
@@ -370,7 +358,6 @@ function recordRows(
       record.crossmatch.triage_status,
     ),
     Candidates: renderCandidates(record),
-    Separation: renderSeparations(record),
   }));
 }
 

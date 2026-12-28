@@ -132,11 +132,11 @@ export function ObjectSummary({
     return (
       <dl className="flex flex-wrap items-start gap-x-6 gap-y-1 text-sm">
         <div className="min-w-0">{nameField}</div>
+        {separationField && <div className="min-w-0">{separationField}</div>}
         {natureField && <div className="min-w-0">{natureField}</div>}
         {astrometryPrecisionField && (
           <div className="min-w-0">{astrometryPrecisionField}</div>
         )}
-        {separationField && <div className="min-w-0">{separationField}</div>}
         {raField && <div className="min-w-0">{raField}</div>}
         {decField && <div className="min-w-0">{decField}</div>}
         {redshiftField && <div className="min-w-0">{redshiftField}</div>}
@@ -147,9 +147,9 @@ export function ObjectSummary({
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
       {nameField}
+      {separationField}
       {natureField}
       {astrometryPrecisionField}
-      {separationField}
       {raField}
       {decField}
       {redshiftField}
