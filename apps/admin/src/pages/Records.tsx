@@ -1,4 +1,4 @@
-import { ReactElement, useEffect, useRef, useState } from "react";
+import { Fragment, ReactElement, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { MdMyLocation } from "react-icons/md";
 import { assignRecordPgcs, getRecords } from "../clients/admin";
@@ -229,28 +229,30 @@ function renderCandidates(record: ApiRecord): CellPrimitive {
   }
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+    <span>
       {extraPgc !== null ? (
-        <Link
-          href={publicObjectUrl(extraPgc).href}
-          external={publicObjectUrl(extraPgc).external}
-        >
-          {extraPgc}
-        </Link>
+        <>
+          <Link
+            href={publicObjectUrl(extraPgc).href}
+            external={publicObjectUrl(extraPgc).external}
+          >
+            {extraPgc}
+          </Link>
+          {candidates.length > 0 ? ", " : null}
+        </>
       ) : null}
-      {candidates.map((candidate) => {
+      {candidates.map((candidate, index) => {
         const objectLink = publicObjectUrl(candidate.pgc);
         const separation = formatSeparation(candidate.comparison.separation);
         return (
-          <Link
-            key={candidate.pgc}
-            href={objectLink.href}
-            external={objectLink.external}
-          >
-            {separation !== null
-              ? `${candidate.pgc} ${separation}`
-              : candidate.pgc}
-          </Link>
+          <Fragment key={candidate.pgc}>
+            {index > 0 ? ", " : null}
+            <Link href={objectLink.href} external={objectLink.external}>
+              {separation !== null
+                ? `${candidate.pgc} (${separation})`
+                : candidate.pgc}
+            </Link>
+          </Fragment>
         );
       })}
     </span>

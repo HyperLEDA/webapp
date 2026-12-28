@@ -756,7 +756,7 @@ function RecordCrossmatchDetails({
   return (
     <Grid columns={{ base: 1, lg: 6 }}>
       {icrs ? (
-        <Grid.Item span={{ lg: 2 }}>
+        <Grid.Item span={{ lg: 3 }}>
           <Card
             title="Sky view"
             variant="block"
@@ -775,95 +775,93 @@ function RecordCrossmatchDetails({
           </Card>
         </Grid.Item>
       ) : null}
-      <Grid.Item span={{ lg: icrs ? 4 : 6 }}>
-        <Card
-          title={objectName}
-          className="h-full"
-          headerControls={
-            <div className="flex items-center gap-2">
-              <Badge type={triageBadgeType}>{triageBadgeLabel}</Badge>
-              {showListNavigation ? (
-                <>
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={previousRecordHref === null}
-                    onClick={() => {
-                      if (previousRecordHref !== null) {
-                        void navigate(previousRecordHref);
-                      }
-                    }}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={nextRecordHref === null}
-                    onClick={() => {
-                      if (nextRecordHref !== null) {
-                        void navigate(nextRecordHref);
-                      }
-                    }}
-                  >
-                    Next
-                  </Button>
-                </>
-              ) : null}
-            </div>
-          }
-        >
-          <Field label="Record ID">
-            <span className="font-mono">{record.id}</span>
-          </Field>
-          <Field label="Table">
-            <Link
-              href={adminTableUrl(tableName).href}
-              external={adminTableUrl(tableName).external}
-            >
-              {tableName}
-            </Link>
-          </Field>
-          {assignedPgcLink !== null ? (
-            <Field label="PGC">
+      <Grid.Item span={{ lg: icrs ? 3 : 6 }}>
+        <Card className="h-full" variant="block">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            {showListNavigation ? (
+              <>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={previousRecordHref === null}
+                  onClick={() => {
+                    if (previousRecordHref !== null) {
+                      void navigate(previousRecordHref);
+                    }
+                  }}
+                >
+                  Previous
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={nextRecordHref === null}
+                  onClick={() => {
+                    if (nextRecordHref !== null) {
+                      void navigate(nextRecordHref);
+                    }
+                  }}
+                >
+                  Next
+                </Button>
+              </>
+            ) : null}
+            <Badge type={triageBadgeType}>{triageBadgeLabel}</Badge>
+          </div>
+          <h3 className="mb-2 text-base font-semibold">{objectName}</h3>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-base">
+            <Field label="Record ID">
+              <span className="font-mono">{record.id}</span>
+            </Field>
+            <Field label="Table">
               <Link
-                href={assignedPgcLink.href}
-                external={assignedPgcLink.external}
+                href={adminTableUrl(tableName).href}
+                external={adminTableUrl(tableName).external}
               >
-                {assignedPgc}
+                {tableName}
               </Link>
             </Field>
-          ) : null}
-          {record.catalogs.nature?.type_name ? (
-            <Field label="Nature">{record.catalogs.nature.type_name}</Field>
-          ) : null}
-          {icrs ? (
-            <>
-              <Field label="RA">
-                <QuantityWithError
-                  error={coordinateErrorArcsec(icrs.ra_error, eRaUnit)}
-                  unit="arcsec"
+            {assignedPgcLink !== null ? (
+              <Field label="PGC">
+                <Link
+                  href={assignedPgcLink.href}
+                  external={assignedPgcLink.external}
                 >
-                  <RightAscension value={icrs.ra} />
+                  {assignedPgc}
+                </Link>
+              </Field>
+            ) : null}
+            {record.catalogs.nature?.type_name ? (
+              <Field label="Nature">{record.catalogs.nature.type_name}</Field>
+            ) : null}
+            {icrs ? (
+              <>
+                <Field label="RA">
+                  <QuantityWithError
+                    error={coordinateErrorArcsec(icrs.ra_error, eRaUnit)}
+                    unit="arcsec"
+                  >
+                    <RightAscension value={icrs.ra} />
+                  </QuantityWithError>
+                </Field>
+                <Field label="Dec">
+                  <QuantityWithError
+                    error={coordinateErrorArcsec(icrs.dec_error, eDecUnit)}
+                    unit="arcsec"
+                  >
+                    <Declination value={icrs.dec} />
+                  </QuantityWithError>
+                </Field>
+              </>
+            ) : null}
+            {redshift ? (
+              <Field label="Redshift">
+                <QuantityWithError error={redshift.z_error} decimalPlaces={5}>
+                  {redshift.z.toFixed(5)}
                 </QuantityWithError>
               </Field>
-              <Field label="Dec">
-                <QuantityWithError
-                  error={coordinateErrorArcsec(icrs.dec_error, eDecUnit)}
-                  unit="arcsec"
-                >
-                  <Declination value={icrs.dec} />
-                </QuantityWithError>
-              </Field>
-            </>
-          ) : null}
-          {redshift ? (
-            <Field label="Redshift">
-              <QuantityWithError error={redshift.z_error} decimalPlaces={5}>
-                {redshift.z.toFixed(5)}
-              </QuantityWithError>
-            </Field>
-          ) : null}
+            ) : null}
+          </dl>
         </Card>
       </Grid.Item>
 
