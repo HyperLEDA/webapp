@@ -77,9 +77,11 @@ function photometryFromCatalog(
 function PhotometryPanel({
   record,
   candidates,
+  className,
 }: {
   record: ApiRecord;
   candidates: RecordCrossmatchCandidate[];
+  className?: string;
 }): ReactElement | null {
   const series = [
     {
@@ -116,8 +118,7 @@ function PhotometryPanel({
     );
   }
   return (
-    <Card>
-      <h3 className="text-sm font-semibold">Photometry</h3>
+    <Card title="Photometry" variant="block" className={className}>
       <PlotView {...plot.toProps()} />
     </Card>
   );
