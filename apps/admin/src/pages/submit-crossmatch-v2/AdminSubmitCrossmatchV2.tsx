@@ -34,6 +34,7 @@ import { summary, type AcceptMode, type RulesMode } from "./summary";
 
 const DEFAULT_RADIUS = 60;
 const DEFAULT_REDSHIFT_TOLERANCE = 0.01;
+const DEFAULT_P_VALUE_MIN = 0.05;
 const DEFAULT_BATCH_SIZE = 1000;
 const DRAFT_STORAGE_KEY = "leda.admin.submit-crossmatch-v2.draft";
 
@@ -49,6 +50,8 @@ interface SubmitCrossmatchV2Draft {
   useRedshift: boolean;
   redshiftTolerance: number;
   useNature: boolean;
+  usePValue: boolean;
+  pValueMin: number;
   acceptMode: AcceptMode;
   batchSize: number;
 }
@@ -65,6 +68,8 @@ const DEFAULTS: SubmitCrossmatchV2Draft = {
   useRedshift: false,
   redshiftTolerance: DEFAULT_REDSHIFT_TOLERANCE,
   useNature: false,
+  usePValue: false,
+  pValueMin: DEFAULT_P_VALUE_MIN,
   acceptMode: "exactly_one",
   batchSize: DEFAULT_BATCH_SIZE,
 };
@@ -81,6 +86,8 @@ const PREFILL_SCHEMA: FormPrefillSchema<SubmitCrossmatchV2Draft> = {
   useRedshift: "boolean",
   redshiftTolerance: "number",
   useNature: "boolean",
+  usePValue: "boolean",
+  pValueMin: "number",
   acceptMode: "string",
   batchSize: "number",
 };
@@ -114,6 +121,10 @@ function normalizeDraft(
       ? Number(draft.redshiftTolerance)
       : DEFAULT_REDSHIFT_TOLERANCE,
     useNature: draft.useNature === true,
+    usePValue: draft.usePValue === true,
+    pValueMin: Number.isFinite(draft.pValueMin)
+      ? Number(draft.pValueMin)
+      : DEFAULT_P_VALUE_MIN,
     acceptMode,
     batchSize: Number.isFinite(draft.batchSize)
       ? Number(draft.batchSize)
@@ -134,6 +145,8 @@ function isEmptyDraft(draft: SubmitCrossmatchV2Draft): boolean {
     !draft.useRedshift &&
     draft.redshiftTolerance === DEFAULT_REDSHIFT_TOLERANCE &&
     !draft.useNature &&
+    !draft.usePValue &&
+    draft.pValueMin === DEFAULT_P_VALUE_MIN &&
     draft.acceptMode === "exactly_one" &&
     draft.batchSize === DEFAULT_BATCH_SIZE
   );
@@ -145,6 +158,7 @@ interface SubmitRulesPayload {
   claimed_pgc?: { column: string };
   redshift?: { tolerance: number };
   nature?: object;
+  pvalue?: { min_p: number };
 }
 
 function buildRules(draft: {
@@ -156,6 +170,8 @@ function buildRules(draft: {
   useRedshift: boolean;
   redshiftTolerance: number;
   useNature: boolean;
+  usePValue: boolean;
+  pValueMin: number;
 }): SubmitRulesPayload {
   const rules: SubmitRulesPayload = {};
   if (draft.useRadius) {
@@ -172,6 +188,9 @@ function buildRules(draft: {
   }
   if (draft.useNature) {
     rules.nature = {};
+  }
+  if (draft.usePValue) {
+    rules.pvalue = { min_p: draft.pValueMin };
   }
   return rules;
 }
@@ -299,6 +318,30 @@ function MatchRuleFields(): ReactElement {
         />
         it has a compatible object type
       </label>
+      <label className="flex items-center gap-2 text-subtle">
+        <Input
+          kind="checkbox"
+          checked={values.usePValue}
+          disabled={busy}
+          onChange={(event) => {
+            form.setFieldValue("usePValue", event.target.checked);
+          }}
+        />
+        <span>its p-value is at least</span>
+        <Input
+          kind="decimal"
+          value={values.pValueMin}
+          disabled={busy || !values.usePValue}
+          onChange={(next) => {
+            form.setFieldValue("pValueMin", next);
+          }}
+          min={0}
+          max={1}
+          step="any"
+          appearance="inline"
+          className="w-20"
+        />
+      </label>
     </div>
   );
 }
@@ -363,6 +406,9 @@ function validateForm(values: SubmitCrossmatchV2Draft): string | null {
   }
   if (values.useRedshift && !(values.redshiftTolerance > 0)) {
     return "Redshift tolerance must be greater than 0 when redshift is enabled.";
+  }
+  if (values.usePValue && !(values.pValueMin >= 0 && values.pValueMin <= 1)) {
+    return "P-value threshold must be between 0 and 1 when the p-value rule is enabled.";
   }
   if (
     !Number.isInteger(values.batchSize) ||
@@ -528,6 +574,8 @@ export function AdminSubmitCrossmatchV2Page(): ReactElement {
     useRedshift: values.useRedshift,
     redshiftTolerance: values.redshiftTolerance,
     useNature: values.useNature,
+    usePValue: values.usePValue,
+    pValueMin: values.pValueMin,
     acceptMode: values.acceptMode,
   });
 
