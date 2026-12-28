@@ -1,6 +1,7 @@
 interface AppConfig {
   backendBaseUrl: string;
   adminBaseUrl: string;
+  tasksBaseUrl: string;
 }
 
 declare global {
@@ -17,14 +18,17 @@ const backendEnvironmentUrls = {
   local: {
     backendBaseUrl: "http://localhost:8081",
     adminBaseUrl: "http://localhost:8080",
+    tasksBaseUrl: "http://localhost:8083",
   },
   test: {
     backendBaseUrl: "https://leda.kraysent.dev",
     adminBaseUrl: "https://leda.kraysent.dev",
+    tasksBaseUrl: "https://leda.kraysent.dev",
   },
   prod: {
     backendBaseUrl: "https://leda.sao.ru",
     adminBaseUrl: "https://leda.sao.ru",
+    tasksBaseUrl: "https://leda.sao.ru",
   },
 } satisfies Record<BackendEnvironment, AppConfig>;
 

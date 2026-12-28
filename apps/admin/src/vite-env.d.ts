@@ -3,6 +3,7 @@
 interface AppConfig {
   backendBaseUrl: string;
   adminBaseUrl: string;
+  tasksBaseUrl: string;
 }
 
 declare global {
