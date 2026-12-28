@@ -3,11 +3,34 @@ import type * as Monaco from "monaco-editor";
 import type { editor, Position } from "monaco-editor";
 import { ReactElement } from "react";
 import { useTheme } from "@leda/lib/ui";
-import { EXPRESSION_TOKENS } from "./expressionTokens";
+import { EXPRESSION_TOKENS, type ExpressionToken } from "./expressionTokens";
 
 const LANGUAGE_ID = "leda-expression";
 
+interface ExpressionLookup {
+  name: string;
+  detail: string;
+  fields?: readonly string[];
+}
+
+const modelLookups = new WeakMap<
+  editor.ITextModel,
+  readonly ExpressionLookup[]
+>();
 let languageRegistered = false;
+
+function tokensForModel(model: editor.ITextModel): ExpressionToken[] {
+  const lookups = modelLookups.get(model) ?? [];
+  const lookupTokens = lookups.map(
+    ({ name, detail, fields }): ExpressionToken => ({
+      label: name,
+      insert: `${name}("\${1:${fields?.[0] ?? "name"}}")`,
+      kind: "function",
+      detail,
+    }),
+  );
+  return [...lookupTokens, ...EXPRESSION_TOKENS];
+}
 
 function registerExpressionLanguage(monaco: typeof Monaco): void {
   if (languageRegistered) {
@@ -22,6 +45,7 @@ function registerExpressionLanguage(monaco: typeof Monaco): void {
         [/'[^']*'/, "string"],
         [/\d+(?:\.\d+)?/, "number"],
         [/[+\-*/%=()<>!&|,]/, "delimiter"],
+        [/[a-zA-Z_]\w*(?=\s*\()/, "keyword"],
         [
           /[a-zA-Z_]\w*/,
           {
@@ -35,7 +59,7 @@ function registerExpressionLanguage(monaco: typeof Monaco): void {
     },
   });
   monaco.languages.registerCompletionItemProvider(LANGUAGE_ID, {
-    triggerCharacters: ["(", '"'],
+    triggerCharacters: ["(", '"', "'"],
     provideCompletionItems(model: editor.ITextModel, position: Position) {
       const word = model.getWordUntilPosition(position);
       const range = {
@@ -44,8 +68,25 @@ function registerExpressionLanguage(monaco: typeof Monaco): void {
         startColumn: word.startColumn,
         endColumn: word.endColumn,
       };
+      const prefix = model
+        .getLineContent(position.lineNumber)
+        .slice(0, position.column - 1);
+      const name = /\b([a-zA-Z_]\w*)\(\s*["']\w*$/u.exec(prefix)?.[1];
+      const fields = modelLookups
+        .get(model)
+        ?.find((lookup) => lookup.name === name)?.fields;
+      if (fields) {
+        return {
+          suggestions: fields.map((field) => ({
+            label: field,
+            kind: monaco.languages.CompletionItemKind.Field,
+            insertText: field,
+            range,
+          })),
+        };
+      }
       return {
-        suggestions: EXPRESSION_TOKENS.map((token) => ({
+        suggestions: tokensForModel(model).map((token) => ({
           label: token.label,
           kind:
             token.kind === "function"
@@ -67,7 +108,9 @@ function registerExpressionLanguage(monaco: typeof Monaco): void {
       if (!word) {
         return null;
       }
-      const token = EXPRESSION_TOKENS.find((item) => item.label === word.word);
+      const token = tokensForModel(model).find(
+        (item) => item.label === word.word,
+      );
       if (!token) {
         return null;
       }
@@ -92,11 +135,13 @@ export function ExpressionEditor({
   onChange,
   disabled,
   ariaLabel,
+  lookups,
 }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
   ariaLabel?: string;
+  lookups: readonly ExpressionLookup[];
 }): ReactElement {
   const { effectiveTheme } = useTheme();
 
@@ -110,8 +155,12 @@ export function ExpressionEditor({
         onChange={(next) => {
           onChange(next ?? "");
         }}
-        beforeMount={(monaco) => {
-          registerExpressionLanguage(monaco);
+        beforeMount={registerExpressionLanguage}
+        onMount={(instance) => {
+          const model = instance.getModel();
+          if (model) {
+            modelLookups.set(model, lookups);
+          }
         }}
         options={{
           ariaLabel,

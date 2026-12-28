@@ -13,6 +13,7 @@ export interface SubmitCrossmatchV2SummaryInput {
   useNature: boolean;
   usePValue: boolean;
   pValueMin: number;
+  useCustomRule: boolean;
   acceptMode: AcceptMode;
 }
 
@@ -45,6 +46,9 @@ function rulePhrases(input: SubmitCrossmatchV2SummaryInput): string[] {
   if (input.usePValue) {
     const minP = Number.isFinite(input.pValueMin) ? input.pValueMin : 0;
     phrases.push(`have a p-value of at least ${minP}`);
+  }
+  if (input.useCustomRule) {
+    phrases.push("satisfy the custom rule");
   }
   return phrases;
 }

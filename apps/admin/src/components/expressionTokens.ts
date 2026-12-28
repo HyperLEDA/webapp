@@ -10,12 +10,6 @@ export type ExpressionToken = {
 
 export const EXPRESSION_TOKENS: ExpressionToken[] = [
   {
-    label: "col",
-    insert: 'col("${1:name}")',
-    kind: "function",
-    detail: "Rawdata column",
-  },
-  {
     label: "sin",
     insert: "sin(${1:x})",
     kind: "function",
@@ -100,6 +94,20 @@ export const EXPRESSION_TOKENS: ExpressionToken[] = [
     detail: "Natural logarithm",
   },
   {
+    label: "chi_squared_term",
+    insert: "chi_squared_term(${1:residual}, ${2:error1}, ${3:error2})",
+    kind: "function",
+    detail:
+      "Squared residual divided by the combined variance. Invalid inputs yield NaN",
+  },
+  {
+    label: "chi_squared_sf",
+    insert: "chi_squared_sf(${1:total}, ${2:dof})",
+    kind: "function",
+    detail:
+      "Chi-squared upper-tail probability for 1, 2, or 3 degrees of freedom. Invalid inputs yield NaN",
+  },
+  {
     label: "pow",
     insert: "pow(${1:x}, ${2:y})",
     kind: "function",
@@ -154,6 +162,12 @@ export const EXPRESSION_TOKENS: ExpressionToken[] = [
     insert: "round(${1:x}, ${2:ndigits})",
     kind: "function",
     detail: "Round to ndigits decimal places, keeping units",
+  },
+  {
+    label: "isfinite",
+    insert: "isfinite(${1:x})",
+    kind: "function",
+    detail: "True where the value is finite",
   },
   {
     label: "and_",
@@ -272,6 +286,21 @@ export const EXPRESSION_TOKENS: ExpressionToken[] = [
     kind: "function",
     detail:
       'Convert to degrees; e.g. "00 02 08.4" (hourangle), "+16 35 13" (deg), "00h02m08.4s". Slow on text, parses each value separately. Prefer numeric columns with units, e.g. col("ra") or col("ra_h") / unit("h") * 15 * deg',
+  },
+  {
+    label: "separation",
+    insert: "separation(${1:ra1}, ${2:dec1}, ${3:ra2}, ${4:dec2})",
+    kind: "function",
+    detail:
+      "Angular separation between two positions in the same frame; dimensionless inputs are degrees",
+  },
+  {
+    label: "coordinates_chi_squared",
+    insert:
+      "coordinates_chi_squared(${1:ra1}, ${2:dec1}, ${3:e_ra1}, ${4:e_dec1}, ${5:ra2}, ${6:dec2}, ${7:e_ra2}, ${8:e_dec2})",
+    kind: "function",
+    detail:
+      "Chi-squared for two sky positions with projected RA and Dec uncertainties. Bare numbers are degrees. Invalid inputs yield NaN",
   },
   {
     label: "to_icrs_ra",
