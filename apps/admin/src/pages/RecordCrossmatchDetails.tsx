@@ -2,17 +2,12 @@ import { ReactElement, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import classNames from "classnames";
 import { MdAdd, MdClose } from "react-icons/md";
-import { angularDistanceDeg } from "@leda/lib/astronomy";
-import { querySimple } from "@leda/lib/clients/backend";
-import type {
-  PgcObject,
-  Schema as BackendSchema,
-} from "@leda/lib/clients/backend";
-import { backendClient } from "@leda/lib/clients";
+import type { Schema as BackendSchema } from "@leda/lib/clients/backend";
 import { getRecords, setCrossmatchResults } from "../clients/admin";
 import type {
   GetRecordsData,
   Record as ApiRecord,
+  RecordCrossmatchCandidate,
   RecordSchema,
   StatusesPayload,
 } from "../clients/admin";
@@ -53,57 +48,61 @@ import {
   type RecordListFilters,
 } from "./recordListFilters";
 
-interface EquatorialPosition {
-  ra: number;
-  dec: number;
-}
-
 function createDescription(
-  velocity?: { v: number; e_v: number } | null,
-  redshift?: { z: number; e_z: number } | null,
+  redshift?: { z: number; z_error: number } | null,
 ): string {
-  const parts = [];
-
-  if (velocity) {
-    parts.push(`v: ${velocity.v.toFixed(1)} ± ${velocity.e_v.toFixed(1)} km/s`);
+  if (!redshift) {
+    return "";
   }
-
-  if (redshift) {
-    parts.push(`z: ${redshift.z.toFixed(4)} ± ${redshift.e_z.toFixed(4)}`);
-  }
-
-  return parts.join(", ");
+  return `z: ${redshift.z.toFixed(4)} ± ${redshift.z_error.toFixed(4)}`;
 }
 
-function getCandidateLabel(candidate: PgcObject): string {
-  return candidate.catalogs.designation?.name ?? `PGC ${candidate.pgc}`;
+function getCandidateLabel(candidate: RecordCrossmatchCandidate): string {
+  return candidate.comparison.designation?.name ?? `PGC ${candidate.pgc}`;
 }
 
-function candidateDistanceArcsec(
-  recordPosition: EquatorialPosition | null | undefined,
-  candidate: PgcObject,
-): number | null {
-  const position = candidate.catalogs.coordinates?.equatorial;
-  if (!recordPosition || !position) {
-    return null;
-  }
-  return (
-    angularDistanceDeg(
-      recordPosition.ra,
-      recordPosition.dec,
-      position.ra,
-      position.dec,
-    ) * 3600
-  );
+function candidateSummaryCatalogs(candidate: RecordCrossmatchCandidate) {
+  const icrs = candidate.comparison.icrs;
+  const redshift = candidate.comparison.redshift;
+  return {
+    coordinates: icrs
+      ? {
+          equatorial: {
+            ra: icrs.ra,
+            dec: icrs.dec,
+            e_ra: icrs.ra_error * 3600,
+            e_dec: icrs.dec_error * 3600,
+          },
+        }
+      : null,
+    redshift: redshift ? { z: redshift.z, e_z: redshift.z_error } : null,
+    nature: candidate.comparison.nature,
+  };
+}
+
+function schemaForCandidateSummary(schema: BackendSchema): BackendSchema {
+  return {
+    ...schema,
+    units: {
+      ...schema.units,
+      coordinates: {
+        ...schema.units.coordinates,
+        equatorial: {
+          ...schema.units.coordinates.equatorial,
+          e_ra: "arcsec",
+          e_dec: "arcsec",
+        },
+      },
+    },
+  };
 }
 
 function sortCandidatesByDistance(
-  candidates: PgcObject[],
-  recordPosition: EquatorialPosition | null | undefined,
-): PgcObject[] {
+  candidates: RecordCrossmatchCandidate[],
+): RecordCrossmatchCandidate[] {
   return [...candidates].sort((left, right) => {
-    const leftDistance = candidateDistanceArcsec(recordPosition, left);
-    const rightDistance = candidateDistanceArcsec(recordPosition, right);
+    const leftDistance = left.comparison.separation;
+    const rightDistance = right.comparison.separation;
     if (leftDistance === null && rightDistance === null) {
       return left.pgc - right.pgc;
     }
@@ -121,19 +120,16 @@ function sortCandidatesByDistance(
 }
 
 function convertCandidatesToAdditionalSources(
-  candidates: PgcObject[],
+  candidates: RecordCrossmatchCandidate[],
   record: ApiRecord,
 ) {
   const candidateSources = candidates
-    .filter((candidate) => candidate.catalogs.coordinates?.equatorial)
+    .filter((candidate) => candidate.comparison.icrs)
     .map((candidate) => ({
-      ra: candidate.catalogs.coordinates!.equatorial.ra,
-      dec: candidate.catalogs.coordinates!.equatorial.dec,
+      ra: candidate.comparison.icrs!.ra,
+      dec: candidate.comparison.icrs!.dec,
       label: getCandidateLabel(candidate),
-      description: createDescription(
-        candidate.catalogs.corrected_cz?.heliocentric,
-        candidate.catalogs.redshift,
-      ),
+      description: createDescription(candidate.comparison.redshift),
     }));
 
   const icrs = record.catalogs.icrs;
@@ -155,8 +151,7 @@ type ResolutionChoice = "new" | number;
 interface ResolutionSelectorProps {
   matchedPgc: number | null;
   markedNew: boolean;
-  candidates: PgcObject[];
-  recordPosition: EquatorialPosition | null | undefined;
+  candidates: RecordCrossmatchCandidate[];
   schema: BackendSchema;
   showResolveControls: boolean;
   resolving: ResolutionChoice | null;
@@ -171,7 +166,6 @@ function ResolutionSelector({
   matchedPgc,
   markedNew,
   candidates,
-  recordPosition,
   schema,
   showResolveControls,
   resolving,
@@ -210,13 +204,15 @@ function ResolutionSelector({
     }
   }
 
-  function renderCandidateSummary(candidate: PgcObject): ReactElement {
+  function renderCandidateSummary(
+    candidate: RecordCrossmatchCandidate,
+  ): ReactElement {
     const objectLink = publicObjectUrl(candidate.pgc);
-    const distanceArcsec = candidateDistanceArcsec(recordPosition, candidate);
+    const distanceArcsec = candidate.comparison.separation;
     return (
       <ObjectSummary
-        catalogs={candidate.catalogs}
-        schema={schema}
+        catalogs={candidateSummaryCatalogs(candidate)}
+        schema={schemaForCandidateSummary(schema)}
         layout="columnar"
         name={
           <Link href={objectLink.href} external={objectLink.external}>
@@ -394,7 +390,7 @@ function OriginalData({ data }: { data: OriginalDataFields }): ReactElement {
 
 interface RecordCrossmatchDetailsData {
   record: ApiRecord;
-  candidates: PgcObject[];
+  candidates: RecordCrossmatchCandidate[];
   schema: BackendSchema;
   previousRecordHref: string | null;
   nextRecordHref: string | null;
@@ -647,7 +643,6 @@ function RecordCrossmatchDetails({
                 triageStatus !== "unprocessed" && candidates.length === 0
               }
               candidates={candidates}
-              recordPosition={icrs}
               schema={schema}
               showResolveControls={canResolve}
               resolving={resolving}
@@ -787,35 +782,8 @@ async function fetcher(
   }
   const record = records[0];
 
-  const candidatePgcs = record.crossmatch.candidates.map(
-    (candidate) => candidate.pgc,
-  );
-  let candidates: PgcObject[] = [];
-  let schema = schemaForRecord(response.data.data.schema);
-
-  if (candidatePgcs.length > 0) {
-    const objects = await querySimple({
-      client: backendClient,
-      query: {
-        pgcs: candidatePgcs,
-        page: 0,
-        page_size: candidatePgcs.length,
-      },
-    });
-    if (objects.error) {
-      throw new Error(
-        `Error fetching candidate objects: ${describeUnknownError(objects.error) || "Unknown error"}`,
-      );
-    }
-    schema = objects.data.data.schema;
-    const byPgc = new Map(
-      objects.data.data.objects.map((object) => [object.pgc, object]),
-    );
-    candidates = sortCandidatesByDistance(
-      candidatePgcs.map((pgc) => byPgc.get(pgc) ?? { pgc, catalogs: {} }),
-      record.catalogs.icrs,
-    );
-  }
+  const candidates = sortCandidatesByDistance(record.crossmatch.candidates);
+  const schema = schemaForRecord(response.data.data.schema);
 
   return { record, candidates, schema, previousRecordHref, nextRecordHref };
 }
