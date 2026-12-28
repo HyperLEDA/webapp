@@ -4,9 +4,9 @@ import { MdMyLocation } from "react-icons/md";
 import { assignRecordPgcs, getRecords } from "../clients/admin";
 import type {
   CrossmatchTriageStatus,
-  GetRecordsData,
   GetRecordsResponse,
   Record as ApiRecord,
+  RecordCrossmatchCandidate,
   UploadStatus,
 } from "../clients/admin";
 import { adminClient } from "../clients";
@@ -212,9 +212,50 @@ function formatSeparation(
   return `${separation.toFixed(1)}″`;
 }
 
+function formatPValue(p: number | null | undefined): string | null {
+  if (p === null || p === undefined || !Number.isFinite(p)) {
+    return null;
+  }
+  return `p${p === 0 ? "0" : p.toPrecision(2)}`;
+}
+
+function formatCandidateDetails(
+  candidate: RecordCrossmatchCandidate,
+): string | null {
+  const parts = [
+    formatSeparation(candidate.comparison.separation),
+    formatPValue(candidate.statistics.p),
+  ].filter((part): part is string => part !== null);
+  return parts.length > 0 ? `(${parts.join(", ")})` : null;
+}
+
+function sortCandidatesByDistance(
+  candidates: RecordCrossmatchCandidate[],
+): RecordCrossmatchCandidate[] {
+  return [...candidates].sort((left, right) => {
+    const leftDistance = left.comparison.separation;
+    const rightDistance = right.comparison.separation;
+    if (leftDistance === null && rightDistance === null) {
+      return left.pgc - right.pgc;
+    }
+    if (leftDistance === null) {
+      return 1;
+    }
+    if (rightDistance === null) {
+      return -1;
+    }
+    if (leftDistance !== rightDistance) {
+      return leftDistance - rightDistance;
+    }
+    return left.pgc - right.pgc;
+  });
+}
+
 function renderCandidates(record: ApiRecord): CellPrimitive {
-  const candidates = record.crossmatch.candidates.filter((candidate) =>
-    Number.isInteger(candidate.pgc),
+  const candidates = sortCandidatesByDistance(
+    record.crossmatch.candidates.filter((candidate) =>
+      Number.isInteger(candidate.pgc),
+    ),
   );
   const recordPgc = record.pgc ?? null;
   const extraPgc =
@@ -243,15 +284,16 @@ function renderCandidates(record: ApiRecord): CellPrimitive {
       ) : null}
       {candidates.map((candidate, index) => {
         const objectLink = publicObjectUrl(candidate.pgc);
-        const separation = formatSeparation(candidate.comparison.separation);
+        const details = formatCandidateDetails(candidate);
         return (
           <Fragment key={candidate.pgc}>
             {index > 0 ? ", " : null}
             <Link href={objectLink.href} external={objectLink.external}>
-              {separation !== null
-                ? `${candidate.pgc} (${separation})`
-                : candidate.pgc}
+              {candidate.pgc}
             </Link>
+            {details !== null ? (
+              <span className="text-muted"> {details}</span>
+            ) : null}
           </Fragment>
         );
       })}
@@ -476,20 +518,17 @@ async function fetchRecords(
     return null;
   }
 
-  // SAFETY: The generated client still marks table_name required. The API accepts a missing table name, and undefined is omitted from the query string.
-  const recordsQuery = {
-    table_name: query.tableName ?? undefined,
-    page: query.page,
-    page_size: query.pageSize,
-    pgc: query.pgc,
-    record_id: query.recordId,
-    upload_status: query.uploadStatus,
-    triage_status: query.triageStatus,
-  } as GetRecordsData["query"];
-
   const response = await getRecords({
     client: adminClient,
-    query: recordsQuery,
+    query: {
+      table_name: query.tableName ?? undefined,
+      page: query.page,
+      page_size: query.pageSize,
+      pgc: query.pgc,
+      record_id: query.recordId,
+      upload_status: query.uploadStatus,
+      triage_status: query.triageStatus,
+    },
   });
 
   if (response.error) {

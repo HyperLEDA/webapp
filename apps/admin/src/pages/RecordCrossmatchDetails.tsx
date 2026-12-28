@@ -11,9 +11,9 @@ import {
 } from "@leda/lib/clients/backend";
 import { getRecords, setCrossmatchResults } from "../clients/admin";
 import type {
-  GetRecordsData,
   Record as ApiRecord,
   RecordCrossmatchCandidate,
+  RecordPhotometryMeasurement,
   RecordSchema,
   StatusesPayload,
 } from "../clients/admin";
@@ -65,13 +65,10 @@ const RECORD_ELLIPSE_LABEL = "Record";
 const CANDIDATE_ELLIPSE_LABEL = "Candidates";
 const NEIGHBOR_PAGE_SIZE = 20;
 
-type Photometry = { wavelength: number; mag: number; e_mag: number | null };
-
 function photometryFromCatalog(
   catalog: ApiRecord["catalogs"] | RecordCrossmatchCandidate["comparison"],
-): Photometry[] {
-  // SAFETY: The records API supplies this field; older deployments omit it.
-  return (catalog as { photometry?: Photometry[] }).photometry ?? [];
+): RecordPhotometryMeasurement[] {
+  return catalog.photometry ?? [];
 }
 
 function PhotometryPanel({
@@ -279,26 +276,13 @@ function candidateSummaryCatalogs(candidate: RecordCrossmatchCandidate) {
   };
 }
 
-interface CandidateStatistics {
-  p: number | null;
-  chi_squared_total: number | null;
-  chi_squared: Record<string, number>;
-}
-
 function formatStatistic(value: number): string {
   return value === 0 ? "0" : value.toPrecision(4);
 }
 
-function candidatePValue(candidate: {
-  pgc: number;
-  statistics?: CandidateStatistics;
-}): ReactElement {
+function candidatePValue(candidate: RecordCrossmatchCandidate): ReactElement {
   const statistics = candidate.statistics;
-  if (
-    !statistics ||
-    statistics.p === null ||
-    statistics.chi_squared_total === null
-  ) {
+  if (statistics.p === null || statistics.chi_squared_total === null) {
     return <span aria-label="p-value unavailable">—</span>;
   }
 
@@ -1066,22 +1050,19 @@ async function fetchNeighborRecordHref(
     return null;
   }
 
-  // SAFETY: CI regenerates the client from production OpenAPI before backend rollout; cursor params serialize as query params.
-  const query = {
-    table_name: filters.tableName ?? undefined,
-    pgc: filters.pgc,
-    record_id: filters.recordId,
-    before_id: direction === "before" ? recordId : undefined,
-    after_id: direction === "after" ? recordId : undefined,
-    upload_status: filters.uploadStatus,
-    triage_status: filters.triageStatus,
-    page: 0,
-    page_size: 1,
-  } as GetRecordsData["query"];
-
   const response = await getRecords({
     client: adminClient,
-    query,
+    query: {
+      table_name: filters.tableName ?? undefined,
+      pgc: filters.pgc,
+      record_id: filters.recordId,
+      before_id: direction === "before" ? recordId : undefined,
+      after_id: direction === "after" ? recordId : undefined,
+      upload_status: filters.uploadStatus,
+      triage_status: filters.triageStatus,
+      page: 0,
+      page_size: 1,
+    },
   });
 
   if (response.error) {
@@ -1102,17 +1083,14 @@ async function fetcher(
     throw new Error("Record ID is required");
   }
 
-  // SAFETY: The generated client on production still marks table_name required; undefined is omitted from the query string.
-  const recordQuery = {
-    record_id: recordId,
-    page: 0,
-    page_size: 1,
-  } as GetRecordsData["query"];
-
   const [response, previousRecordHref, nextRecordHref] = await Promise.all([
     getRecords({
       client: adminClient,
-      query: recordQuery,
+      query: {
+        record_id: recordId,
+        page: 0,
+        page_size: 1,
+      },
     }),
     fetchNeighborRecordHref(recordId, filters, "before"),
     fetchNeighborRecordHref(recordId, filters, "after"),
