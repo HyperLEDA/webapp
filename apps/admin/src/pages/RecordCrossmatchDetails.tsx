@@ -288,9 +288,10 @@ function formatStatistic(value: number): string {
   return value === 0 ? "0" : value.toPrecision(4);
 }
 
-function candidatePValue(
-  candidate: RecordCrossmatchCandidate & { statistics?: CandidateStatistics },
-): ReactElement {
+function candidatePValue(candidate: {
+  pgc: number;
+  statistics?: CandidateStatistics;
+}): ReactElement {
   const statistics = candidate.statistics;
   if (
     !statistics ||
