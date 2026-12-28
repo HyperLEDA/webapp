@@ -11,6 +11,8 @@ export interface SubmitCrossmatchV2SummaryInput {
   useRedshift: boolean;
   redshiftTolerance: number;
   useNature: boolean;
+  usePValue: boolean;
+  pValueMin: number;
   acceptMode: AcceptMode;
 }
 
@@ -39,6 +41,10 @@ function rulePhrases(input: SubmitCrossmatchV2SummaryInput): string[] {
   }
   if (input.useNature) {
     phrases.push("have a compatible object type");
+  }
+  if (input.usePValue) {
+    const minP = Number.isFinite(input.pValueMin) ? input.pValueMin : 0;
+    phrases.push(`have a p-value of at least ${minP}`);
   }
   return phrases;
 }
