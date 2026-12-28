@@ -33,6 +33,7 @@ export function ObjectSummary({
   showCoordinates = true,
   astrometryPrecisionArcsec,
   separationArcsec,
+  pValue,
 }: {
   catalogs: ObjectSummaryCatalogs;
   schema: Schema;
@@ -41,6 +42,7 @@ export function ObjectSummary({
   showCoordinates?: boolean;
   astrometryPrecisionArcsec?: number | null;
   separationArcsec?: number | null;
+  pValue?: ReactNode;
 }): ReactElement {
   const equatorial = catalogs.coordinates?.equatorial;
   const redshift = catalogs.redshift;
@@ -93,6 +95,14 @@ export function ObjectSummary({
     </>
   ) : null;
 
+  const pValueField =
+    pValue === undefined ? null : (
+      <>
+        <dt className="text-muted">p-value</dt>
+        <dd className="tabular-nums">{pValue}</dd>
+      </>
+    );
+
   const raField =
     showCoordinates && equatorial ? (
       <>
@@ -133,6 +143,7 @@ export function ObjectSummary({
       <dl className="flex flex-wrap items-start gap-x-6 gap-y-1 text-sm">
         <div className="min-w-0">{nameField}</div>
         {separationField && <div className="min-w-0">{separationField}</div>}
+        {pValueField && <div className="min-w-0">{pValueField}</div>}
         {natureField && <div className="min-w-0">{natureField}</div>}
         {astrometryPrecisionField && (
           <div className="min-w-0">{astrometryPrecisionField}</div>
@@ -148,6 +159,7 @@ export function ObjectSummary({
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
       {nameField}
       {separationField}
+      {pValueField}
       {natureField}
       {astrometryPrecisionField}
       {raField}

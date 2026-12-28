@@ -30,6 +30,7 @@ import {
   Declination,
   ErrorPage,
   Field,
+  Hint,
   Link,
   Grid,
   Loading,
@@ -218,6 +219,56 @@ function candidateSummaryCatalogs(candidate: RecordCrossmatchCandidate) {
   };
 }
 
+interface CandidateStatistics {
+  p: number | null;
+  chi_squared_total: number | null;
+  chi_squared: Record<string, number>;
+}
+
+function formatStatistic(value: number): string {
+  return value === 0 ? "0" : value.toPrecision(4);
+}
+
+function candidatePValue(
+  candidate: RecordCrossmatchCandidate & { statistics?: CandidateStatistics },
+): ReactElement {
+  const statistics = candidate.statistics;
+  if (
+    !statistics ||
+    statistics.p === null ||
+    statistics.chi_squared_total === null
+  ) {
+    return <span aria-label="p-value unavailable">—</span>;
+  }
+
+  return (
+    <Hint
+      trigger="child"
+      hintContent={
+        <dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-1 tabular-nums">
+          <dt className="font-semibold">Total χ²</dt>
+          <dd className="text-right font-semibold">
+            {formatStatistic(statistics.chi_squared_total)}
+          </dd>
+          {Object.entries(statistics.chi_squared).map(([catalog, value]) => (
+            <div className="contents" key={catalog}>
+              <dt className="capitalize">{catalog.replace(/_/g, " ")}</dt>
+              <dd className="text-right">{formatStatistic(value)}</dd>
+            </div>
+          ))}
+        </dl>
+      }
+    >
+      <span
+        className="cursor-help underline decoration-dotted underline-offset-2"
+        tabIndex={0}
+      >
+        {formatStatistic(statistics.p)}
+      </span>
+    </Hint>
+  );
+}
+
 function sortCandidatesByDistance(
   candidates: RecordCrossmatchCandidate[],
 ): RecordCrossmatchCandidate[] {
@@ -383,6 +434,7 @@ function ResolutionSelector({
             : null
         }
         separationArcsec={candidate.comparison.separation}
+        pValue={candidatePValue(candidate)}
         name={
           <Link href={objectLink.href} external={objectLink.external}>
             {getCandidateLabel(candidate)}
