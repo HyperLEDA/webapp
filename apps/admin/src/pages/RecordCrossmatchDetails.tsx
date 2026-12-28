@@ -30,6 +30,7 @@ import {
   QuantityWithError,
   RightAscension,
   Stack,
+  type SkyEllipse,
 } from "@leda/lib/ui";
 import { PgcLookupInput, resolvePgcQuery } from "../components/PgcLookupInput";
 import {
@@ -48,6 +49,11 @@ import {
   type RecordListFilters,
 } from "./recordListFilters";
 
+const RECORD_ELLIPSE_COLOR = "#f59e0b";
+const CANDIDATE_ELLIPSE_COLOR = "#38bdf8";
+const RECORD_ELLIPSE_LABEL = "Record";
+const CANDIDATE_ELLIPSE_LABEL = "Candidates";
+
 function createDescription(
   redshift?: { z: number; z_error: number } | null,
 ): string {
@@ -57,43 +63,50 @@ function createDescription(
   return `z: ${redshift.z.toFixed(4)} ± ${redshift.z_error.toFixed(4)}`;
 }
 
+function meanAstrometryPrecisionArcsec(
+  raErrorDeg: number,
+  decErrorDeg: number,
+): number {
+  return ((raErrorDeg + decErrorDeg) / 2) * 3600;
+}
+
+function errorEllipse(
+  ra: number,
+  dec: number,
+  raErrorDeg: number,
+  decErrorDeg: number,
+  color: string,
+  label: string,
+): SkyEllipse | null {
+  if (
+    !Number.isFinite(ra) ||
+    !Number.isFinite(dec) ||
+    !Number.isFinite(raErrorDeg) ||
+    !Number.isFinite(decErrorDeg) ||
+    (raErrorDeg <= 0 && decErrorDeg <= 0)
+  ) {
+    return null;
+  }
+  return {
+    ra,
+    dec,
+    aDeg: raErrorDeg,
+    bDeg: decErrorDeg,
+    paDeg: 0,
+    color,
+    label,
+  };
+}
+
 function getCandidateLabel(candidate: RecordCrossmatchCandidate): string {
   return candidate.comparison.designation?.name ?? `PGC ${candidate.pgc}`;
 }
 
 function candidateSummaryCatalogs(candidate: RecordCrossmatchCandidate) {
-  const icrs = candidate.comparison.icrs;
   const redshift = candidate.comparison.redshift;
   return {
-    coordinates: icrs
-      ? {
-          equatorial: {
-            ra: icrs.ra,
-            dec: icrs.dec,
-            e_ra: icrs.ra_error * 3600,
-            e_dec: icrs.dec_error * 3600,
-          },
-        }
-      : null,
     redshift: redshift ? { z: redshift.z, e_z: redshift.z_error } : null,
     nature: candidate.comparison.nature,
-  };
-}
-
-function schemaForCandidateSummary(schema: BackendSchema): BackendSchema {
-  return {
-    ...schema,
-    units: {
-      ...schema.units,
-      coordinates: {
-        ...schema.units.coordinates,
-        equatorial: {
-          ...schema.units.coordinates.equatorial,
-          e_ra: "arcsec",
-          e_dec: "arcsec",
-        },
-      },
-    },
   };
 }
 
@@ -144,6 +157,47 @@ function convertCandidatesToAdditionalSources(
   return mainRecordSource
     ? [mainRecordSource, ...candidateSources]
     : candidateSources;
+}
+
+function astrometryEllipses(
+  candidates: RecordCrossmatchCandidate[],
+  record: ApiRecord,
+): SkyEllipse[] {
+  const ellipses: SkyEllipse[] = [];
+  const icrs = record.catalogs.icrs;
+  if (icrs) {
+    const recordEllipse = errorEllipse(
+      icrs.ra,
+      icrs.dec,
+      icrs.ra_error,
+      icrs.dec_error,
+      RECORD_ELLIPSE_COLOR,
+      RECORD_ELLIPSE_LABEL,
+    );
+    if (recordEllipse) {
+      ellipses.push(recordEllipse);
+    }
+  }
+
+  for (const candidate of candidates) {
+    const candidateIcrs = candidate.comparison.icrs;
+    if (!candidateIcrs) {
+      continue;
+    }
+    const candidateEllipse = errorEllipse(
+      candidateIcrs.ra,
+      candidateIcrs.dec,
+      candidateIcrs.ra_error,
+      candidateIcrs.dec_error,
+      CANDIDATE_ELLIPSE_COLOR,
+      CANDIDATE_ELLIPSE_LABEL,
+    );
+    if (candidateEllipse) {
+      ellipses.push(candidateEllipse);
+    }
+  }
+
+  return ellipses;
 }
 
 type ResolutionChoice = "new" | number;
@@ -208,18 +262,22 @@ function ResolutionSelector({
     candidate: RecordCrossmatchCandidate,
   ): ReactElement {
     const objectLink = publicObjectUrl(candidate.pgc);
-    const distanceArcsec = candidate.comparison.separation;
+    const icrs = candidate.comparison.icrs;
     return (
       <ObjectSummary
         catalogs={candidateSummaryCatalogs(candidate)}
-        schema={schemaForCandidateSummary(schema)}
+        schema={schema}
         layout="columnar"
+        showCoordinates={false}
+        astrometryPrecisionArcsec={
+          icrs
+            ? meanAstrometryPrecisionArcsec(icrs.ra_error, icrs.dec_error)
+            : null
+        }
+        separationArcsec={candidate.comparison.separation}
         name={
           <Link href={objectLink.href} external={objectLink.external}>
             {getCandidateLabel(candidate)}
-            {distanceArcsec !== null
-              ? ` (${distanceArcsec.toFixed(1)}″)`
-              : null}
           </Link>
         }
       />
@@ -422,6 +480,7 @@ function RecordCrossmatchDetails({
     candidates,
     record,
   );
+  const skyEllipses = astrometryEllipses(candidates, record);
   const triageBadgeType: BadgeType =
     triageStatus === "resolved" ? "success" : "warning";
   const triageBadgeLabel = getResource(
@@ -535,6 +594,7 @@ function RecordCrossmatchDetails({
                 dec={icrs.dec}
                 fov={0.02}
                 additionalSources={candidateSources}
+                ellipses={skyEllipses}
               />
             </div>
           </Card>

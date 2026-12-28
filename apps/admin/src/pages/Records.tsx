@@ -247,6 +247,27 @@ function renderCandidates(record: ApiRecord): CellPrimitive {
   );
 }
 
+function formatSeparation(separation: number | null | undefined): string {
+  if (
+    separation === null ||
+    separation === undefined ||
+    !Number.isFinite(separation)
+  ) {
+    return "—";
+  }
+  return `${separation.toFixed(1)}″`;
+}
+
+function renderSeparations(record: ApiRecord): CellPrimitive {
+  const candidates = record.crossmatch.candidates;
+  if (candidates.length === 0) {
+    return "—";
+  }
+  return candidates
+    .map((candidate) => formatSeparation(candidate.comparison.separation))
+    .join(", ");
+}
+
 function getTriageStatusLabel(triageStatus: CrossmatchTriageStatus): string {
   const resourceKey =
     triageStatus === "unprocessed"
@@ -274,12 +295,20 @@ const columns: Column[] = [
   { slug: "Nature" },
   { slug: "Manual check status" },
   { slug: "Candidates" },
+  { slug: "Separation" },
 ];
 
 const FILTERABLE_COLUMNS = columns
   .map((column) => column.slug)
   .filter((slug) => slug !== "");
-const defaultVisibleColumns = ["Name", "Table", "PGC", "Redshift", "Nature"];
+const defaultVisibleColumns = [
+  "Name",
+  "Table",
+  "PGC",
+  "Redshift",
+  "Nature",
+  "Separation",
+];
 
 function parseVisibleColumns(value: string | null): string[] {
   if (value === null || value.trim() === "") {
@@ -341,6 +370,7 @@ function recordRows(
       record.crossmatch.triage_status,
     ),
     Candidates: renderCandidates(record),
+    Separation: renderSeparations(record),
   }));
 }
 

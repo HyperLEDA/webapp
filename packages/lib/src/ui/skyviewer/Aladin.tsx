@@ -351,7 +351,7 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     const containerRef = useRef<HTMLDivElement>(null);
     const aladinDivRef = useRef<HTMLDivElement>(null);
     const aladinRef = useRef<AladinInstance | null>(null);
-    const overlaysByLabelRef = useRef<Map<string, AladinGraphicOverlay>>(
+    const overlaysByLabelRef = useRef<Map<string, AladinGraphicOverlay[]>>(
       new Map(),
     );
     const sourceCatalogRef = useRef<AladinCatalog | null>(null);
@@ -411,13 +411,13 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
     function toggleLegendLabel(label: string): void {
       setHiddenLabels((prev) => {
         const next = new Set(prev);
-        const overlay = overlaysByLabelRef.current.get(label);
+        const overlays = overlaysByLabelRef.current.get(label) ?? [];
         if (next.has(label)) {
           next.delete(label);
-          overlay?.show();
+          overlays.forEach((overlay) => overlay.show());
         } else {
           next.add(label);
-          overlay?.hide();
+          overlays.forEach((overlay) => overlay.hide());
         }
         return next;
       });
@@ -548,7 +548,10 @@ export const AladinViewer = forwardRef<AladinViewerHandle, AladinViewerProps>(
             ),
           );
           if (ellipse.label) {
-            overlaysByLabelRef.current.set(ellipse.label, overlay);
+            const overlays =
+              overlaysByLabelRef.current.get(ellipse.label) ?? [];
+            overlays.push(overlay);
+            overlaysByLabelRef.current.set(ellipse.label, overlays);
             if (hiddenLabelsRef.current.has(ellipse.label)) {
               overlay.hide();
             }
