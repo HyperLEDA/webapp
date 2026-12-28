@@ -83,6 +83,7 @@
         "rehype-katex": "^7.0.1",
         "remark-gfm": "^4.0.1",
         "remark-math": "^6.0.0",
+        "uplot": "^1.6.32",
       },
       "devDependencies": {
         "@types/react": "^19.2.18",

@@ -50,6 +50,7 @@ import {
   ObjectSummary,
 } from "../components/ui";
 import { useDataFetching } from "@leda/lib/hooks";
+import { createPlot, PlotView } from "@leda/lib/ui/Plot";
 import { describeUnknownError, formatCaughtError } from "@leda/lib/tap";
 import {
   hasRecordListFilters,
@@ -63,6 +64,64 @@ const CANDIDATE_ELLIPSE_COLOR = "#38bdf8";
 const RECORD_ELLIPSE_LABEL = "Record";
 const CANDIDATE_ELLIPSE_LABEL = "Candidates";
 const NEIGHBOR_PAGE_SIZE = 20;
+
+type Photometry = { wavelength: number; mag: number; e_mag: number | null };
+
+function photometryFromCatalog(
+  catalog: ApiRecord["catalogs"] | RecordCrossmatchCandidate["comparison"],
+): Photometry[] {
+  // SAFETY: The records API supplies this field; older deployments omit it.
+  return (catalog as { photometry?: Photometry[] }).photometry ?? [];
+}
+
+function PhotometryPanel({
+  record,
+  candidates,
+}: {
+  record: ApiRecord;
+  candidates: RecordCrossmatchCandidate[];
+}): ReactElement | null {
+  const series = [
+    {
+      label: "Record",
+      points: photometryFromCatalog(record.catalogs),
+    },
+    ...candidates.map((candidate) => ({
+      label: candidate.comparison.designation?.name ?? `PGC ${candidate.pgc}`,
+      points: photometryFromCatalog(candidate.comparison),
+    })),
+  ].filter((item) => item.points.length > 0);
+  if (series.length === 0) return null;
+  const plot = createPlot().xlabel("λ (Å)").ylabel("mag").invertY().logX();
+  const colors = [
+    "#f59e0b",
+    "#38bdf8",
+    "#a78bfa",
+    "#34d399",
+    "#f472b6",
+    "#fb7185",
+  ];
+  for (const [index, { label, points }] of series.entries()) {
+    const sorted = [...points].sort((a, b) => a.wavelength - b.wavelength);
+    plot.plot(
+      sorted.map((point) => point.wavelength),
+      sorted.map((point) => point.mag),
+      sorted.map((point) => point.e_mag),
+      sorted.map(
+        (point) =>
+          `${label}\nλ: ${point.wavelength} Å\nmag: ${point.mag}${point.e_mag === null ? "" : ` ± ${point.e_mag}`}`,
+      ),
+      colors[index % colors.length],
+      label,
+    );
+  }
+  return (
+    <Card>
+      <h3 className="text-sm font-semibold">Photometry</h3>
+      <PlotView {...plot.toProps()} />
+    </Card>
+  );
+}
 
 const NATURE_MARKERS = {
   "*": "star",
@@ -229,9 +288,10 @@ function formatStatistic(value: number): string {
   return value === 0 ? "0" : value.toPrecision(4);
 }
 
-function candidatePValue(
-  candidate: RecordCrossmatchCandidate & { statistics?: CandidateStatistics },
-): ReactElement {
+function candidatePValue(candidate: {
+  pgc: number;
+  statistics?: CandidateStatistics;
+}): ReactElement {
   const statistics = candidate.statistics;
   if (
     !statistics ||
@@ -943,6 +1003,10 @@ function RecordCrossmatchDetails({
           </div>
         </Grid.Item>
       ) : null}
+
+      <Grid.Item span={{ lg: 6 }}>
+        <PhotometryPanel record={record} candidates={candidates} />
+      </Grid.Item>
 
       {originalDataFields ? (
         <Grid.Item span={{ lg: 6 }}>

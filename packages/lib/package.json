@@ -18,9 +18,11 @@
     "./tap": "./src/tap.ts",
     "./astronomy": "./src/astronomy/index.ts",
     "./ui": "./src/ui/index.ts",
+    "./ui/Plot": "./src/ui/Plot.tsx",
     "./ui/styles.css": "./src/ui/styles.css"
   },
   "dependencies": {
+    "uplot": "^1.6.32",
     "classnames": "^2.5.1",
     "flowbite-react": "^0.12.17",
     "highlight.js": "^11.12.0",
