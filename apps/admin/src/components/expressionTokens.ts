@@ -100,6 +100,20 @@ export const EXPRESSION_TOKENS: ExpressionToken[] = [
     detail: "Natural logarithm",
   },
   {
+    label: "chi_squared_term",
+    insert: "chi_squared_term(${1:residual}, ${2:error1}, ${3:error2})",
+    kind: "function",
+    detail:
+      "Squared residual divided by the combined variance. Invalid inputs yield NaN",
+  },
+  {
+    label: "chi_squared_sf",
+    insert: "chi_squared_sf(${1:total}, ${2:dof})",
+    kind: "function",
+    detail:
+      "Chi-squared upper-tail probability for 1, 2, or 3 degrees of freedom. Invalid inputs yield NaN",
+  },
+  {
     label: "pow",
     insert: "pow(${1:x}, ${2:y})",
     kind: "function",
@@ -285,6 +299,14 @@ export const EXPRESSION_TOKENS: ExpressionToken[] = [
     kind: "function",
     detail:
       "Angular separation between two positions in the same frame; dimensionless inputs are degrees",
+  },
+  {
+    label: "coordinates_chi_squared",
+    insert:
+      "coordinates_chi_squared(${1:ra1}, ${2:dec1}, ${3:e_ra1}, ${4:e_dec1}, ${5:ra2}, ${6:dec2}, ${7:e_ra2}, ${8:e_dec2})",
+    kind: "function",
+    detail:
+      "Chi-squared for two sky positions with projected RA and Dec uncertainties. Bare numbers are degrees. Invalid inputs yield NaN",
   },
   {
     label: "to_icrs_ra",
