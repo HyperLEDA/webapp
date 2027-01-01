@@ -6,23 +6,23 @@
     "description": "PGC identifier"
   },
   {
-    "name": "apex",
+    "name": "frame",
     "type": "text",
     "ucd": "meta.code;pos.frame",
-    "description": "Apex reference frame"
+    "description": "Velocity reference frame"
   },
   {
     "name": "v",
     "type": "double precision",
     "unit": "km/s",
     "ucd": "phys.veloc;meta.main",
-    "description": "Velocity"
+    "description": "Radial velocity corrected for the observer's motion with respect to the specified reference frame"
   },
   {
     "name": "e_v",
     "type": "real",
     "unit": "km/s",
     "ucd": "stat.error;phys.veloc",
-    "description": "Uncertainty"
+    "description": "Uncertainty of the corrected radial velocity"
   }
 ]
