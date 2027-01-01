@@ -8,7 +8,10 @@ LEDA continues the tradition of the landmark **Reference Catalogues of Bright Ga
 
 ## Data access
 
-LEDA is compliant with [IVOA's TAP](https://www.ivoa.net/documents/TAP/) standard. The server is at `https://tap.${HOST}/tap`. To download data from a TAP-compliant server you can use a wide rande of tools, for example, [TOPCAT](https://www.star.bris.ac.uk/~mbt/topcat/). In Python you can do this with:
+LEDA is compliant with [IVOA's TAP](https://www.ivoa.net/documents/TAP/) standard. The TAP server is available at `https://tap.${HOST}/tap`. 
+LEDA can also be accessed directly from [Aladin Desktop](https://aladin.cds.unistra.fr/) in the **Data bases** section.
+To download data from a TAP-compliant server you can use a wide range of tools, for example, [TOPCAT](https://www.star.bris.ac.uk/~mbt/topcat/). 
+In Python, this can be done using [pyvo](https://pyvo.readthedocs.io/en/latest/) package:
 ```python
 from pyvo.dal import TAPService
 
