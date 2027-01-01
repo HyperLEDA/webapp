@@ -88,13 +88,3 @@ The Local Sheet is a flattened structure of nearby galaxies surrounding the Loca
 
 The CMB reference frame is defined by the isotropy of the cosmic microwave background radiation. 
 The correction accounts for the Solar motion of $369.82 \pm 0.11$ km/s towards Galactic coordinates $l = 264.021^\circ \pm 0.011^\circ$ , $b = 48.253^\circ \pm 0.005^\circ$, as determined from the dipole anisotropy of the CMB [[Planck 2018 results. I. Overview and the cosmological legacy of Planck]](https://scixplorer.org/abs/2020A%26A...641A...1P/abstract).
-
-
-## Data columns
-
-| Name | Description | Unit | UCD |
-|:---:|:---|:---:|:---|
-| `pgc` | PGC identifier | | `meta.id;meta.main` |
-| `frame` | Velocity reference frame | | `meta.code;pos.frame` |
-| `v` | Radial velocity corrected for the observer's motion with respect to the specified reference frame | km/s | `phys.veloc;meta.main` |
-| `e_v` | Uncertainty of the corrected radial velocity | km/s | `stat.error;phys.veloc` |
