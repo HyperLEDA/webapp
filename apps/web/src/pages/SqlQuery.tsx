@@ -34,7 +34,7 @@ export function SqlQueryPage(): ReactElement {
   }
 
   const noticeClassName =
-    "w-full rounded-lg border border-dashed border-border bg-surface p-3 text-left transition-colors hover:border-accent";
+    "w-full rounded-lg border border-dashed border-border bg-surface p-3 text-left";
 
   return (
     <Stack>
@@ -46,18 +46,20 @@ export function SqlQueryPage(): ReactElement {
         executeQuery={executeTapQuery}
         idleNotices={
           <Stack>
-            <Link href="/overview" className={noticeClassName}>
+            <div className={noticeClassName}>
               <span className="text-sm text-primary">
-                For table and column descriptions, go to Overview.
+                For table and column descriptions, go to{" "}
+                <Link href="/overview">Overview</Link>.
               </span>
-            </Link>
-            <Link
-              href="https://www.ivoa.net/documents/ADQL/"
-              external
-              className={noticeClassName}
-            >
-              <span className="text-sm text-primary">Queries use ADQL.</span>
-            </Link>
+            </div>
+            <div className={noticeClassName}>
+              <span className="text-sm text-primary">
+                Queries use{" "}
+                <Link href="https://www.ivoa.net/documents/ADQL/" external>
+                  ADQL
+                </Link>
+              </span>
+            </div>
           </Stack>
         }
       />

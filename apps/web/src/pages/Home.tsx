@@ -1,5 +1,5 @@
 import { ReactElement, useEffect } from "react";
-import { AppTooltip, Grid, Link } from "@leda/lib/ui";
+import { AppTooltip, Grid, Link, Markdown } from "@leda/lib/ui";
 
 type SearchExample = {
   label: string;
@@ -13,11 +13,14 @@ const searchExamples: SearchExample[] = [
   {
     label: "Name with wildcard",
     query: "IC 144%",
-    hint: "⚠️ This type of search can be slow. Prefer using an exact name if you can.",
+    hint: `⚠️ This type of search can be slow. Prefer using an exact name if you can.
+
+- \`%\` matches any string and may appear anywhere in the name
+- \`_\` matches one character`,
   },
-  { label: "Coordinates", query: "J123049.42+122328.0" },
-  { label: "Coordinates", query: '12h 30m 49.42s +12d 23m 28.0"' },
-  { label: "Coordinates", query: "189.0866 +25.9875" },
+  { label: "J2000 coordinates", query: "J123049.42+122328.0" },
+  { label: "J2000 coordinates", query: '12h 30m 49.42s +12d 23m 28.0"' },
+  { label: "J2000 coordinates", query: "189.0866 +25.9875" },
   { label: "B1950 coordinates", query: "B132746.30+472711.0" },
   { label: "Galactic coordinates", query: "G208.711+44.539" },
   { label: "Supergalactic coordinates", query: "S95.61+6.12" },
@@ -25,6 +28,9 @@ const searchExamples: SearchExample[] = [
 
 const cardClassName =
   "h-full w-full rounded-lg border border-border bg-surface p-3 text-left transition-colors hover:border-accent";
+
+const noticeClassName =
+  "h-full w-full rounded-lg border border-dashed border-border bg-surface p-3 text-left";
 
 function searchHref(query: string): string {
   return `/query?q=${encodeURIComponent(query)}`;
@@ -59,7 +65,10 @@ export function HomePage(): ReactElement {
           return (
             <div key={example.query} className="min-w-0">
               {example.hint ? (
-                <AppTooltip content={example.hint} placement="top">
+                <AppTooltip
+                  content={<Markdown blocks>{example.hint}</Markdown>}
+                  placement="top"
+                >
                   <div className="h-full">{card}</div>
                 </AppTooltip>
               ) : (
@@ -69,11 +78,12 @@ export function HomePage(): ReactElement {
           );
         })}
         <Grid.Item span={{ sm: 3 }}>
-          <Link href="/sql" className={`${cardClassName} border-dashed`}>
+          <div className={noticeClassName}>
             <span className="text-sm text-primary">
-              Need a more complicated search? You can use SQL.
+              Need a more complicated search? You can use{" "}
+              <Link href="/sql">SQL</Link>.
             </span>
-          </Link>
+          </div>
         </Grid.Item>
       </Grid>
     </div>
