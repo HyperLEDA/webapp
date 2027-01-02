@@ -18,16 +18,16 @@
   {
     "catalog": "cz",
     "table": "leda.cz",
-    "title": "Redshift",
-    "description": "Heliocentric redshift",
+    "title": "Redshifts",
+    "description": "Heliocentric redshifts",
     "docs": "catalogs/cz.md",
     "columns": "catalogs/cz.columns.json"
   },
   {
     "catalog": "corrected_cz",
     "table": "leda.corrected_cz",
-    "title": "Corrected velocities",
-    "description": "Corrected velocities",
+    "title": "Corrected redshifts",
+    "description": "Corrected redshifts",
     "docs": "catalogs/corrected_cz.md",
     "columns": "catalogs/corrected_cz.columns.json"
   },
