@@ -21,18 +21,18 @@ The catalogue includes velocities referred to the following reference frames:
 The observed redshift may contain contributions from the cosmological expansion of the Universe and from the peculiar motions of both the source and the observer. Neglecting gravitational redshift, these contributions are related through the multiplicative relation
 
 $$
-1+z_{\mathrm{obs}} =
-(1+z_{\mathrm{pec,\odot}})
+1+z =
+(1+z_{\odot})
 (1+z_{\mathrm{cos}})
-(1+z_{\mathrm{pec,src}}),
+(1+z_{\mathrm{src}}),
 $$
 
-where $z_{\mathrm{obs}}$ is the observed redshift, $z_{\mathrm{cos}}$ is the cosmological redshift, and $z_{\mathrm{pec,\odot}}$ and $z_{\mathrm{pec,src}}$ are the relativistic Doppler contributions associated with the peculiar motions of the observer (Solar System) and the source, respectively.
+where $z$ is the observed redshift, $z_{\mathrm{cos}}$ is the cosmological redshift, and $z_{\odot}$ and $z_{\mathrm{src}}$ are the relativistic Doppler contributions associated with the peculiar motions of the observer (Solar System) and the source, respectively.
 
 To express the redshift in a specific reference frame, the contribution of the peculiar motion of the Sun must be removed. The corrected redshift is therefore given by
 
 $$
-1+z_{\mathrm{cor}} = (1+z_{\mathrm{cos}}) (1+z_{\mathrm{pec,src}}) = \frac{1+z_{\mathrm{obs}}}{1+z_{\mathrm{pec,\odot}}}.
+1+z_{\mathrm{cor}} = (1+z_{\mathrm{cos}}) (1+z_{\mathrm{src}}) = \frac{1+z}{1+z_{\odot}}.
 $$
 
 The relativistic treatment of the Doppler effect requires only slightly more computational effort than the classical vector-addition approach. Therefore, LEDA usess the relativistic formula to calculate the radial-velocity correction, ensuring accurate account for the observer's motion without any significant increase in computational cost. 
@@ -40,7 +40,7 @@ The relativistic treatment of the Doppler effect requires only slightly more com
 Let $\boldsymbol{V}_{\odot}$ be the velocity of the observer relative to the adopted reference frame, and let $\boldsymbol{n}$ be the unit vector directed from the observer towards the galaxy. Then
 
 $$
-1+z_{\mathrm{pec,\odot}} =
+1+z_{\odot} =
 \frac{1}{\gamma_{\odot} \left(1+\boldsymbol{\beta}_{\odot}\cdot\boldsymbol{n}\right)} =
 \frac{\sqrt{1-\beta_{\odot}^2}}{\left(1+\boldsymbol{\beta}_{\odot}\cdot\boldsymbol{n}\right)}
 $$
