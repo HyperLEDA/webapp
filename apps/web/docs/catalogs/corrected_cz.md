@@ -1,10 +1,10 @@
-# Radial Velocities in Different Reference Frames
+## Radial Velocities in Different Reference Frames
 
 This catalogue provides radial redshifts of galaxies corrected for the peculiar motion of the observer with respect to several reference frames. The velocities are expressed in km/s as $cz$, following the optical convention.
 
 The corrections account for the motion of the Solar System relative to the selected reference frame. They are calculated using the relativistic Doppler formula and depends on the projection of the observer's velocity vector onto the line of sight to the galaxy. The correction accounts only for the solar motion. No correction for the peculiar motion of the source is applied, as this would require additional information about its dynamical environment and peculiar motionn. The resulting redshifts can be used to study galaxy motions and the local velocity field on different scales.
 
-The underlying heliocentric redshifts and their definition are described in the [redshift catalogue documentation](../cz).
+The underlying heliocentric redshifts and their definition are described in the [redshift catalogue documentation](../overview/cz).
 
 The catalogue includes velocities referred to the following reference frames:
 

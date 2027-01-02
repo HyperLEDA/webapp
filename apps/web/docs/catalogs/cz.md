@@ -1,3 +1,5 @@
+## Heliocentric Line-of-sight Redshifts
+
 This catalogue presents a compilation of galaxy redshifts, $z$, defined as
 
 $$ z = \frac{\lambda - \lambda_0}{\lambda_0} = \frac{\nu_0 - \nu}{\nu},$$
@@ -8,12 +10,12 @@ The observed redshift may include contributions from cosmological expansion, gra
 
 $$
 1+z_\mathrm{obs} =
-(1+z_\mathrm{pec,obs})
+(1+z_\mathrm{pec,\odot})
 (1+z_\mathrm{cos})
 (1+z_\mathrm{pec,src}),
 $$
 
-where $z_\mathrm{obs}$ is the observed redshift, $z_\mathrm{cos}$ is the cosmological redshift, and $z_\mathrm{pec,obs}$ and $z_\mathrm{pec,src}$ represent the relativistic Doppler contributions associated with the peculiar motions of the observer and source, respectively. The signs of the peculiar-motion terms are defined according to whether the corresponding motion produces a redshift or a blueshift.
+where $z_\mathrm{obs}$ is the observed redshift, $z_\mathrm{cos}$ is the cosmological redshift, and $z_\mathrm{pec,\odot}$ and $z_\mathrm{pec,src}$ represent the relativistic Doppler contributions associated with the peculiar motions of the observer and source, respectively. The signs of the peculiar-motion terms are defined according to whether the corresponding motion produces a redshift or a blueshift.
 
 ## Radial Velocity
 
@@ -31,13 +33,13 @@ At small redshifts, $z \ll 1$, the quantity $cz$ provides a good approximation t
 
 The **radio** convention is defined as
 
-$$V_\mathrm{radio} = c \frac{\nu_0 - \nu}{\nu_0}$$
+$$V_\mathrm{rad} = c \frac{\nu_0 - \nu}{\nu_0}$$
 
 Both conventions are widely used in astronomy. The **optical** convention is commonly adopted in extragalactic astronomy, whereas the **radio** convention remains particularly widespread in radio astronomy, especially in HI studies. Neither convention represents a physical velocity in the general relativistic or cosmological sense.
 
 For consistency throughout **LEDA**, velocities in the **radio** convention are converted to the **optical** redshift convention according to
 
-$$cz = \frac{V_\mathrm{radio}}{1 - V_\mathrm{radio}/c}.$$
+$$cz = \frac{V_\mathrm{rad}}{1 - V_\mathrm{rad}/c}.$$
 
 ## Hubble–Lemaître law and cosmological distances
 
