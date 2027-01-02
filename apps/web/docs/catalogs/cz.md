@@ -1,4 +1,4 @@
-## Heliocentric Line-of-sight Redshifts
+## Heliocentric Line-of-Sight Redshifts
 
 This catalogue presents a compilation of galaxy redshifts, $z$, defined as
 
@@ -9,13 +9,13 @@ where $\lambda$ and $\lambda_0$ refer to the observed and emitted (rest-frame) w
 The observed redshift may include contributions from cosmological expansion, gravitational effects, and the peculiar motions of the source and observer. Gravitational redshift can generally be neglected in extragalactic astronomy because its contribution is usually very small. The cosmological redshift arises from the expansion of the Universe, whereas the peculiar-motion contributions are associated with the relative motions of the source and observer with respect to the local comoving frame. These contributions are related through the multiplicative relation
 
 $$
-1+z_\mathrm{obs} =
-(1+z_\mathrm{pec,\odot})
+1+z =
+(1+z_\odot)
 (1+z_\mathrm{cos})
-(1+z_\mathrm{pec,src}),
+(1+z_\mathrm{src}),
 $$
 
-where $z_\mathrm{obs}$ is the observed redshift, $z_\mathrm{cos}$ is the cosmological redshift, and $z_\mathrm{pec,\odot}$ and $z_\mathrm{pec,src}$ represent the relativistic Doppler contributions associated with the peculiar motions of the observer and source, respectively. The signs of the peculiar-motion terms are defined according to whether the corresponding motion produces a redshift or a blueshift.
+where $z$ is the observed redshift, $z_\mathrm{cos}$ is the cosmological redshift, and $z_\odot$ and $z_\mathrm{src}$ represent the relativistic Doppler contributions associated with the peculiar motions of the observer and source, respectively. The signs of the peculiar-motion terms are defined according to whether the corresponding motion produces a redshift or a blueshift.
 
 ## Radial Velocity
 
@@ -57,7 +57,7 @@ Several distance measures are used in cosmology. The **proper distance**, $D_P$,
 
 These distances are related through the Etherington distance-duality relation:
 
-$$ D_L = (1+z_\mathrm{obs})^2D_A. $$
+$$ D_L = (1+z)^2D_A. $$
 
 In a spatially flat cosmological model, the proper distance at the present epoch coincides with the radial comoving distance, and the relations simplify to
 
