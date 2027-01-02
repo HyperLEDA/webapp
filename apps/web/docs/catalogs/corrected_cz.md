@@ -1,16 +1,16 @@
 ## Radial Velocities in Different Reference Frames
 
-This catalogue provides redshifts of objects corrected for the motion of the observer with respect to several reference frames. The redshifts are expressed in km/s as $cz$, following the optical convention.
+This catalogue provides redshifts of objects corrected for the observer's motion with respect to several reference frames. The redshifts are expressed in km/s as $cz$, following the optical convention.
 
-The corrections account for the motion of the Solar System relative to the selected reference frame using the relativistic Doppler effect. No correction for the source's peculiar motion is applied, as this would require additional information about its dynamical environment, such as its membership in a galaxy group or cluster. The resulting redshifts can be used to study galaxy motions and the local velocity field on different scales.
+The corrections account for the motion of the Solar System relative to the selected reference frame using the relativistic Doppler formula. No correction for the source's peculiar motion is applied, as this would require additional information about its dynamical environment, such as its membership in a galaxy group or cluster. The resulting redshifts can be used to study galaxy motions and the local velocity field on different scales.
 
 The underlying heliocentric redshifts and their definition are described in the [redshift catalogue documentation](../overview/cz).
 
 The catalogue includes velocities referred to the following reference frames:
 
-- **Galactic Standard of Rest (GSR)** — the reference frame associated with the centre of the Milky Way.
+- **Galactic Standard of Rest (GSR)** — the reference frame defined with respect to the center of the Milky Way.
 - **Local Group (LG)** — the reference frame associated with the centroid of the Local Group.
-- **Local Sheet (LS)** — the reference frame associated with the local sheet of galaxies surrounding the Local Group.
+- **Local Sheet (LS)** — the reference frame associated with the local sheet of galaxies in the vicinity of the Local Group.
 - **Cosmic Microwave Background (CMB)** — the reference frame in which the cosmic microwave background is isotropic.
 
 
@@ -35,7 +35,7 @@ $$
 1+z_{\mathrm{cor}} = (1+z_{\mathrm{cos}}) (1+z_{\mathrm{src}}) = \frac{1+z}{1+z_{\odot}}.
 $$
 
-The relativistic treatment of the Doppler effect requires only slightly more computational effort than the classical vector-addition approach. Therefore, LEDA uses the relativistic formula to calculate the radial-velocity correction, ensuring accurate account of the observer's motion without any significant increase in computational cost. 
+The relativistic treatment of the Doppler effect requires only slightly more computational effort than the classical vector-addition approach. Therefore, LEDA uses the relativistic formula to calculate the radial-velocity correction, ensuring an accurate account of the observer's motion without any significant increase in computational cost. 
 
 Let $\boldsymbol{V}_{\odot}$ be the velocity of the observer relative to the adopted reference frame, and let $\boldsymbol{n}$ be the unit vector directed from the observer towards the galaxy. Then
 
@@ -74,3 +74,5 @@ $$
 | LG (revised) | 301.3 ± 3.3 | 94.0 ± 0.7 | −2.7 ± 0.3 | [Makarov et al. (2025)](https://scixplorer.org/abs/2025A%26A...698A.178M/abstract) |
 | LS | 318 ± 20 | 95 ± 4 | −1 ± 4 | [Tully et al. (2008)](https://scixplorer.org/abs/2008ApJ...676..184T/abstract) |
 | CMB | 369.82 ± 0.11 | 264.021 ± 0.011 | +48.253 ± 0.005 | [Planck 2018 results](https://scixplorer.org/abs/2020A%26A...641A...1P/abstract) |
+
+The two LG entries represent alternative estimates of the Solar motion relative to the Local Group.
