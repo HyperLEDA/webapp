@@ -12,24 +12,24 @@ The numerical type *T* describes the position of a galaxy along the extended Hub
 
 | *T* | Morphological type | Description |
 |:---:|:---:|:---|
-| −6 | cE | Compact elliptical |
-| −5 | E | Elliptical |
-| −4 | cD | Giant elliptical with a sharp central profile and an extended, low-surface-brightness halo |
-| −3 | S0⁻ | Early lenticular: dominant bulge, smooth disk, and little or no dust |
-| −2 | S0⁰ | Intermediate lenticular: some disk structure, but no spiral arms |
-| −1 | S0⁺ | Late lenticular: prominent disk structure and dust lanes, but no spiral arms |
-| 0 | S0/a | Transition between lenticular and spiral galaxies |
-| 1 | Sa | Tightly wound spiral arms and a prominent bulge |
-| 2 | Sab | Intermediate between Sa and Sb |
-| 3 | Sb | Moderately wound spiral arms and a prominent bulge |
-| 4 | Sbc | Intermediate between Sb and Sc |
-| 5 | Sc | Loosely wound, well-developed spiral arms and a relatively weak bulge |
-| 6 | Scd | Intermediate between Sc and Sd |
-| 7 | Sd | Loosely wound, weak spiral arms and a small bulge |
-| 8 | Sdm | Intermediate between Sd and Sm |
-| 9 | Sm | Very late spiral, with weak spiral structure and a very small bulge |
-| 10 | Im | Irregular, including Magellanic and non-Magellanic systems |
-| 11 | dSph | Dwarf spheroidal or dwarf elliptical |
+| -6 | cE   | Compact elliptical galaxy. |
+| -5 | E    | Elliptical galaxy. Smooth, structureless light distribution with a relatively steep intensity gradient. |
+| -4 | cD   | Giant elliptical galaxy. Sharp central profile and a very extended, low-surface-brightness halo. |
+| -3 | S0⁻  | Early lenticular galaxy. Dominant bulge, with no visible structure in the disk and little or no dust. |
+| -2 | S0⁰  | Intermediate lenticular galaxy. Some structure in the disk, but no spiral arms, small amounts of dust. |
+| -1 | S0⁺  | Late lenticular galaxy. Clear structure in disk but no arms, thin dust lanes. |
+|  0 | S0/a | Transition between lenticular and spiral galaxies. Very tightly wound arms, a very prominent bulge, and little dust. |
+|  1 | Sa   | Spiral galaxy. Tightly wound spiral arms, a very prominent bulge, low amounts of dust. |
+|  2 | Sab  | Spiral galaxy. Quite tightly wound spiral arms, a prominent bulge, low amounts of dust. |
+|  3 | Sb   | Spiral galaxy. Quite tightly wound spiral arms, a prominent bulge, strong dust lanes. |
+|  4 | Sbc  | Spiral galaxy. Quite loosely wound spiral arms, a medium-sized bulge, dust lanes. |
+|  5 | Sc   | Spiral galaxy. Grand design spiral structure, a fairly weak bulge, dust lanes. |
+|  6 | Scd  | Spiral galaxy. Loosely wound and weak spiral arms, a weak bulge, scattered dust. |
+|  7 | Sd   | Spiral galaxy. Loosely wound and very weak spiral arms, a weak bulge, scattered dust. |
+|  8 | Sdm  | Spiral galaxy. Very loosely wound spiral arms, a very weak bulge, low amounts of dust. |
+|  9 | Sm   | Spiral galaxy. Some indication of spiral arms, a very weak bulge, low amounts of dust. |
+| 10 | Ir   | Irregular galaxy, including Magellanic and non-Magellanic types. No spiral arms, no bulge, irregular light distribution, low surface brightness, may host a bar. |
+| 11 | dSph | Dwarf spheroidal galaxy. Regular, low-surface-brightness profile with no spiral arms, may contain a compact nucleus. |
 
 The numerical index *T* represents the morphological stage only. The full de Vaucouleurs classification also distinguishes the bar family and the inner-ring or spiral-arm variety; these features are not included in the numerical morphology parameter currently provided in the homogenized catalogue.
 
